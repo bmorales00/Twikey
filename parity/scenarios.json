@@ -1,0 +1,8352 @@
+[
+ {
+  "name": "moonlander-classic",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-outline",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-outline-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-flat",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-flat-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-labels",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-labels-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-neon",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-neon-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-terminal",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-terminal-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-blueprint",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-blueprint-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-keycap",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-keycap-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-dots",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-dots-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-retro",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-retro-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-ghost",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-ghost-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-glass",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-glass-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-chiclet",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-chiclet-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-aurora",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-aurora-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-soft",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-soft-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-classic",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-classic-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-outline",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-outline-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-flat",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-flat-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-labels",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-labels-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-neon",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-neon-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-terminal",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-terminal-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-blueprint",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-blueprint-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-keycap",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-keycap-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-dots",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-dots-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-arcade",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-arcade-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-retro",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-retro-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-ghost",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-ghost-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-glass",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-glass-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-chiclet",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-chiclet-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-aurora",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-aurora-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-soft",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-soft-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-classic",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-classic-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-outline",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-outline-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "outline",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-flat",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-flat-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "flat",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-labels",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-labels-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "labels",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-neon",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-neon-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-terminal",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-terminal-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "terminal",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-blueprint",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-blueprint-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "blueprint",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-keycap",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-keycap-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-dots",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-dots-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "dots",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-arcade",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-arcade-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-retro",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-retro-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "retro",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-ghost",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-ghost-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-glass",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-glass-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-chiclet",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-chiclet-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "chiclet",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-aurora",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-aurora-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "aurora",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-soft",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-soft-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "soft",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-left",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-right",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-ghost-left",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-ghost-right",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-left",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-right",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-classic-left",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-classic-right",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-ghost-left",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-ghost-right",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-arcade-left",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-arcade-right",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-classic-left",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-classic-right",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-ghost-left",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-ghost-right",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-arcade-left",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-arcade-right",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-layer1",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Layer 1",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-layer2",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 2,
+  "show_header": true,
+  "status": "PHYSICAL · Layer 2",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-layer3",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 3,
+  "show_header": true,
+  "status": "PHYSICAL · Layer 3",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-layer1",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-layer2-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 2,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-no-header",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-no-header",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-no-header",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-light",
+  "layout": "moonlander",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "moonlander-keycap-light",
+  "layout": "moonlander",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "moonlander-neon-light",
+  "layout": "moonlander",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "moonlander-glass-light",
+  "layout": "moonlander",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "voyager-classic-light",
+  "layout": "voyager",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "voyager-keycap-light",
+  "layout": "voyager",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "voyager-neon-light",
+  "layout": "voyager",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "voyager-glass-light",
+  "layout": "voyager",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "ergodox-ez-classic-light",
+  "layout": "ergodox-ez",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "ergodox-ez-keycap-light",
+  "layout": "ergodox-ez",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "ergodox-ez-neon-light",
+  "layout": "ergodox-ez",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "ergodox-ez-glass-light",
+  "layout": "ergodox-ez",
+  "theme": "light",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#fdf6e3",
+   "foreground": "#657b83",
+   "black": "#073642",
+   "red": "#dc322f",
+   "green": "#859900",
+   "yellow": "#b58900",
+   "blue": "#268bd2",
+   "magenta": "#d33682",
+   "cyan": "#2aa198",
+   "dim": "#002b36"
+  }
+ },
+ {
+  "name": "moonlander-classic-builtin",
+  "layout": "moonlander",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "moonlander-keycap-builtin",
+  "layout": "moonlander",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "moonlander-neon-builtin",
+  "layout": "moonlander",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "moonlander-glass-builtin",
+  "layout": "moonlander",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "voyager-classic-builtin",
+  "layout": "voyager",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "voyager-keycap-builtin",
+  "layout": "voyager",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "voyager-neon-builtin",
+  "layout": "voyager",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "voyager-glass-builtin",
+  "layout": "voyager",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "ergodox-ez-classic-builtin",
+  "layout": "ergodox-ez",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "ergodox-ez-keycap-builtin",
+  "layout": "ergodox-ez",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "keycap",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "ergodox-ez-neon-builtin",
+  "layout": "ergodox-ez",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "ergodox-ez-glass-builtin",
+  "layout": "ergodox-ez",
+  "theme": "builtin",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "glass",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": "builtin"
+ },
+ {
+  "name": "moonlander-classic-oryx-colors",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": true,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-neon-oryx-colors",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": true,
+  "style": "neon",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-chiclet-oryx-colors",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": true,
+  "style": "chiclet",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-panel0",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-panel1",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "1",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-by-codes",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": null,
+  "output_codes": {
+   "30": 1,
+   "42": 1
+  },
+  "released_keys": {},
+  "released_codes": {
+   "48": 80
+  },
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-780x390",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   780,
+   390
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-600x300",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   600,
+   300
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-1560x780",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1560,
+   780
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-1400x400",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1400,
+   400
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "placeholder-moonlander",
+  "layout": "placeholder-moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · No layout 0",
+  "physical": [],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {},
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "placeholder-voyager",
+  "layout": "placeholder-voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · No layout 0",
+  "physical": [],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {},
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "placeholder-ergodox-ez",
+  "layout": "placeholder-ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · No layout 0",
+  "physical": [],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {},
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-history-top-settled",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-history-top-sliding",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 30
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-history-top-fading",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 2900
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-history-bottom",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "ghost",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "bottom",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-history-bottom-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "bottom",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-history-split",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-lever-half",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "0.5",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-lever-hidden",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-idle",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [],
+   "draw_at": 350
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-idle-default-palette",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "default",
+   "events": [],
+   "draw_at": 350
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-walk",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [
+    {
+     "at": 1000,
+     "call": "direction",
+     "dir": 6
+    }
+   ],
+   "draw_at": 1250
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-attack",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [
+    {
+     "at": 1000,
+     "call": "input"
+    },
+    {
+     "at": 1000,
+     "call": "press"
+    },
+    {
+     "at": 1090,
+     "call": "input"
+    },
+    {
+     "at": 1090,
+     "call": "press"
+    },
+    {
+     "at": 1180,
+     "call": "input"
+    },
+    {
+     "at": 1180,
+     "call": "press"
+    },
+    {
+     "at": 1270,
+     "call": "input"
+    },
+    {
+     "at": 1270,
+     "call": "press"
+    },
+    {
+     "at": 1360,
+     "call": "input"
+    },
+    {
+     "at": 1360,
+     "call": "press"
+    },
+    {
+     "at": 1450,
+     "call": "input"
+    },
+    {
+     "at": 1450,
+     "call": "press"
+    },
+    {
+     "at": 1540,
+     "call": "input"
+    },
+    {
+     "at": 1540,
+     "call": "press"
+    },
+    {
+     "at": 1630,
+     "call": "input"
+    },
+    {
+     "at": 1630,
+     "call": "press"
+    }
+   ],
+   "draw_at": 1750
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-hit",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [
+    {
+     "at": 5000,
+     "call": "hit"
+    }
+   ],
+   "draw_at": 5150
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-fighter-attack",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [
+    {
+     "at": 1000,
+     "call": "input"
+    },
+    {
+     "at": 1000,
+     "call": "press"
+    },
+    {
+     "at": 1090,
+     "call": "input"
+    },
+    {
+     "at": 1090,
+     "call": "press"
+    },
+    {
+     "at": 1180,
+     "call": "input"
+    },
+    {
+     "at": 1180,
+     "call": "press"
+    },
+    {
+     "at": 1270,
+     "call": "input"
+    },
+    {
+     "at": 1270,
+     "call": "press"
+    },
+    {
+     "at": 1360,
+     "call": "input"
+    },
+    {
+     "at": 1360,
+     "call": "press"
+    },
+    {
+     "at": 1450,
+     "call": "input"
+    },
+    {
+     "at": 1450,
+     "call": "press"
+    },
+    {
+     "at": 1540,
+     "call": "input"
+    },
+    {
+     "at": 1540,
+     "call": "press"
+    },
+    {
+     "at": 1630,
+     "call": "input"
+    },
+    {
+     "at": 1630,
+     "call": "press"
+    }
+   ],
+   "draw_at": 1750
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-fighter-idle-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": true,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [],
+   "draw_at": 450
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-fighter-split-right",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "crt": false,
+  "view": "right",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": {
+   "character": "robert",
+   "palette": "theme",
+   "events": [],
+   "draw_at": 350
+  },
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ }
+]

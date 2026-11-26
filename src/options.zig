@@ -1,0 +1,360 @@
+//! Settings: defaults, then `config.toml`, then command-line flags.
+
+const std = @import("std");
+const Io = std.Io;
+const Allocator = std.mem.Allocator;
+const config = @import("config.zig");
+const history = @import("history.zig");
+const Style = @import("keyface.zig").Style;
+const Problem = @import("problem.zig").Problem;
+
+/// Set in build.zig.zon.
+pub const version = @import("build_options").version;
+
+pub const help =
+    \\twikey: an overlay of your ZSA keyboard
+    \\
+    \\Settings come from ~/.config/twikey/config.toml (or config.toml beside the
+    \\executable), then command-line flags.
+    \\Every setting also works as a flag, e.g. `hide_delay = 2` or `--hide-delay 2`.
+    \\
+    \\Settings:
+    \\  width N                 Window width (default 780)
+    \\  height N                Window height (default 390)
+    \\  margin N                Screen-edge margin (default 42)
+    \\  position POSITION       top-left|top-center|top-right|center-left|center|center-right|
+    \\                          bottom-left|bottom-center|bottom-right (default bottom-center)
+    \\  split BOOL              Left half at the left screen edge, right half at the right;
+    \\                          position then sets only the height (top/center/bottom) (default false)
+    \\  style STYLE             classic|outline|flat|labels|neon|terminal|blueprint|keycap|dots|
+    \\                          arcade|retro|ghost|glass|chiclet|aurora|soft (default classic)
+    \\  crt BOOL                CRT filter over any style: scanlines, bloom, colour fringing,
+    \\                          vignette (default false)
+    \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest Ghostty theme colour, or
+    \\                          exactly as set in Oryx (default theme)
+    \\  opacity 0-1             Whole overlay opacity (default 1.0)
+    \\  background_opacity 0-1  Panel background opacity (default 0.25)
+    \\  auto_hide BOOL          Hide on the base layer when idle (default false)
+    \\  show_on_keypress BOOL   With auto_hide, also show briefly after keypresses (default true)
+    \\  hide_delay SECONDS      With auto_hide, how long it lingers (default 1.5)
+    \\  fade SECONDS            With auto_hide, fade in/out time; 0 = instant (default 0.12)
+    \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15)
+    \\  show_header BOOL        Show the title, status and modifier row (default true)
+    \\  key_history BOOL        A row of the keys you type, newest on the right; it shows
+    \\                          everything typed, passwords too (default false)
+    \\  key_history_position P  top|bottom: above or below the keyboard (default top)
+    \\  key_history_linger SECONDS
+    \\                          How long the row stays after the last key (default 3)
+    \\  layer N                 Initial layer before the keyboard reports one
+    \\  layout_db PATH          Keymapp SQLite database
+    \\
+    \\Arcade style only (style = arcade; in split mode the lever is on the left
+    \\half, the fighter on the right):
+    \\  arcade_fighter BOOL     A fighting-game character between the halves, played by
+    \\                          typing: the faster you type, the heavier the move, up to a
+    \\                          special (default false)
+    \\  arcade_character NAME   Which one: a folder in ~/.local/share/twikey/sprites/ (or
+    \\                          sprites/ beside the executable), or a path (default dhalsim)
+    \\  arcade_palette NAMES    default; 1-3 (official alternates, or the costume dyed in the
+    \\                          Ghostty theme's red, green and blue for characters without
+    \\                          any); theme / theme-<colour>; or #rrggbb. One for everyone, or
+    \\                          per character: "dhalsim:2, sagat:#3060ff, theme" (the plain
+    \\                          entry covers the rest). A palette the character lacks falls
+    \\                          back to its default colours (default default)
+    \\
+    \\Flags:
+    \\  --toggle                Stop the running overlay, or start one (for launchers and
+    \\                          keybinds; its output goes to $XDG_RUNTIME_DIR/twikey/overlay.log)
+    \\  --config PATH           Use this config file instead
+    \\  --diagnose              Validate layout and device access without opening the overlay
+    \\  --trace-events          Print the keyboard's evdev events with their source path
+    \\  --check-physical        Print physical key reports for 20 seconds
+    \\  --version, -V           Print the version
+    \\  --help, -h              Print this help
+    \\
+;
+
+pub const Options = struct {
+    /// Owns the strings below.
+    arena: Allocator,
+    width: i32 = 780,
+    height: i32 = 390,
+    margin: i32 = 42,
+    position: []const u8 = "bottom-center",
+    initial_layer: i32 = 0,
+    layout_db: []const u8,
+    opacity: f64 = 1.0,
+    background_opacity: f64 = 0.25,
+    auto_hide: bool = false,
+    show_on_keypress: bool = true,
+    hide_delay: f64 = 1.5,
+    tap_linger: f64 = 0.15,
+    /// The key history row: on, where, and how long it lingers.
+    key_history: bool = false,
+    key_history_position: history.Position = .top,
+    key_history_linger: f64 = 3.0,
+    fade: f64 = 0.12,
+    show_header: bool = true,
+    split: bool = false,
+    style: Style = .classic,
+    crt: bool = false,
+    /// Draw Oryx key colours as they are, instead of the closest theme colour.
+    oryx_colors: bool = false,
+    fighter: bool = false,
+    character: []const u8 = "dhalsim",
+    palette: []const u8 = "default",
+    diagnose: bool = false,
+    trace_events: bool = false,
+    check_physical: bool = false,
+    /// The config file read, if any.
+    config_path: ?[]const u8 = null,
+
+    pub fn init(arena: Allocator, environ: *const std.process.Environ.Map) !Options {
+        const home = environ.get("HOME") orelse ".";
+        return .{ .arena = arena, .layout_db = try std.fs.path.join(arena, &.{ home, ".config/.keymapp/keymapp.sqlite3" }) };
+    }
+
+    /// Applies one setting; `config.load` calls this for each line.
+    pub fn set(options: *Options, key: []const u8, value: []const u8, problem: *Problem) !void {
+        const eql = std.mem.eql;
+        if (eql(u8, key, "width")) {
+            options.width = try parseInt(i32, value, problem);
+        } else if (eql(u8, key, "height")) {
+            options.height = try parseInt(i32, value, problem);
+        } else if (eql(u8, key, "margin")) {
+            options.margin = try parseInt(i32, value, problem);
+        } else if (eql(u8, key, "position")) {
+            options.position = try options.arena.dupe(u8, value);
+        } else if (eql(u8, key, "layer")) {
+            options.initial_layer = try parseInt(i32, value, problem);
+        } else if (eql(u8, key, "layout_db")) {
+            options.layout_db = try options.arena.dupe(u8, value);
+        } else if (eql(u8, key, "opacity")) {
+            options.opacity = try parseFloat(value, problem);
+        } else if (eql(u8, key, "background_opacity")) {
+            options.background_opacity = try parseFloat(value, problem);
+        } else if (eql(u8, key, "auto_hide")) {
+            options.auto_hide = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "show_on_keypress")) {
+            options.show_on_keypress = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "hide_delay")) {
+            options.hide_delay = try parseFloat(value, problem);
+        } else if (eql(u8, key, "tap_linger")) {
+            options.tap_linger = try parseFloat(value, problem);
+        } else if (eql(u8, key, "key_history")) {
+            options.key_history = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "key_history_position")) {
+            options.key_history_position = std.meta.stringToEnum(history.Position, value) orelse {
+                problem.set("expected top or bottom", .{});
+                return error.Invalid;
+            };
+        } else if (eql(u8, key, "key_history_linger")) {
+            options.key_history_linger = try parseFloat(value, problem);
+        } else if (eql(u8, key, "fade")) {
+            options.fade = try parseFloat(value, problem);
+        } else if (eql(u8, key, "show_header")) {
+            options.show_header = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "split")) {
+            options.split = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "style")) {
+            options.style = Style.parse(value) orelse {
+                problem.set("expected one of {s}", .{Style.names});
+                return error.Invalid;
+            };
+        } else if (eql(u8, key, "crt")) {
+            options.crt = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "key_colors")) {
+            if (eql(u8, value, "theme")) {
+                options.oryx_colors = false;
+            } else if (eql(u8, value, "oryx")) {
+                options.oryx_colors = true;
+            } else {
+                problem.set("expected theme or oryx, got {s}", .{value});
+                return error.Invalid;
+            }
+        } else if (eql(u8, key, "arcade_fighter")) {
+            options.fighter = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "arcade_character")) {
+            options.character = try options.arena.dupe(u8, value);
+        } else if (eql(u8, key, "arcade_palette")) {
+            options.palette = try options.arena.dupe(u8, value);
+        } else {
+            problem.set("unknown setting `{s}`", .{key});
+            return error.Invalid;
+        }
+    }
+
+    /// The palette for the chosen character. `arcade_palette` is one palette
+    /// for everyone (`theme`), or a list of `character:palette` entries plus
+    /// an optional plain one for the rest (`dhalsim:2, robert:3, theme`).
+    /// The character's own entry wins, then the plain one, then `default`.
+    pub fn characterPalette(options: *const Options) []const u8 {
+        const character = std.fs.path.basename(options.character);
+        var shared: []const u8 = "default";
+        var entries = std.mem.splitScalar(u8, options.palette, ',');
+        while (entries.next()) |raw| {
+            const entry = std.mem.trim(u8, raw, &std.ascii.whitespace);
+            if (entry.len == 0) continue;
+            if (std.mem.indexOfScalar(u8, entry, ':')) |colon| {
+                const name = std.mem.trim(u8, entry[0..colon], &std.ascii.whitespace);
+                if (std.mem.eql(u8, name, character)) return std.mem.trim(u8, entry[colon + 1 ..], &std.ascii.whitespace);
+            } else {
+                shared = entry;
+            }
+        }
+        return shared;
+    }
+
+    /// The character's folder: `sprites/<character>` in `config.dataDir()`,
+    /// else beside the executable (a checkout's), or `character` itself when
+    /// it is a path.
+    pub fn characterDir(options: *const Options, io: Io, environ: *const std.process.Environ.Map) ![]const u8 {
+        const character = options.character;
+        if (std.mem.indexOfScalar(u8, character, '/') != null) return character;
+        var candidates: [2]?[]u8 = .{ null, null };
+        if (try config.dataDir(options.arena, environ)) |dir| candidates[0] = try std.fs.path.join(options.arena, &.{ dir, "sprites", character });
+        if (config.executableDir(io, options.arena)) |dir| candidates[1] = try std.fs.path.join(options.arena, &.{ dir, "sprites", character });
+        for (candidates) |candidate| {
+            if (candidate) |path| if (config.isDir(io, path)) return path;
+        }
+        return candidates[0] orelse candidates[1] orelse character;
+    }
+
+    /// Reads the config and then `arguments` (without the program name).
+    /// `--help` and `--version` are handled by the caller first.
+    pub fn parse(arena: Allocator, io: Io, environ: *const std.process.Environ.Map, arguments: []const []const u8, problem: *Problem) !Options {
+        var options: Options = try .init(arena, environ);
+        // The config file: `--config PATH`, else the default one.
+        var explicit: ?[]const u8 = null;
+        for (arguments, 0..) |argument, index| {
+            if (std.mem.eql(u8, argument, "--config")) {
+                if (index + 1 >= arguments.len) {
+                    problem.set("--config requires a value", .{});
+                    return error.Invalid;
+                }
+                explicit = arguments[index + 1];
+            }
+        }
+        const path = explicit orelse try config.defaultPath(io, arena, environ);
+        if (path) |config_path| {
+            try config.load(io, arena, config_path, explicit != null, problem, &options);
+            if (config.isFile(io, config_path)) options.config_path = config_path;
+        }
+
+        var index: usize = 0;
+        while (index < arguments.len) : (index += 1) {
+            const argument = arguments[index];
+            const eql = std.mem.eql;
+            if (eql(u8, argument, "--diagnose")) {
+                options.diagnose = true;
+            } else if (eql(u8, argument, "--trace-events")) {
+                options.trace_events = true;
+            } else if (eql(u8, argument, "--check-physical")) {
+                options.check_physical = true;
+            } else if (eql(u8, argument, "--toggle")) {
+                // Handled first thing in main.
+            } else if (eql(u8, argument, "--config")) {
+                index += 1;
+            } else if (std.mem.startsWith(u8, argument, "--")) {
+                if (index + 1 >= arguments.len) {
+                    problem.set("{s} requires a value", .{argument});
+                    return error.Invalid;
+                }
+                const key = try arena.dupe(u8, argument[2..]);
+                std.mem.replaceScalar(u8, key, '-', '_');
+                index += 1;
+                options.set(key, arguments[index], problem) catch {
+                    problem.wrap("invalid {s}; use --help", .{argument});
+                    return error.Invalid;
+                };
+            } else {
+                problem.set("unexpected argument {s}; use --help", .{argument});
+                return error.Invalid;
+            }
+        }
+        try options.validate(problem);
+        return options;
+    }
+
+    fn validate(options: *const Options, problem: *Problem) !void {
+        if (options.width < 320 or options.height < 160) {
+            problem.set("minimum size is 320x160", .{});
+            return error.Invalid;
+        }
+        if (options.initial_layer < 0) {
+            problem.set("layer must be zero or greater", .{});
+            return error.Invalid;
+        }
+        if (!(options.opacity >= 0.0 and options.opacity <= 1.0) or !(options.background_opacity >= 0.0 and options.background_opacity <= 1.0)) {
+            problem.set("opacity values must be between 0 and 1", .{});
+            return error.Invalid;
+        }
+        for ([_]struct { []const u8, f64 }{
+            .{ "hide_delay", options.hide_delay },
+            .{ "tap_linger", options.tap_linger },
+            .{ "key_history_linger", options.key_history_linger },
+            .{ "fade", options.fade },
+        }) |entry| {
+            if (!(entry[1] >= 0.0 and std.math.isFinite(entry[1]))) {
+                problem.set("{s} must be zero or more seconds", .{entry[0]});
+                return error.Invalid;
+            }
+        }
+        const positions = [_][]const u8{ "top-left", "top-center", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom-center", "bottom-right" };
+        for (positions) |position| {
+            if (std.mem.eql(u8, position, options.position)) return;
+        }
+        problem.set("invalid position {s}", .{options.position});
+        return error.Invalid;
+    }
+};
+
+fn parseInt(comptime T: type, value: []const u8, problem: *Problem) !T {
+    return std.fmt.parseInt(T, value, 10) catch {
+        problem.set("expected a whole number, got `{s}`", .{value});
+        return error.Invalid;
+    };
+}
+
+fn parseFloat(value: []const u8, problem: *Problem) !f64 {
+    return std.fmt.parseFloat(f64, value) catch {
+        problem.set("expected a number, got `{s}`", .{value});
+        return error.Invalid;
+    };
+}
+
+test "palette per character, then shared, then default" {
+    const palette = struct {
+        fn of(character: []const u8, setting: []const u8) []const u8 {
+            const options: Options = .{ .arena = std.testing.allocator, .layout_db = "", .character = character, .palette = setting };
+            return options.characterPalette();
+        }
+    }.of;
+    try std.testing.expectEqualStrings("theme-red", palette("robert", "theme-red"));
+    try std.testing.expectEqualStrings("3", palette("robert", "dhalsim:2, robert:3, theme"));
+    try std.testing.expectEqualStrings("theme", palette("sagat", "dhalsim:2, robert:3, theme"));
+    try std.testing.expectEqualStrings("default", palette("sagat", "dhalsim:2, robert:3"));
+    // A path picks its folder's entry.
+    try std.testing.expectEqualStrings("b", palette("/art/robert", "robert:b"));
+}
+
+test "settings validate" {
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    var environ: std.process.Environ.Map = .init(state.allocator());
+    var problem: Problem = .{};
+    const parse = struct {
+        fn run(arena: Allocator, env: *const std.process.Environ.Map, args: []const []const u8, p: *Problem) !Options {
+            return Options.parse(arena, std.testing.io, env, args, p);
+        }
+    }.run;
+    // A config named with --config must exist.
+    try std.testing.expectError(error.Config, parse(state.allocator(), &environ, &.{ "--config", "/nonexistent/x.toml" }, &problem));
+    const options = try parse(state.allocator(), &environ, &.{ "--style", "neon", "--hide-delay", "2" }, &problem);
+    try std.testing.expectEqual(Style.neon, options.style);
+    try std.testing.expectEqual(@as(f64, 2.0), options.hide_delay);
+    try std.testing.expectError(error.Invalid, parse(state.allocator(), &environ, &.{ "--width", "100" }, &problem));
+    try std.testing.expectEqualStrings("minimum size is 320x160", problem.message());
+    try std.testing.expectError(error.Invalid, parse(state.allocator(), &environ, &.{ "--split", "maybe" }, &problem));
+    try std.testing.expectEqualStrings("invalid --split; use --help: expected true or false, got maybe", problem.message());
+}

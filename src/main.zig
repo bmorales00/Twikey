@@ -1,0 +1,236 @@
+//! Twikey: an overlay of your ZSA keyboard. This is the entry point: the
+//! toggle, the diagnostic flags, and starting the overlay (app.zig).
+
+const std = @import("std");
+const c = @import("c");
+const app_mod = @import("app.zig");
+const Board = @import("board.zig").Board;
+const input = @import("input.zig");
+const instance = @import("instance.zig");
+const Layout = @import("layout.zig").Layout;
+const options_mod = @import("options.zig");
+const Options = options_mod.Options;
+const physical = @import("physical.zig");
+const Problem = @import("problem.zig").Problem;
+const Theme = @import("theme.zig").Theme;
+const time = @import("time.zig");
+
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const gpa = init.gpa;
+    const arena = init.arena.allocator();
+    const environ = init.environ_map;
+    const all_arguments = try init.minimal.args.toSlice(arena);
+    const arguments = all_arguments[1..];
+    var problem: Problem = .{};
+
+    // --toggle before anything else: stopping the running overlay is then
+    // one lock file read and a signal.
+    var lock_fd: ?c_int = null;
+    if (has(arguments, "--toggle")) {
+        switch (instance.claim(arena, environ, &problem) catch return fail(&problem)) {
+            .running => |pid| {
+                // Still starting up (no PID written yet): leave it be.
+                if (pid) |running| instance.stop(running, &problem) catch return fail(&problem);
+                return;
+            },
+            .ours => |fd| {
+                // Started from a launcher or keybind. A restart keeps its log.
+                if (environ.get(app_mod.restarted_variable) == null) instance.logToFile(arena, environ, &problem) catch return fail(&problem);
+                lock_fd = fd;
+            },
+        }
+    }
+    // Before reading the config, so both work while it has an error.
+    if (has(arguments, "--help") or has(arguments, "-h")) return print(options_mod.help);
+    if (has(arguments, "--version") or has(arguments, "-V")) return print("twikey " ++ options_mod.version ++ "\n");
+
+    const options = Options.parse(arena, io, environ, try app_mod.argumentSlices(arena, arguments), &problem) catch return fail(&problem);
+    if (options.check_physical) return checkPhysical(io, gpa);
+
+    const keyboard = physical.keyboard(io, arena);
+    // Without a cached layout yet, start with blank keys; the layout watcher
+    // loads it once Keymapp has cached one.
+    var missing_layout: ?[]const u8 = null;
+    var layout = app_mod.loadLayout(gpa, io, options.layout_db, keyboard, &problem) catch blk: {
+        missing_layout = try arena.dupe(u8, problem.message());
+        break :blk try Layout.placeholder(gpa, if (keyboard) |known| known.board else .moonlander);
+    };
+    var theme_arena = std.heap.ArenaAllocator.init(gpa);
+    const theme = app_mod.loadTheme(io, theme_arena.allocator(), environ, &options);
+
+    var sources: std.ArrayList(input.Source) = .empty;
+    if (options.diagnose) {
+        defer layout.deinit();
+        defer theme_arena.deinit();
+        input.scan(io, gpa, &sources);
+        defer {
+            for (sources.items) |source| _ = c.close(source.device.fd);
+            sources.deinit(gpa);
+        }
+        return diagnose(io, gpa, arena, environ, &options, keyboard, &layout, missing_layout, &theme, sources.items.len);
+    }
+
+    if (lock_fd == null) {
+        switch (instance.claim(arena, environ, &problem) catch return fail(&problem)) {
+            .ours => |fd| lock_fd = fd,
+            .running => |pid| {
+                if (pid) |running| {
+                    std.debug.print("Error: Twikey is already running (pid {d}); `twikey --toggle` stops it\n", .{running});
+                } else {
+                    std.debug.print("Error: Twikey is already running; `twikey --toggle` stops it\n", .{});
+                }
+                std.process.exit(1);
+            },
+        }
+    }
+
+    input.scan(io, gpa, &sources);
+    // A restart (config edit, Keymapp's folder appearing) already told the user.
+    const restarted = environ.get(app_mod.restarted_variable) != null;
+    if (missing_layout) |message| {
+        std.debug.print("No layout yet: {s}\n", .{message});
+        if (!restarted) instance.notify("No keyboard layout yet", app_mod.open_keymapp);
+    }
+    if (keyboard != null and sources.items.len == 0) {
+        std.debug.print("No readable keyboard interfaces\n", .{});
+        if (!restarted) instance.notify("Twikey can't read your keyboard", app_mod.input_group);
+    }
+
+    var app: app_mod.App = .init(gpa, arena, io, environ, &options, arguments, layout, theme, theme_arena);
+    defer app.deinit();
+    app.run(sources, &problem) catch |err| {
+        if (problem.message().len > 0) return fail(&problem);
+        return err;
+    };
+}
+
+fn has(arguments: []const [:0]const u8, flag: []const u8) bool {
+    for (arguments) |argument| {
+        if (std.mem.eql(u8, argument, flag)) return true;
+    }
+    return false;
+}
+
+fn print(text: []const u8) void {
+    _ = c.write(c.STDOUT_FILENO, text.ptr, text.len);
+}
+
+fn fail(problem: *const Problem) noreturn {
+    std.debug.print("Error: {s}\n", .{problem.message()});
+    std.process.exit(1);
+}
+
+/// `--diagnose`: what Twikey finds, without opening the overlay.
+fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, options: *const Options, keyboard: ?physical.Keyboard, layout: *const Layout, missing_layout: ?[]const u8, theme: *const Theme, devices: usize) !void {
+    var buffer: [4096]u8 = undefined;
+    var stdout = std.Io.File.stdout().writer(io, &buffer);
+    const out = &stdout.interface;
+    if (keyboard) |known| {
+        try out.print("Keyboard: {s} (firmware {s})\n", .{ known.board.name(), known.firmware orelse "unknown" });
+    } else {
+        try out.writeAll("Keyboard: no ZSA keyboard connected\n");
+    }
+    if (options.config_path) |path| {
+        try out.print("Config: {s}\n", .{path});
+    } else {
+        try out.writeAll("Config: none, using defaults\n");
+    }
+    if (missing_layout) |message| {
+        try out.print("Layout: none yet ({s}); {s}\n", .{ message, app_mod.open_keymapp });
+    } else {
+        var summary: [256]u8 = undefined;
+        try out.print("Layout: {s}\n", .{app_mod.layoutSummary(&summary, layout)});
+    }
+    try out.print("Theme: Ghostty {s}\n", .{theme.name});
+    try out.print("Initial layer: {d} ({s})\n", .{ options.initial_layer, layout.layerTitle(options.initial_layer) });
+    try out.print("Readable ZSA keyboard interfaces: {d}\n", .{devices});
+    if (keyboard != null and devices == 0) try out.print("  {s}\n", .{app_mod.input_group});
+    try out.writeAll("Raw HID: ");
+    try physical.rawHidSummary(io, arena, out);
+    try out.writeAll("\n");
+    var problem: Problem = .{};
+    if (app_mod.loadFighter(gpa, io, environ, options, theme, &problem)) |loaded| {
+        if (loaded) |fighter_value| {
+            var fighter = fighter_value;
+            defer fighter.deinit();
+            try out.print("Fighter: {s} (", .{options.character});
+            try fighter.summary(out);
+            try out.writeAll(")\n");
+        }
+    } else |_| {
+        try out.print("Fighter: {s}\n", .{problem.message()});
+    }
+    try out.flush();
+}
+
+/// `--check-physical`: prints the keyboard's raw-HID reports for 20 seconds.
+fn checkPhysical(io: std.Io, gpa: std.mem.Allocator) !void {
+    const until = time.Instant.now(io).add(.ms(20_000));
+    var keys: usize = 0;
+    var fd: ?c_int = null;
+    var board: Board = .moonlander;
+    var reporting = false;
+    while (time.Instant.now(io).ns < until.ns) {
+        if (fd == null) {
+            var scratch = std.heap.ArenaAllocator.init(gpa);
+            defer scratch.deinit();
+            if (physical.devicePath(io, scratch.allocator())) |device| {
+                fd = physical.connect(device.path);
+                board = device.board;
+            }
+        }
+        var poll_fd: c.struct_pollfd = .{ .fd = fd orelse -1, .events = c.POLLIN, .revents = 0 };
+        const remaining = until.since(time.Instant.now(io)).ns / time.ns_per_ms;
+        _ = c.poll(&poll_fd, 1, @intCast(@min(remaining, if (fd == null) 1000 else remaining)));
+        const handle = fd orelse continue;
+        var packet: [64]u8 = undefined;
+        const length = c.read(handle, &packet, packet.len);
+        if (length < 0 and std.c._errno().* == c.EAGAIN) continue;
+        if (length <= 0) {
+            _ = c.close(handle);
+            fd = null;
+            if (reporting) std.debug.print("PhysicalConnected(false)\n", .{});
+            reporting = false;
+            continue;
+        }
+        const report = physical.decode(board, packet[0..@intCast(length)]) orelse continue;
+        if (!reporting) {
+            reporting = true;
+            std.debug.print("PhysicalConnected(true)\n", .{});
+        }
+        switch (report) {
+            .layer => |layer| std.debug.print("PhysicalLayer({d})\n", .{layer}),
+            .key => |key| {
+                keys += 1;
+                std.debug.print("PhysicalKey({d}, {})\n", .{ key.index, key.pressed });
+            },
+        }
+    }
+    if (fd) |handle| _ = c.close(handle);
+    if (keys == 0) {
+        std.debug.print("Error: no physical key reports received; press a key during the 20-second check\n", .{});
+        std.process.exit(1);
+    }
+}
+
+test {
+    // Every module's tests run with `zig build test`.
+    _ = @import("app.zig");
+    _ = @import("board.zig");
+    _ = @import("config.zig");
+    _ = @import("fighter.zig");
+    _ = @import("history.zig");
+    _ = @import("input.zig");
+    _ = @import("instance.zig");
+    _ = @import("keyface.zig");
+    _ = @import("keynames.zig");
+    _ = @import("layout.zig");
+    _ = @import("options.zig");
+    _ = @import("physical.zig");
+    _ = @import("problem.zig");
+    _ = @import("render.zig");
+    _ = @import("theme.zig");
+    _ = @import("time.zig");
+    _ = @import("wayland.zig");
+}

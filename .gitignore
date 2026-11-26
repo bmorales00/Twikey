@@ -1,0 +1,17 @@
+/.zig-cache/
+/zig-out/
+/twikey
+
+# Game art stays local: source sheets, cut strips and their recipes.
+/sheets/
+/sprites/
+/*.png
+__pycache__/
+# A personal config beside the binary, when running from a checkout.
+/config.toml
+
+# The parity check's local inputs and renders (the user's layout, ZSA's stock
+# layouts, frames with game sprites).
+/parity/data/
+/parity/reference/
+/parity/output/

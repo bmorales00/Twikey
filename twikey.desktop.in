@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Twikey
+Comment=Toggle the overlay of your ZSA keyboard on or off
+Exec=@BIN@ --toggle
+Icon=twikey
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=twikey;keyboard;ZSA;moonlander;voyager;ergodox;overlay;toggle;
+StartupNotify=false

@@ -1,0 +1,355 @@
+//! The overlay's windows: layer-shell surfaces above other windows that never
+//! take focus or clicks, drawn in software (Cairo) into shared-memory
+//! buffers. No toolkit: this talks to the compositor through libwayland.
+//!
+//! A window draws when something asks it to and the compositor is ready for
+//! a new frame (its frame callback has fired), so drawing keeps pace with the
+//! screen and an idle overlay does nothing at all.
+
+const std = @import("std");
+const c = @import("c");
+const Problem = @import("problem.zig").Problem;
+
+/// What the app draws, given a Cairo context in logical units (the device
+/// scale is set for HiDPI) and the window's logical size.
+pub const DrawFn = *const fn (context: *anyopaque, window: *Window, cr: *c.cairo_t, size: [2]i32) void;
+/// Called when the compositor is ready for another frame, before drawing.
+pub const FrameFn = *const fn (context: *anyopaque, window: *Window) void;
+
+pub const Display = struct {
+    display: *c.wl_display,
+    registry: *c.wl_registry,
+    compositor: ?*c.wl_compositor = null,
+    shm: ?*c.wl_shm = null,
+    layer_shell: ?*c.zwlr_layer_shell_v1 = null,
+    viewporter: ?*c.wp_viewporter = null,
+    fractional: ?*c.wp_fractional_scale_manager_v1 = null,
+    /// wl_compositor's version: 6 and later send the preferred buffer scale.
+    compositor_version: u32 = 0,
+
+    /// Connects and binds the globals the overlay needs. The Display must
+    /// stay where it is (its address is handed to libwayland).
+    pub fn connect(display: *Display, problem: *Problem) !void {
+        const handle = c.wl_display_connect(null) orelse {
+            problem.set("cannot connect to the Wayland display (is WAYLAND_DISPLAY set?)", .{});
+            return error.Wayland;
+        };
+        display.* = .{ .display = handle, .registry = c.wl_display_get_registry(handle).? };
+        _ = c.wl_registry_add_listener(display.registry, &registry_listener, display);
+        _ = c.wl_display_roundtrip(handle);
+        if (display.compositor == null or display.shm == null) {
+            problem.set("the Wayland compositor lacks wl_compositor or wl_shm", .{});
+            return error.Wayland;
+        }
+        if (display.layer_shell == null) {
+            problem.set("the compositor doesn't support wlr-layer-shell (Hyprland, Sway, river and other wlroots compositors do; GNOME doesn't)", .{});
+            return error.Wayland;
+        }
+    }
+
+    pub fn fd(display: *const Display) c_int {
+        return c.wl_display_get_fd(display.display);
+    }
+
+    pub fn disconnect(display: *Display) void {
+        c.wl_display_disconnect(display.display);
+    }
+
+    const registry_listener: c.struct_wl_registry_listener = .{
+        .global = global,
+        .global_remove = globalRemove,
+    };
+
+    fn global(data: ?*anyopaque, registry: ?*c.wl_registry, name: u32, interface: [*c]const u8, version: u32) callconv(.c) void {
+        const display: *Display = @ptrCast(@alignCast(data));
+        const which = std.mem.span(interface);
+        const eql = std.mem.eql;
+        if (eql(u8, which, "wl_compositor")) {
+            display.compositor_version = @min(version, 6);
+            display.compositor = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_compositor_interface, display.compositor_version));
+        } else if (eql(u8, which, "wl_shm")) {
+            display.shm = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_shm_interface, 1));
+        } else if (eql(u8, which, "zwlr_layer_shell_v1")) {
+            display.layer_shell = @ptrCast(c.wl_registry_bind(registry, name, &c.zwlr_layer_shell_v1_interface, @min(version, 4)));
+        } else if (eql(u8, which, "wp_viewporter")) {
+            display.viewporter = @ptrCast(c.wl_registry_bind(registry, name, &c.wp_viewporter_interface, 1));
+        } else if (eql(u8, which, "wp_fractional_scale_manager_v1")) {
+            display.fractional = @ptrCast(c.wl_registry_bind(registry, name, &c.wp_fractional_scale_manager_v1_interface, 1));
+        }
+    }
+
+    fn globalRemove(_: ?*anyopaque, _: ?*c.wl_registry, _: u32) callconv(.c) void {}
+};
+
+/// Where a window goes: which screen edges it is anchored to (an axis with
+/// neither edge centres it) and its margin from them.
+pub const Placement = struct {
+    top: bool = false,
+    bottom: bool = false,
+    left: bool = false,
+    right: bool = false,
+    margin: i32 = 0,
+};
+
+const Buffer = struct {
+    /// The window it belongs to, for when the compositor releases it.
+    window: ?*Window = null,
+    buffer: ?*c.wl_buffer = null,
+    memory: []align(std.heap.page_size_min) u8 = &.{},
+    width: i32 = 0,
+    height: i32 = 0,
+    /// Held by the compositor until it releases it.
+    busy: bool = false,
+
+    fn destroy(buffer: *Buffer) void {
+        if (buffer.buffer) |wl_buffer| c.wl_buffer_destroy(wl_buffer);
+        if (buffer.memory.len > 0) _ = c.munmap(buffer.memory.ptr, buffer.memory.len);
+        buffer.* = .{};
+    }
+};
+
+pub const Window = struct {
+    display: *Display,
+    surface: *c.wl_surface,
+    layer_surface: *c.zwlr_layer_surface_v1,
+    viewport: ?*c.wp_viewport = null,
+    fractional: ?*c.wp_fractional_scale_v1 = null,
+    /// Logical size, as the compositor configured it.
+    width: i32 = 0,
+    height: i32 = 0,
+    /// The scale to draw at, in 120ths (fractional scaling), and the integer
+    /// buffer scale used without it.
+    scale120: u32 = 120,
+    integer_scale: i32 = 1,
+    configured: bool = false,
+    /// The compositor closed the surface (its output went away).
+    closed: bool = false,
+    frame_pending: bool = false,
+    needs_draw: bool = false,
+    buffers: [2]Buffer = .{ .{}, .{} },
+    draw_fn: DrawFn,
+    frame_fn: FrameFn,
+    context: *anyopaque,
+
+    /// Creates the window (it must stay where it is) and asks for its first
+    /// configure.
+    pub fn create(window: *Window, display: *Display, width: i32, height: i32, placement: Placement, context: *anyopaque, draw_fn: DrawFn, frame_fn: FrameFn) void {
+        const surface = c.wl_compositor_create_surface(display.compositor).?;
+        const layer_surface = c.zwlr_layer_shell_v1_get_layer_surface(
+            display.layer_shell,
+            surface,
+            null,
+            c.ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,
+            "twikey",
+        ).?;
+        window.* = .{
+            .display = display,
+            .surface = surface,
+            .layer_surface = layer_surface,
+            .draw_fn = draw_fn,
+            .frame_fn = frame_fn,
+            .context = context,
+        };
+        _ = c.wl_surface_add_listener(surface, &surface_listener, window);
+        _ = c.zwlr_layer_surface_v1_add_listener(layer_surface, &layer_listener, window);
+        if (display.fractional != null and display.viewporter != null) {
+            window.fractional = c.wp_fractional_scale_manager_v1_get_fractional_scale(display.fractional, surface);
+            _ = c.wp_fractional_scale_v1_add_listener(window.fractional, &fractional_listener, window);
+            window.viewport = c.wp_viewporter_get_viewport(display.viewporter, surface);
+        }
+        c.zwlr_layer_surface_v1_set_size(layer_surface, @intCast(width), @intCast(height));
+        var anchor: u32 = 0;
+        if (placement.top) anchor |= c.ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP;
+        if (placement.bottom) anchor |= c.ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM;
+        if (placement.left) anchor |= c.ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT;
+        if (placement.right) anchor |= c.ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+        c.zwlr_layer_surface_v1_set_anchor(layer_surface, anchor);
+        // Margins only count on anchored edges.
+        const margin = placement.margin;
+        c.zwlr_layer_surface_v1_set_margin(
+            layer_surface,
+            if (placement.top) margin else 0,
+            if (placement.right) margin else 0,
+            if (placement.bottom) margin else 0,
+            if (placement.left) margin else 0,
+        );
+        c.zwlr_layer_surface_v1_set_keyboard_interactivity(layer_surface, c.ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_NONE);
+        c.zwlr_layer_surface_v1_set_exclusive_zone(layer_surface, 0);
+        // Click-through: an empty input region.
+        const region = c.wl_compositor_create_region(display.compositor);
+        c.wl_surface_set_input_region(surface, region);
+        c.wl_region_destroy(region);
+        c.wl_surface_commit(surface);
+    }
+
+    pub fn destroy(window: *Window) void {
+        for (&window.buffers) |*buffer| buffer.destroy();
+        if (window.viewport) |viewport| c.wp_viewport_destroy(viewport);
+        if (window.fractional) |fractional| c.wp_fractional_scale_v1_destroy(fractional);
+        c.zwlr_layer_surface_v1_destroy(window.layer_surface);
+        c.wl_surface_destroy(window.surface);
+    }
+
+    /// Asks for a redraw: now, if the compositor is ready, else on its next
+    /// frame callback.
+    pub fn redraw(window: *Window) void {
+        window.needs_draw = true;
+        if (window.configured and !window.frame_pending) window.draw();
+    }
+
+    /// The scale to draw at.
+    pub fn scale(window: *const Window) f64 {
+        if (window.viewport != null) return @as(f64, @floatFromInt(window.scale120)) / 120.0;
+        return @floatFromInt(window.integer_scale);
+    }
+
+    fn draw(window: *Window) void {
+        const pixel_width, const pixel_height = window.pixelSize();
+        const buffer = window.freeBuffer(pixel_width, pixel_height) orelse return;
+        window.needs_draw = false;
+        const surface = c.cairo_image_surface_create_for_data(buffer.memory.ptr, c.CAIRO_FORMAT_ARGB32, pixel_width, pixel_height, pixel_width * 4).?;
+        defer c.cairo_surface_destroy(surface);
+        const device_scale = window.scale();
+        c.cairo_surface_set_device_scale(surface, device_scale, device_scale);
+        const cr = c.cairo_create(surface).?;
+        // Buffers are reused, so clear the last frame drawn into this one.
+        c.cairo_set_operator(cr, c.CAIRO_OPERATOR_CLEAR);
+        c.cairo_paint(cr);
+        c.cairo_set_operator(cr, c.CAIRO_OPERATOR_OVER);
+        window.draw_fn(window.context, window, cr, .{ window.width, window.height });
+        c.cairo_destroy(cr);
+        c.cairo_surface_flush(surface);
+
+        c.wl_surface_attach(window.surface, buffer.buffer, 0, 0);
+        c.wl_surface_damage_buffer(window.surface, 0, 0, pixel_width, pixel_height);
+        if (window.viewport) |viewport| {
+            c.wp_viewport_set_destination(viewport, window.width, window.height);
+        } else if (window.display.compositor_version >= 3) {
+            c.wl_surface_set_buffer_scale(window.surface, window.integer_scale);
+        }
+        const callback = c.wl_surface_frame(window.surface);
+        _ = c.wl_callback_add_listener(callback, &frame_listener, window);
+        window.frame_pending = true;
+        buffer.busy = true;
+        c.wl_surface_commit(window.surface);
+    }
+
+    fn pixelSize(window: *const Window) [2]i32 {
+        if (window.viewport != null) {
+            // Logical size × scale, rounded half away from zero, as the
+            // fractional-scale protocol asks.
+            const scale120: i64 = window.scale120;
+            return .{
+                @intCast(@divTrunc(@as(i64, window.width) * scale120 + 60, 120)),
+                @intCast(@divTrunc(@as(i64, window.height) * scale120 + 60, 120)),
+            };
+        }
+        return .{ window.width * window.integer_scale, window.height * window.integer_scale };
+    }
+
+    /// A buffer the compositor isn't using, the right size (remade if not).
+    fn freeBuffer(window: *Window, width: i32, height: i32) ?*Buffer {
+        for (&window.buffers) |*buffer| {
+            if (buffer.busy) continue;
+            if (buffer.width != width or buffer.height != height) {
+                buffer.destroy();
+                makeBuffer(window, buffer, width, height) catch return null;
+            }
+            return buffer;
+        }
+        return null;
+    }
+
+    const surface_listener: c.struct_wl_surface_listener = .{
+        .enter = surfaceEnter,
+        .leave = surfaceLeave,
+        .preferred_buffer_scale = preferredBufferScale,
+        .preferred_buffer_transform = preferredBufferTransform,
+    };
+
+    fn surfaceEnter(_: ?*anyopaque, _: ?*c.wl_surface, _: ?*c.wl_output) callconv(.c) void {}
+    fn surfaceLeave(_: ?*anyopaque, _: ?*c.wl_surface, _: ?*c.wl_output) callconv(.c) void {}
+    fn preferredBufferTransform(_: ?*anyopaque, _: ?*c.wl_surface, _: u32) callconv(.c) void {}
+
+    fn preferredBufferScale(data: ?*anyopaque, _: ?*c.wl_surface, factor: i32) callconv(.c) void {
+        const window: *Window = @ptrCast(@alignCast(data));
+        if (window.integer_scale == factor or factor < 1) return;
+        window.integer_scale = factor;
+        if (window.viewport == null) window.redraw();
+    }
+
+    const fractional_listener: c.struct_wp_fractional_scale_v1_listener = .{ .preferred_scale = preferredScale };
+
+    fn preferredScale(data: ?*anyopaque, _: ?*c.wp_fractional_scale_v1, scale120: u32) callconv(.c) void {
+        const window: *Window = @ptrCast(@alignCast(data));
+        if (window.scale120 == scale120) return;
+        window.scale120 = scale120;
+        window.redraw();
+    }
+
+    const layer_listener: c.struct_zwlr_layer_surface_v1_listener = .{ .configure = configure, .closed = layerClosed };
+
+    fn configure(data: ?*anyopaque, layer_surface: ?*c.zwlr_layer_surface_v1, serial: u32, width: u32, height: u32) callconv(.c) void {
+        const window: *Window = @ptrCast(@alignCast(data));
+        c.zwlr_layer_surface_v1_ack_configure(layer_surface, serial);
+        window.width = @intCast(width);
+        window.height = @intCast(height);
+        window.configured = true;
+        window.needs_draw = true;
+        if (!window.frame_pending) window.draw();
+    }
+
+    fn layerClosed(data: ?*anyopaque, _: ?*c.zwlr_layer_surface_v1) callconv(.c) void {
+        const window: *Window = @ptrCast(@alignCast(data));
+        window.closed = true;
+    }
+
+    const frame_listener: c.struct_wl_callback_listener = .{ .done = frameDone };
+
+    fn frameDone(data: ?*anyopaque, callback: ?*c.wl_callback, _: u32) callconv(.c) void {
+        const window: *Window = @ptrCast(@alignCast(data));
+        c.wl_callback_destroy(callback);
+        window.frame_pending = false;
+        window.frame_fn(window.context, window);
+        if (window.needs_draw) window.draw();
+    }
+};
+
+const buffer_listener: c.struct_wl_buffer_listener = .{ .release = bufferRelease };
+
+fn bufferRelease(data: ?*anyopaque, _: ?*c.wl_buffer) callconv(.c) void {
+    const buffer: *Buffer = @ptrCast(@alignCast(data));
+    buffer.busy = false;
+    const window = buffer.window.?;
+    if (window.needs_draw and window.configured and !window.frame_pending) window.draw();
+}
+
+/// A shared-memory buffer for `width`×`height` ARGB pixels, which is the
+/// layout Cairo's ARGB32 images use.
+fn makeBuffer(window: *Window, buffer: *Buffer, width: i32, height: i32) !void {
+    const display = window.display;
+    const stride = width * 4;
+    const size: usize = @intCast(stride * height);
+    const fd = c.memfd_create("twikey-buffer", c.MFD_CLOEXEC);
+    if (fd < 0) return error.Memory;
+    defer _ = c.close(fd);
+    if (c.ftruncate(fd, @intCast(size)) != 0) return error.Memory;
+    const memory = c.mmap(null, size, c.PROT_READ | c.PROT_WRITE, c.MAP_SHARED, fd, 0);
+    if (memory == c.MAP_FAILED) return error.Memory;
+    const pool = c.wl_shm_create_pool(display.shm, fd, @intCast(size));
+    defer c.wl_shm_pool_destroy(pool);
+    buffer.* = .{
+        .window = window,
+        .buffer = c.wl_shm_pool_create_buffer(pool, 0, width, height, stride, c.WL_SHM_FORMAT_ARGB8888),
+        .memory = @as([*]align(std.heap.page_size_min) u8, @ptrCast(@alignCast(memory)))[0..size],
+        .width = width,
+        .height = height,
+    };
+    _ = c.wl_buffer_add_listener(buffer.buffer, &buffer_listener, buffer);
+}
+
+test "every function compiles" {
+    std.testing.refAllDecls(@This());
+    std.testing.refAllDecls(Window);
+    std.testing.refAllDecls(Display);
+}

@@ -1,0 +1,156 @@
+//! Optional `config.toml` (flat `key = value` lines), and the folders Twikey
+//! reads its files from.
+
+const std = @import("std");
+const Io = std.Io;
+const Allocator = std.mem.Allocator;
+const Problem = @import("problem.zig").Problem;
+
+/// `$XDG_CONFIG_HOME/twikey`, by default `~/.config/twikey`.
+fn configDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    return twikeyDir(arena, environ.get("XDG_CONFIG_HOME"), environ.get("HOME"), ".config");
+}
+
+/// `$XDG_DATA_HOME/twikey`, by default `~/.local/share/twikey`.
+pub fn dataDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    return twikeyDir(arena, environ.get("XDG_DATA_HOME"), environ.get("HOME"), ".local/share");
+}
+
+/// `<base>/twikey`, the base being the XDG variable's `value` when it is an
+/// absolute path (the spec says to ignore others), else `fallback` in `home`.
+fn twikeyDir(arena: Allocator, value: ?[]const u8, home: ?[]const u8, fallback: []const u8) !?[]u8 {
+    if (value) |base| {
+        if (std.fs.path.isAbsolute(base)) return try std.fs.path.join(arena, &.{ base, "twikey" });
+    }
+    const home_dir = home orelse return null;
+    return try std.fs.path.join(arena, &.{ home_dir, fallback, "twikey" });
+}
+
+/// The running executable's folder: a checkout, when run from one.
+pub fn executableDir(io: Io, arena: Allocator) ?[]u8 {
+    return std.process.executableDirPathAlloc(io, arena) catch null;
+}
+
+pub fn isFile(io: Io, path: []const u8) bool {
+    const stat = Io.Dir.cwd().statFile(io, path, .{}) catch return false;
+    return stat.kind == .file;
+}
+
+pub fn isDir(io: Io, path: []const u8) bool {
+    const stat = Io.Dir.cwd().statFile(io, path, .{}) catch return false;
+    return stat.kind == .directory;
+}
+
+/// The config file: `config.toml` in `configDir()`, else the one beside the
+/// executable (a checkout's). With neither, the first, where one belongs.
+pub fn defaultPath(io: Io, arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    var candidates: [2]?[]u8 = .{ null, null };
+    if (try configDir(arena, environ)) |dir| candidates[0] = try std.fs.path.join(arena, &.{ dir, "config.toml" });
+    if (executableDir(io, arena)) |dir| candidates[1] = try std.fs.path.join(arena, &.{ dir, "config.toml" });
+    for (candidates) |candidate| {
+        if (candidate) |path| if (isFile(io, path)) return path;
+    }
+    return candidates[0] orelse candidates[1];
+}
+
+/// Reads `path` and calls `settings.set(key, value, problem)` for each
+/// setting. A missing file is only an error when `required` (an explicit
+/// `--config`).
+pub fn load(io: Io, gpa: Allocator, path: []const u8, required: bool, problem: *Problem, settings: anytype) !void {
+    const contents = Io.Dir.cwd().readFileAlloc(io, path, gpa, .limited(1 << 20)) catch |err| {
+        if (!required) return;
+        problem.set("cannot read {s}: {t}", .{ path, err });
+        return error.Config;
+    };
+    defer gpa.free(contents);
+    var lines = std.mem.splitScalar(u8, contents, '\n');
+    var number: usize = 0;
+    while (lines.next()) |raw| {
+        number += 1;
+        const line = std.mem.trim(u8, stripComment(raw), &std.ascii.whitespace);
+        if (line.len == 0) continue;
+        const equals = std.mem.indexOfScalar(u8, line, '=') orelse {
+            problem.set("{s}:{d}: expected `key = value`", .{ path, number });
+            return error.Config;
+        };
+        const key = std.mem.trim(u8, line[0..equals], &std.ascii.whitespace);
+        const value = std.mem.trim(u8, std.mem.trim(u8, line[equals + 1 ..], &std.ascii.whitespace), "\"");
+        settings.set(key, value, problem) catch {
+            problem.wrap("{s}:{d}: invalid `{s}`", .{ path, number, key });
+            return error.Config;
+        };
+    }
+}
+
+/// `line` up to its comment: a `#` outside quotes, so quoted colours like
+/// `arcade_palette = "name:#3060ff"` keep theirs.
+fn stripComment(line: []const u8) []const u8 {
+    var quoted = false;
+    for (line, 0..) |character, index| {
+        switch (character) {
+            '"' => quoted = !quoted,
+            '#' => if (!quoted) return line[0..index],
+            else => {},
+        }
+    }
+    return line;
+}
+
+pub fn parseBool(value: []const u8, problem: *Problem) !bool {
+    if (std.mem.eql(u8, value, "true")) return true;
+    if (std.mem.eql(u8, value, "false")) return false;
+    problem.set("expected true or false, got {s}", .{value});
+    return error.Invalid;
+}
+
+test "xdg folders use absolute variables, else home" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const home = "/home/someone";
+    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try twikeyDir(arena, null, home, ".config")).?);
+    try std.testing.expectEqualStrings("/xdg/config/twikey", (try twikeyDir(arena, "/xdg/config", home, ".config")).?);
+    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try twikeyDir(arena, "relative", home, ".config")).?);
+    try std.testing.expectEqual(null, try twikeyDir(arena, null, null, ".config"));
+}
+
+const Seen = struct {
+    arena: Allocator,
+    pairs: std.ArrayList([2][]const u8) = .empty,
+
+    fn set(seen: *Seen, key: []const u8, value: []const u8, _: *Problem) !void {
+        try seen.pairs.append(seen.arena, .{ try seen.arena.dupe(u8, key), try seen.arena.dupe(u8, value) });
+    }
+};
+
+test "reads settings and skips comments" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{
+        .sub_path = "config.toml",
+        .data = "# comment\nwidth = 600\n\nposition = \"bottom-left\" # trailing\n" ++
+            "arcade_palette = \"name:#3060ff, theme\" # colours keep their #\n",
+    });
+    const path = try tmp.dir.realPathFileAlloc(io, "config.toml", arena);
+    var seen: Seen = .{ .arena = arena };
+    var problem: Problem = .{};
+    try load(io, std.testing.allocator, path, true, &problem, &seen);
+    try std.testing.expectEqual(3, seen.pairs.items.len);
+    const expected = [_][2][]const u8{ .{ "width", "600" }, .{ "position", "bottom-left" }, .{ "arcade_palette", "name:#3060ff, theme" } };
+    for (expected, seen.pairs.items) |want, got| {
+        try std.testing.expectEqualStrings(want[0], got[0]);
+        try std.testing.expectEqualStrings(want[1], got[1]);
+    }
+}
+
+test "a missing optional file is fine, a required one is not" {
+    const io = std.testing.io;
+    var seen: Seen = .{ .arena = std.testing.allocator };
+    var problem: Problem = .{};
+    try load(io, std.testing.allocator, "/nonexistent/twikey/config.toml", false, &problem, &seen);
+    try std.testing.expectError(error.Config, load(io, std.testing.allocator, "/nonexistent/twikey/config.toml", true, &problem, &seen));
+}

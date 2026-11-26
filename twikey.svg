@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Twikey: the split keyboard as the overlay draws it, a key
+       lit on each half and the layer dot between them. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d3047"/>
+      <stop offset="1" stop-color="#16171f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#panel)"/>
+  <rect x="4.5" y="4.5" width="119" height="119" rx="27.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g fill="#dfe3ee">
+    <!-- Left half: outer column lowest, middle column highest. -->
+    <rect x="15" y="34" width="12" height="12" rx="3"/>
+    <rect x="15" y="49" width="12" height="12" rx="3"/>
+    <rect x="15" y="64" width="12" height="12" rx="3"/>
+    <rect x="30" y="30" width="12" height="12" rx="3"/>
+    <rect x="30" y="60" width="12" height="12" rx="3"/>
+    <rect x="45" y="32" width="12" height="12" rx="3"/>
+    <rect x="45" y="47" width="12" height="12" rx="3"/>
+    <rect x="45" y="62" width="12" height="12" rx="3"/>
+    <!-- Right half, mirrored. -->
+    <rect x="71" y="32" width="12" height="12" rx="3"/>
+    <rect x="71" y="47" width="12" height="12" rx="3"/>
+    <rect x="71" y="62" width="12" height="12" rx="3"/>
+    <rect x="86" y="30" width="12" height="12" rx="3"/>
+    <rect x="86" y="45" width="12" height="12" rx="3"/>
+    <rect x="86" y="60" width="12" height="12" rx="3"/>
+    <rect x="101" y="34" width="12" height="12" rx="3"/>
+    <rect x="101" y="49" width="12" height="12" rx="3"/>
+    <rect x="101" y="64" width="12" height="12" rx="3"/>
+    <!-- Thumb clusters, tilted towards the middle. -->
+    <rect x="36" y="85" width="24" height="12" rx="3" transform="rotate(28 48 91)"/>
+  </g>
+
+  <!-- Lit keys: a soft glow behind, then the key. -->
+  <rect x="26" y="41" width="20" height="20" rx="6" fill="#4fd6ff" fill-opacity="0.28"/>
+  <rect x="30" y="45" width="12" height="12" rx="3" fill="#4fd6ff"/>
+  <rect x="64" y="81" width="32" height="20" rx="6" fill="#ff5a7a" fill-opacity="0.28" transform="rotate(-28 80 91)"/>
+  <rect x="68" y="85" width="24" height="12" rx="3" fill="#ff5a7a" transform="rotate(-28 80 91)"/>
+
+  <!-- Layer dot between the halves. -->
+  <circle cx="64" cy="47" r="3.5" fill="#4fd6ff"/>
+</svg>

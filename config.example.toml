@@ -1,0 +1,12 @@
+# Twikey settings. Copy this file to ~/.config/twikey/config.toml and remove
+# the # in front of anything you want to change; the values shown are the
+# defaults. Saving applies it to the running overlay. `twikey --help` lists
+# every setting.
+
+# width = 780
+# height = 390                 # the keyboard is about 2:1
+# position = "bottom-center"   # top-left … bottom-right, or center
+# split = false                # each half against its own screen edge
+# style = "classic"            # classic, outline, flat, labels, neon, terminal, blueprint, keycap, dots, arcade, retro, ghost, glass, chiclet, aurora, soft
+# background_opacity = 0.25    # the panel behind the keys, 0 to 1
+# auto_hide = false            # hide on the base layer when idle
