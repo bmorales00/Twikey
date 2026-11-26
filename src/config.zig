@@ -1,5 +1,9 @@
-//! Optional `config.toml` (flat `key = value` lines), and the folders Twikey
-//! reads its files from.
+//! Optional `config.toml`, and the folders Twikey reads its files from.
+//!
+//! The file is a simple subset of TOML: `key = value` lines, `#` comments,
+//! values bare or in "double" or 'single' quotes. No sections, arrays or
+//! tables; settings are flat, so a few dozen lines read them. Unquoted text
+//! (`style = neon`) is accepted too, though real TOML wants quotes.
 
 const std = @import("std");
 const Io = std.Io;
@@ -69,12 +73,16 @@ pub fn load(io: Io, gpa: Allocator, path: []const u8, required: bool, problem: *
         number += 1;
         const line = std.mem.trim(u8, stripComment(raw), &std.ascii.whitespace);
         if (line.len == 0) continue;
+        if (line[0] == '[') {
+            problem.set("{s}:{d}: sections like `{s}` aren't supported; settings are plain `key = value` lines", .{ path, number, line });
+            return error.Config;
+        }
         const equals = std.mem.indexOfScalar(u8, line, '=') orelse {
             problem.set("{s}:{d}: expected `key = value`", .{ path, number });
             return error.Config;
         };
         const key = std.mem.trim(u8, line[0..equals], &std.ascii.whitespace);
-        const value = std.mem.trim(u8, std.mem.trim(u8, line[equals + 1 ..], &std.ascii.whitespace), "\"");
+        const value = unquote(std.mem.trim(u8, line[equals + 1 ..], &std.ascii.whitespace));
         settings.set(key, value, problem) catch {
             problem.wrap("{s}:{d}: invalid `{s}`", .{ path, number, key });
             return error.Config;
@@ -85,15 +93,28 @@ pub fn load(io: Io, gpa: Allocator, path: []const u8, required: bool, problem: *
 /// `line` up to its comment: a `#` outside quotes, so quoted colours like
 /// `arcade_palette = "name:#3060ff"` keep theirs.
 fn stripComment(line: []const u8) []const u8 {
-    var quoted = false;
+    // The quote character of the string we are inside, if any.
+    var open: ?u8 = null;
     for (line, 0..) |character, index| {
+        if (open) |quote| {
+            if (character == quote) open = null;
+            continue;
+        }
         switch (character) {
-            '"' => quoted = !quoted,
-            '#' => if (!quoted) return line[0..index],
+            '"', '\'' => open = character,
+            '#' => return line[0..index],
             else => {},
         }
     }
     return line;
+}
+
+/// `value` without its quotes when it is quoted ("…" or '…'), else as is.
+fn unquote(value: []const u8) []const u8 {
+    if (value.len >= 2 and (value[0] == '"' or value[0] == '\'') and value[value.len - 1] == value[0]) {
+        return value[1 .. value.len - 1];
+    }
+    return value;
 }
 
 pub fn parseBool(value: []const u8, problem: *Problem) !bool {
@@ -145,6 +166,33 @@ test "reads settings and skips comments" {
         try std.testing.expectEqualStrings(want[0], got[0]);
         try std.testing.expectEqualStrings(want[1], got[1]);
     }
+}
+
+test "quotes: double, single or none; # inside quotes stays" {
+    try std.testing.expectEqualStrings("neon", unquote("\"neon\""));
+    try std.testing.expectEqualStrings("neon", unquote("'neon'"));
+    try std.testing.expectEqualStrings("neon", unquote("neon"));
+    // Only a matching pair counts as quotes.
+    try std.testing.expectEqualStrings("\"neon", unquote("\"neon"));
+    try std.testing.expectEqualStrings("'neon\"", unquote("'neon\""));
+    try std.testing.expectEqualStrings("palette = 'a:#3060ff' ", stripComment("palette = 'a:#3060ff' # blue"));
+    try std.testing.expectEqualStrings("palette = \"a:#3060ff\" ", stripComment("palette = \"a:#3060ff\" # blue"));
+    try std.testing.expectEqualStrings("width = 600 ", stripComment("width = 600 # it's wide"));
+}
+
+test "sections are refused with a clear message" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "config.toml", .data = "width = 600\n[arcade]\n" });
+    const path = try tmp.dir.realPathFileAlloc(io, "config.toml", arena);
+    var seen: Seen = .{ .arena = arena };
+    var problem: Problem = .{};
+    try std.testing.expectError(error.Config, load(io, std.testing.allocator, path, true, &problem, &seen));
+    try std.testing.expect(std.mem.endsWith(u8, problem.message(), ":2: sections like `[arcade]` aren't supported; settings are plain `key = value` lines"));
 }
 
 test "a missing optional file is fine, a required one is not" {

@@ -40,7 +40,9 @@ An overlay started with `--toggle` writes its log to
 
 ## Settings
 
-Settings live in `~/.config/twikey/config.toml`. Start from
+Settings live in `~/.config/twikey/config.toml`, plain `key = value` lines
+(a simple subset of TOML: `#` comments, values bare or in double or single
+quotes, no sections). Start from
 [`config.example.toml`](config.example.toml), a few common settings at their
 defaults:
 
