@@ -9,7 +9,9 @@ Rust one; now it catches unintended visual changes.
 The inputs aren't in git: `data/` holds the layouts (a personal one and ZSA's
 stock layouts), `reference/` the expected images, and the fighter scenarios
 need a character under `../sprites/`. The references were rendered by the
-Rust version (its `src/parity.rs`, last in commit 2e2a8f1).
+Rust version (its `src/parity.rs`, last in commit 2e2a8f1), except the
+terminal, blueprint and aurora ones, re-rendered when those styles got fixed
+colours of their own.
 
 After an intended visual change, look at the new images in `output/`, and if
 they're right, copy them over `reference/`.

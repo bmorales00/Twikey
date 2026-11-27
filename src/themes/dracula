@@ -1,0 +1,12 @@
+# Dracula, https://draculatheme.com
+# Copyright (c) 2023 Dracula Theme, MIT License (see NOTICE).
+background = #282a36
+foreground = #f8f8f2
+black = #21222c
+dim = #6272a4
+red = #ff5555
+green = #50fa7b
+yellow = #f1fa8c
+blue = #bd93f9
+magenta = #ff79c6
+cyan = #8be9fd

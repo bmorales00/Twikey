@@ -5,6 +5,7 @@ const Io = std.Io;
 const Allocator = std.mem.Allocator;
 const config = @import("config.zig");
 const history = @import("history.zig");
+const theme_mod = @import("theme.zig");
 const Style = @import("keyface.zig").Style;
 const Problem = @import("problem.zig").Problem;
 
@@ -30,8 +31,11 @@ pub const help =
     \\                          arcade|retro|ghost|glass|chiclet|aurora|soft (default classic)
     \\  crt BOOL                CRT filter over any style: scanlines, bloom, colour fringing,
     \\                          vignette (default false)
-    \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest Ghostty theme colour, or
-    \\                          exactly as set in Oryx (default theme)
+    \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
+    \\                          gruvbox; ghostty to follow Ghostty's theme; or a file of your own
+    \\                          in ~/.config/twikey/themes/ (default keyboard)
+    \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
+    \\                          exactly as set in Oryx (default: as the theme says)
     \\  opacity 0-1             Whole overlay opacity (default 1.0)
     \\  background_opacity 0-1  Panel background opacity (default 0.25)
     \\  auto_hide BOOL          Hide on the base layer when idle (default false)
@@ -98,8 +102,10 @@ pub const Options = struct {
     split: bool = false,
     style: Style = .classic,
     crt: bool = false,
-    /// Draw Oryx key colours as they are, instead of the closest theme colour.
-    oryx_colors: bool = false,
+    theme: []const u8 = theme_mod.default_name,
+    /// Draw Oryx key colours as they are, instead of the closest theme
+    /// colour; null leaves it to the theme.
+    oryx_colors: ?bool = null,
     fighter: bool = false,
     character: []const u8 = "dhalsim",
     palette: []const u8 = "default",
@@ -163,6 +169,8 @@ pub const Options = struct {
             };
         } else if (eql(u8, key, "crt")) {
             options.crt = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "theme")) {
+            options.theme = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "key_colors")) {
             if (eql(u8, value, "theme")) {
                 options.oryx_colors = false;
@@ -273,6 +281,9 @@ pub const Options = struct {
             }
         }
         try options.validate(problem);
+        // A theme that doesn't exist is a config error, caught before a
+        // running overlay restarts with it.
+        _ = try theme_mod.find(io, arena, environ, options.theme, problem);
         return options;
     }
 

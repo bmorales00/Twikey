@@ -909,11 +909,13 @@ fn fighterSpot(view: View, board: Board, fighter: *const Fighter, bottom: f64, h
 /// The lever's dust washer, its widest part.
 const lever_radius: f64 = 26.0;
 
-/// The layer indicator colour: Oryx's colour for the layer if set, otherwise
-/// a Ghostty palette colour per layer. Null on the base layer.
+/// The layer indicator colour: Oryx's colour for the layer if set; with
+/// Oryx key colours, the colour most of the layer's keys have; otherwise a
+/// theme colour per layer. Null on the base layer.
 fn layerColor(layout: *const Layout, layer: i32, theme: *const Theme) ?Color {
     if (layer == 0 or !layout.hasLayer(layer)) return null;
     if (layout.layer(layer).color) |color| return color;
+    if (theme.oryx_colors) if (layout.layer(layer).key_color) |color| return color;
     const palette = [_]Color{ theme.blue, theme.magenta, theme.yellow, theme.green, theme.cyan, theme.red };
     return palette[@as(usize, @intCast(layer - 1)) % palette.len];
 }

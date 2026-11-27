@@ -63,6 +63,9 @@ pub const Layer = struct {
     title: []const u8,
     /// Oryx layer colour; null when unset (Oryx stores `#000` for that).
     color: ?Color,
+    /// The colour most of the layer's own keys have (not counting black,
+    /// which is a light turned off), if any have one.
+    key_color: ?Color,
     keys: []Key,
 };
 
@@ -207,6 +210,7 @@ pub const Layout = struct {
                 .position = position,
                 .title = try arena.dupe(u8, string(field(raw, "title")) orelse "Layer"),
                 .color = if (color) |value| (if (value.r + value.g + value.b > 0.0) value else null) else null,
+                .key_color = mostCommonColor(keys),
                 .keys = keys,
             };
         }
@@ -232,7 +236,7 @@ pub const Layout = struct {
         const keys = try arena.alloc(Key, board.keyCount());
         @memset(keys, .{ .label = "", .sub_label = "", .codes = .{}, .glow = null, .inherited = false });
         const layers = try arena.alloc(Layer, 1);
-        layers[0] = .{ .position = 0, .title = "No layout", .color = null, .keys = keys };
+        layers[0] = .{ .position = 0, .title = "No layout", .color = null, .key_color = null, .keys = keys };
         result.layers = layers;
         return result;
     }
@@ -399,6 +403,35 @@ fn pickRevision(candidates: []const Value, firmware: ?[]const u8) ?Value {
         }
     }
     return best;
+}
+
+/// The colour most of `keys` have of their own (see `ownColor`); the first
+/// such colour on a tie.
+fn mostCommonColor(keys: []const Key) ?Color {
+    var best: ?Color = null;
+    var best_count: usize = 0;
+    for (keys, 0..) |key, index| {
+        const color = ownColor(key) orelse continue;
+        var count: usize = 0;
+        for (keys[index..]) |other| {
+            if (ownColor(other)) |other_color| if (std.meta.eql(other_color, color)) {
+                count += 1;
+            };
+        }
+        if (count > best_count) {
+            best = color;
+            best_count = count;
+        }
+    }
+    return best;
+}
+
+/// A key's Oryx colour, unless it falls through to the base layer or is
+/// black (a light turned off).
+fn ownColor(key: Key) ?Color {
+    const color = key.glow orelse return null;
+    if (key.inherited or color.r + color.g + color.b == 0.0) return null;
+    return color;
 }
 
 fn actionsFor(key: Value) [4]?Value {
@@ -767,8 +800,8 @@ test "typed keys take their layout labels and held modifiers" {
     var base_keys = [_]Key{ key("A", &.{c.KEY_A}), key("Esc", &.{c.KEY_ESC}) };
     var layer_keys = [_]Key{ key("9", &.{c.KEY_9}), key("(", &.{c.KEY_9}), key("1", &.{c.KEY_1}) };
     var layers = [_]Layer{
-        .{ .position = 0, .title = "", .color = null, .keys = &base_keys },
-        .{ .position = 1, .title = "", .color = null, .keys = &layer_keys },
+        .{ .position = 0, .title = "", .color = null, .key_color = null, .keys = &base_keys },
+        .{ .position = 1, .title = "", .color = null, .key_color = null, .keys = &layer_keys },
     };
     // Built by hand; its arena is never used, so it needs no deinit.
     const layout: Layout = .{
@@ -816,6 +849,20 @@ test "qmk letters map to non-contiguous linux codes" {
     try std.testing.expectEqual(c.KEY_F, qmkToEvdev("KC_F").?);
     try std.testing.expectEqual(c.KEY_F12, qmkToEvdev("KC_F12").?);
     try std.testing.expectEqual(null, qmkToEvdev("KC_FOO"));
+}
+
+test "a layer's key colour: its own keys' most common, not black" {
+    const orange: Color = .{ .r = 1.0, .g = 0.6, .b = 0.0 };
+    const red: Color = .{ .r = 1.0, .g = 0.2, .b = 0.0 };
+    const black: Color = .{ .r = 0.0, .g = 0.0, .b = 0.0 };
+    const key = struct {
+        fn make(glow: ?Color, inherited: bool) Key {
+            return .{ .label = "", .sub_label = "", .codes = .{}, .glow = glow, .inherited = inherited };
+        }
+    }.make;
+    const keys = [_]Key{ key(black, false), key(black, false), key(black, false), key(red, true), key(red, true), key(orange, false), key(red, false), key(orange, false), key(null, false) };
+    try std.testing.expectEqual(orange, mostCommonColor(&keys).?);
+    try std.testing.expectEqual(null, mostCommonColor(&.{ key(black, false), key(red, true) }));
 }
 
 test "code names follow the kernel's" {

@@ -1,0 +1,5 @@
+# keyboard: Twikey's default. Each key in the colour you gave it in Oryx,
+# as the keyboard's own lights show it, on Twikey's neutral dark panel (the
+# colours a theme leaves out); pressed keys light up near-white.
+key_colors = oryx
+cyan = #e6e6e6

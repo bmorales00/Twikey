@@ -137,7 +137,9 @@ pub const App = struct {
     config_name: []const u8 = "",
     layout_watch: Watch = .{},
     keymapp_parent_watch: Watch = .{},
-    ghostty_watch: Watch = .{},
+    /// The folder of the theme in use (Ghostty's config folder for
+    /// `ghostty`), so edits to it show up live.
+    theme_watch: Watch = .{},
     input_watch: Watch = .{},
     dev_watch: Watch = .{},
 
@@ -286,9 +288,9 @@ pub const App = struct {
     fn timeout(app: *App) c_int {
         var next: ?Instant = null;
         for ([_]?Instant{
-            app.visibility_due,    app.fighter_due,      app.history_due,
-            app.config_watch.due,  app.layout_watch.due, app.keymapp_parent_watch.due,
-            app.ghostty_watch.due, app.input_watch.due,  app.dev_watch.due,
+            app.visibility_due,   app.fighter_due,      app.history_due,
+            app.config_watch.due, app.layout_watch.due, app.keymapp_parent_watch.due,
+            app.theme_watch.due,  app.input_watch.due,  app.dev_watch.due,
         }) |due| {
             if (due) |at| {
                 if (next == null or at.ns < next.?.ns) next = at;
@@ -317,7 +319,7 @@ pub const App = struct {
             app.restart();
         }
         if (due(&app.layout_watch.due, now)) app.reloadLayout();
-        if (due(&app.ghostty_watch.due, now)) app.reloadTheme();
+        if (due(&app.theme_watch.due, now)) app.reloadTheme();
         if (due(&app.input_watch.due, now)) app.rescanDevices();
         if (due(&app.dev_watch.due, now)) app.connectHidraw();
         if (due(&app.visibility_due, now)) app.refreshVisibility();
@@ -747,11 +749,7 @@ pub const App = struct {
                 if (std.fs.path.dirname(directory)) |parent| app.keymapp_parent_watch.wd = app.addWatch(parent);
             }
         }
-        if (app.environ.get("HOME")) |home| {
-            if (std.fs.path.join(arena, &.{ home, ".config/ghostty" })) |ghostty| {
-                app.ghostty_watch.wd = app.addWatch(ghostty);
-            } else |_| {}
-        }
+        if (theme_mod.watchDir(app.io, arena, app.environ, app.options.theme)) |directory| app.theme_watch.wd = app.addWatch(directory);
         // config.toml: restart with the new settings once they parse.
         const config_path = app.options.config_path orelse (config.defaultPath(app.io, arena, app.environ) catch null);
         if (config_path) |path| {
@@ -796,7 +794,7 @@ pub const App = struct {
                     const keymapp_dir = std.fs.path.dirname(app.options.layout_db) orelse "";
                     if (std.mem.eql(u8, name, std.fs.path.basename(keymapp_dir))) later(&app.keymapp_parent_watch, settled);
                 }
-                if (event.wd == app.ghostty_watch.wd) later(&app.ghostty_watch, settled);
+                if (event.wd == app.theme_watch.wd) later(&app.theme_watch, settled);
                 if (event.wd == app.input_watch.wd and std.mem.startsWith(u8, name, "event")) later(&app.input_watch, settled);
                 if (event.wd == app.dev_watch.wd and std.mem.startsWith(u8, name, "hidraw") and app.hidraw_fd == null) later(&app.dev_watch, settled);
             }
@@ -838,13 +836,19 @@ pub const App = struct {
 
     fn reloadTheme(app: *App) void {
         var arena = std.heap.ArenaAllocator.init(app.gpa);
-        const new = loadTheme(app.io, arena.allocator(), app.environ, app.options);
-        // Any file in Ghostty's folder lands here; most leave the theme as is.
-        if (themesEqual(&app.theme, &new)) {
+        var theme_problem: Problem = .{};
+        const new = loadTheme(app.io, arena.allocator(), app.environ, app.options, &theme_problem) catch {
+            arena.deinit();
+            std.debug.print("Keeping current theme; reload failed: {s}\n", .{theme_problem.message()});
+            instance.notify("Theme error, keeping current colours", theme_problem.message());
+            return;
+        };
+        // Any file in the theme's folder lands here; most leave it as is.
+        if (app.theme.eql(&new)) {
             arena.deinit();
             return;
         }
-        std.debug.print("Reloaded theme: Ghostty {s}\n", .{new.name});
+        std.debug.print("Reloaded theme: {s} ({s})\n", .{ new.name, new.origin });
         // Theme palettes dye the fighter, so dye them afresh.
         if (app.options.fighter) {
             var problem: Problem = .{};
@@ -951,21 +955,27 @@ pub fn layoutSummary(buffer: []u8, layout: *const Layout) []const u8 {
     return std.fmt.bufPrint(buffer, "{s} for the {s} (revision {s}, {s})", .{ layout.title, layout.board.name(), layout.revision, source }) catch layout.title;
 }
 
-/// The Ghostty theme with the overlay's own settings applied.
-pub fn loadTheme(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, options: *const Options) Theme {
-    var theme = Theme.loadGhostty(io, arena, environ);
-    theme.panel_opacity = options.background_opacity;
-    theme.oryx_colors = options.oryx_colors;
-    return theme;
+/// The chosen theme with the overlay's own settings applied.
+pub fn loadTheme(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, options: *const Options, problem: *Problem) !Theme {
+    const theme = try theme_mod.load(io, arena, environ, options.theme, problem);
+    return applySettings(theme, options);
 }
 
-fn themesEqual(a: *const Theme, b: *const Theme) bool {
-    return std.mem.eql(u8, a.name, b.name) and
-        std.meta.eql(a.background, b.background) and std.meta.eql(a.foreground, b.foreground) and
-        std.meta.eql(a.black, b.black) and std.meta.eql(a.dim, b.dim) and std.meta.eql(a.red, b.red) and
-        std.meta.eql(a.green, b.green) and std.meta.eql(a.yellow, b.yellow) and std.meta.eql(a.blue, b.blue) and
-        std.meta.eql(a.magenta, b.magenta) and std.meta.eql(a.cyan, b.cyan) and
-        a.panel_opacity == b.panel_opacity and a.oryx_colors == b.oryx_colors;
+/// The default theme, with the overlay's own settings, for when the chosen
+/// one can't be loaded.
+pub fn fallbackTheme(options: *const Options) Theme {
+    return applySettings(theme_mod.fallback("the default, as the chosen theme didn't load"), options);
+}
+
+/// `background_opacity`, and `key_colors` unless the theme is a fallback
+/// (which always shows the Oryx colours).
+fn applySettings(theme: Theme, options: *const Options) Theme {
+    var applied = theme;
+    applied.panel_opacity = options.background_opacity;
+    if (options.oryx_colors) |oryx| {
+        if (!applied.fallback) applied.oryx_colors = oryx;
+    }
+    return applied;
 }
 
 /// The fighter, when `arcade_fighter` is on. It belongs to the arcade style,
@@ -978,6 +988,14 @@ pub fn loadFighter(gpa: Allocator, io: Io, environ: *const std.process.Environ.M
     }
     const directory = try options.characterDir(io, environ);
     return try Fighter.load(gpa, io, directory, options.characterPalette(), theme, Instant.now(io), problem);
+}
+
+test "key_colors applies to a chosen theme but never to the fallback" {
+    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "", .oryx_colors = false };
+    try std.testing.expect(!applySettings(theme_mod.keyboard(), &options).oryx_colors);
+    try std.testing.expect(fallbackTheme(&options).oryx_colors);
+    options.oryx_colors = true;
+    try std.testing.expect(applySettings(.{}, &options).oryx_colors);
 }
 
 test "positions split into their parts" {

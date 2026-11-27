@@ -11,7 +11,7 @@ const Allocator = std.mem.Allocator;
 const Problem = @import("problem.zig").Problem;
 
 /// `$XDG_CONFIG_HOME/twikey`, by default `~/.config/twikey`.
-fn configDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+pub fn configDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
     return twikeyDir(arena, environ.get("XDG_CONFIG_HOME"), environ.get("HOME"), ".config");
 }
 
@@ -110,7 +110,7 @@ fn stripComment(line: []const u8) []const u8 {
 }
 
 /// `value` without its quotes when it is quoted ("…" or '…'), else as is.
-fn unquote(value: []const u8) []const u8 {
+pub fn unquote(value: []const u8) []const u8 {
     if (value.len >= 2 and (value[0] == '"' or value[0] == '\'') and value[value.len - 1] == value[0]) {
         return value[1 .. value.len - 1];
     }

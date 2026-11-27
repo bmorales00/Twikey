@@ -1,9 +1,18 @@
-//! The colours Twikey draws with: the active Ghostty theme's, or a built-in
-//! dark set when there is none.
+//! The colours Twikey draws with: a theme picked by name (`theme = …`).
+//!
+//! A theme is one of the built-in ones (src/themes/, compiled in), a file of
+//! your own in `~/.config/twikey/themes/`, or `ghostty`: whatever theme
+//! Ghostty is set to. A theme file is `key = value` lines with whole-line `#`
+//! comments: Twikey's named colours (`red = #bf616a`), or a terminal theme's
+//! numbered ones (`palette = 1=#bf616a`), so terminal themes work as they
+//! are. Keys Twikey doesn't use (a terminal theme's cursor colour, say) are
+//! ignored.
 
 const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
+const config = @import("config.zig");
+const Problem = @import("problem.zig").Problem;
 
 pub const Color = struct {
     r: f64,
@@ -13,6 +22,9 @@ pub const Color = struct {
 
 pub const Theme = struct {
     name: []const u8 = "built-in",
+    /// Where it came from, for `--diagnose`: "built in", a file path, or
+    /// what Ghostty is set to.
+    origin: []const u8 = "built in",
     background: Color = .{ .r = 0.063, .g = 0.063, .b = 0.063 },
     foreground: Color = .{ .r = 0.80, .g = 0.80, .b = 0.80 },
     black: Color = .{ .r = 0.0, .g = 0.0, .b = 0.0 },
@@ -22,60 +34,28 @@ pub const Theme = struct {
     yellow: Color = .{ .r = 0.671, .g = 0.671, .b = 0.467 },
     blue: Color = .{ .r = 0.467, .g = 0.533, .b = 0.667 },
     magenta: Color = .{ .r = 1.0, .g = 0.667, .b = 0.533 },
+    /// Also the colour of pressed keys and the modifier chips.
     cyan: Color = .{ .r = 0.439, .g = 0.502, .b = 0.565 },
     /// Panel background alpha; set from the `background_opacity` setting.
     panel_opacity: f64 = 0.25,
-    /// Oryx key colours drawn as they are (`key_colors = "oryx"`) instead of
+    /// Oryx key colours drawn as they are (`key_colors = oryx`) instead of
     /// as the closest theme colour.
     oryx_colors: bool = false,
+    /// Standing in for a theme that couldn't be used (see `fallback`): it
+    /// always shows the Oryx colours, whatever `key_colors` says.
+    fallback: bool = false,
 
-    /// The theme Ghostty's config names (following its `config-file`
-    /// includes), from `~/.config/ghostty/themes/`; the built-in one when
-    /// there is none or it can't be read.
-    pub fn loadGhostty(io: Io, arena: Allocator, environ: *const std.process.Environ.Map) Theme {
-        const home = environ.get("HOME") orelse return .{};
-        const config_dir = std.fs.path.join(arena, &.{ home, ".config/ghostty" }) catch return .{};
-        const config = std.fs.path.join(arena, &.{ config_dir, "config" }) catch return .{};
-        var name: ?[]const u8 = null;
-        readConfigTheme(io, arena, config, config_dir, &name, 0);
-        const theme_name = name orelse return .{};
-        const path = std.fs.path.join(arena, &.{ config_dir, "themes", theme_name }) catch return .{};
-        return fromFile(io, arena, path, theme_name) orelse .{};
-    }
-
-    /// The theme in a Ghostty theme file; null when it can't be read or its
-    /// background or foreground isn't a colour.
-    fn fromFile(io: Io, arena: Allocator, path: []const u8, name: []const u8) ?Theme {
-        const contents = Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(1 << 20)) catch return null;
-        return parse(contents, name);
-    }
-
-    pub fn parse(contents: []const u8, name: []const u8) ?Theme {
-        var theme: Theme = .{ .name = name };
-        var lines = std.mem.splitScalar(u8, contents, '\n');
-        while (lines.next()) |raw| {
-            const key, const value = setting(raw) orelse continue;
-            if (std.mem.eql(u8, key, "background")) {
-                theme.background = parseColor(value) orelse return null;
-            } else if (std.mem.eql(u8, key, "foreground")) {
-                theme.foreground = parseColor(value) orelse return null;
-            } else if (std.mem.eql(u8, key, "palette")) {
-                const equals = std.mem.indexOfScalar(u8, value, '=') orelse continue;
-                const color = parseColor(std.mem.trim(u8, value[equals + 1 ..], &std.ascii.whitespace)) orelse continue;
-                const index = std.mem.trim(u8, value[0..equals], &std.ascii.whitespace);
-                const slot: ?*Color = if (std.mem.eql(u8, index, "0")) &theme.black //
-                else if (std.mem.eql(u8, index, "1")) &theme.red //
-                else if (std.mem.eql(u8, index, "2")) &theme.green //
-                else if (std.mem.eql(u8, index, "3")) &theme.yellow //
-                else if (std.mem.eql(u8, index, "4")) &theme.blue //
-                else if (std.mem.eql(u8, index, "5")) &theme.magenta //
-                else if (std.mem.eql(u8, index, "6")) &theme.cyan //
-                else if (std.mem.eql(u8, index, "8")) &theme.dim //
-                else null;
-                if (slot) |target| target.* = color;
-            }
+    /// Whether two themes are the same in every field, so a reload that
+    /// changed nothing can be skipped.
+    pub fn eql(a: *const Theme, b: *const Theme) bool {
+        const info = @typeInfo(Theme).@"struct";
+        inline for (info.field_names, info.field_types) |field_name, field_type| {
+            const x = @field(a, field_name);
+            const y = @field(b, field_name);
+            const same = if (field_type == []const u8) std.mem.eql(u8, x, y) else std.meta.eql(x, y);
+            if (!same) return false;
         }
-        return theme;
+        return true;
     }
 
     /// The theme colour standing in for an Oryx key colour (`glow`): the
@@ -91,6 +71,208 @@ pub const Theme = struct {
         return theme.cyan;
     }
 };
+
+const Builtin = struct { name: []const u8, contents: []const u8 };
+
+/// The themes compiled in, the default first.
+const builtins = [_]Builtin{
+    .{ .name = "keyboard", .contents = @embedFile("themes/keyboard") },
+    .{ .name = "nord", .contents = @embedFile("themes/nord") },
+    .{ .name = "dracula", .contents = @embedFile("themes/dracula") },
+    .{ .name = "gruvbox", .contents = @embedFile("themes/gruvbox") },
+};
+
+pub const default_name = builtins[0].name;
+
+/// "keyboard, nord, dracula, gruvbox", for messages.
+const builtin_names = blk: {
+    var names: []const u8 = builtins[0].name;
+    for (builtins[1..]) |builtin| names = names ++ ", " ++ builtin.name;
+    break :blk names;
+};
+
+/// The default theme.
+pub fn keyboard() Theme {
+    var problem: Problem = .{};
+    // The built-in files are checked by a test, so this can't fail.
+    return parse(builtins[0].contents, default_name, &problem) catch unreachable;
+}
+
+/// The default theme standing in for one that can't be used: it failed to
+/// load, or Ghostty has none set. Always the Oryx colours.
+pub fn fallback(origin: []const u8) Theme {
+    var theme = keyboard();
+    theme.fallback = true;
+    theme.origin = origin;
+    return theme;
+}
+
+/// Where a theme named in the config comes from.
+pub const Source = union(enum) {
+    builtin: []const u8,
+    file: []const u8,
+    ghostty,
+};
+
+/// Your own themes: `$XDG_CONFIG_HOME/twikey/themes`, by default
+/// `~/.config/twikey/themes`.
+fn userDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    const dir = try config.configDir(arena, environ) orelse return null;
+    return try std.fs.path.join(arena, &.{ dir, "themes" });
+}
+
+/// The themes Ghostty ships.
+const ghostty_shipped_themes = "/usr/share/ghostty/themes";
+
+/// Ghostty's config folder, `~/.config/ghostty`.
+fn ghosttyDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    const home = environ.get("HOME") orelse return null;
+    return try std.fs.path.join(arena, &.{ home, ".config/ghostty" });
+}
+
+/// The folder to watch for edits to theme `name`: the file's own folder,
+/// Ghostty's config folder, or for a built-in theme your themes folder (a
+/// file of the same name appearing there replaces it).
+pub fn watchDir(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, name: []const u8) ?[]const u8 {
+    var problem: Problem = .{};
+    return switch (find(io, arena, environ, name, &problem) catch return null) {
+        .file => |path| std.fs.path.dirname(path),
+        .ghostty => ghosttyDir(arena, environ) catch null,
+        .builtin => userDir(arena, environ) catch null,
+    };
+}
+
+/// Finds the theme `name`: `ghostty`; a path (with a `/`); a file of that
+/// name in `userDir()`, which wins over a built-in one; or a built-in one.
+pub fn find(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, name: []const u8, problem: *Problem) !Source {
+    if (std.mem.eql(u8, name, "ghostty")) return .ghostty;
+    if (std.mem.indexOfScalar(u8, name, '/') != null) {
+        if (config.isFile(io, name)) return .{ .file = name };
+        problem.set("no theme file at {s}", .{name});
+        return error.UnknownTheme;
+    }
+    const dir = try userDir(arena, environ);
+    if (dir) |themes| {
+        const path = try std.fs.path.join(arena, &.{ themes, name });
+        if (config.isFile(io, path)) return .{ .file = path };
+    }
+    for (builtins) |builtin| {
+        if (std.mem.eql(u8, builtin.name, name)) return .{ .builtin = builtin.contents };
+    }
+    problem.set("unknown theme `{s}`: the built-in ones are " ++ builtin_names ++ ", or ghostty to follow Ghostty; your own go in {s}", .{ name, dir orelse "~/.config/twikey/themes" });
+    return error.UnknownTheme;
+}
+
+/// Loads the theme `name` (see `find`).
+pub fn load(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, name: []const u8, problem: *Problem) !Theme {
+    switch (try find(io, arena, environ, name, problem)) {
+        .builtin => |contents| return parse(contents, name, problem),
+        .file => |path| return fromFile(io, arena, path, std.fs.path.basename(path), path, problem),
+        .ghostty => return loadGhostty(io, arena, environ, problem),
+    }
+}
+
+/// The theme Ghostty's config names (following its `config-file`
+/// includes), from Ghostty's theme folders. With no theme set there, the
+/// default theme.
+fn loadGhostty(io: Io, arena: Allocator, environ: *const std.process.Environ.Map, problem: *Problem) !Theme {
+    const config_dir = try ghosttyDir(arena, environ) orelse return fallback("no home folder to find Ghostty's theme in, so the default");
+    var name: ?[]const u8 = null;
+    readConfigTheme(io, arena, try std.fs.path.join(arena, &.{ config_dir, "config" }), config_dir, &name, 0);
+    const theme_name = name orelse return fallback("Ghostty sets no theme, so the default");
+    // Your own Ghostty themes, then the ones Ghostty ships.
+    const user_themes = try std.fs.path.join(arena, &.{ config_dir, "themes" });
+    for ([_][]const u8{ user_themes, ghostty_shipped_themes }) |dir| {
+        const path = try std.fs.path.join(arena, &.{ dir, theme_name });
+        if (!config.isFile(io, path)) continue;
+        return fromFile(io, arena, path, theme_name, try std.fmt.allocPrint(arena, "Ghostty's {s}", .{theme_name}), problem);
+    }
+    problem.set("Ghostty's theme `{s}` isn't in {s} or " ++ ghostty_shipped_themes, .{ theme_name, user_themes });
+    return error.UnknownTheme;
+}
+
+/// The theme in the file at `path`, named `name`; `origin` says where it
+/// came from.
+fn fromFile(io: Io, arena: Allocator, path: []const u8, name: []const u8, origin: []const u8, problem: *Problem) !Theme {
+    const contents = Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(1 << 20)) catch |err| {
+        problem.set("cannot read {s}: {t}", .{ path, err });
+        return error.Theme;
+    };
+    var theme = parse(contents, name, problem) catch {
+        problem.wrap("{s}", .{path});
+        return error.Theme;
+    };
+    theme.origin = origin;
+    return theme;
+}
+
+/// A theme file's colours, over the defaults for any it leaves out.
+fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
+    var theme: Theme = .{ .name = name };
+    var lines = std.mem.splitScalar(u8, contents, '\n');
+    var number: usize = 0;
+    while (lines.next()) |raw| {
+        number += 1;
+        const key, const quoted = setting(raw) orelse continue;
+        const value = config.unquote(quoted);
+        if (std.mem.eql(u8, key, "key_colors")) {
+            if (std.mem.eql(u8, value, "oryx")) {
+                theme.oryx_colors = true;
+            } else if (std.mem.eql(u8, value, "theme")) {
+                theme.oryx_colors = false;
+            } else {
+                problem.set("line {d}: key_colors is oryx or theme, not `{s}`", .{ number, value });
+                return error.Theme;
+            }
+        } else if (std.mem.eql(u8, key, "palette")) {
+            // `palette = N=#rrggbb`: terminal colour N.
+            const equals = std.mem.indexOfScalar(u8, value, '=') orelse continue;
+            const index = std.fmt.parseInt(u8, std.mem.trim(u8, value[0..equals], &std.ascii.whitespace), 10) catch continue;
+            const slot = paletteSlot(&theme, index) orelse continue;
+            slot.* = parseColor(value[equals + 1 ..]) orelse {
+                problem.set("line {d}: palette {d} needs a colour like #rrggbb", .{ number, index });
+                return error.Theme;
+            };
+        } else if (namedSlot(&theme, key)) |slot| {
+            slot.* = parseColor(value) orelse {
+                problem.set("line {d}: {s} needs a colour like #rrggbb, not `{s}`", .{ number, key, value });
+                return error.Theme;
+            };
+        }
+    }
+    return theme;
+}
+
+fn namedSlot(theme: *Theme, key: []const u8) ?*Color {
+    const eql = std.mem.eql;
+    if (eql(u8, key, "background")) return &theme.background;
+    if (eql(u8, key, "foreground")) return &theme.foreground;
+    if (eql(u8, key, "black")) return &theme.black;
+    if (eql(u8, key, "dim")) return &theme.dim;
+    if (eql(u8, key, "red")) return &theme.red;
+    if (eql(u8, key, "green")) return &theme.green;
+    if (eql(u8, key, "yellow")) return &theme.yellow;
+    if (eql(u8, key, "blue")) return &theme.blue;
+    if (eql(u8, key, "magenta")) return &theme.magenta;
+    if (eql(u8, key, "cyan")) return &theme.cyan;
+    return null;
+}
+
+/// Terminal colours 0-6 are black to cyan; 8, "bright black", is `dim`.
+/// The rest (white, the bright ones) aren't used.
+fn paletteSlot(theme: *Theme, index: u8) ?*Color {
+    return switch (index) {
+        0 => &theme.black,
+        1 => &theme.red,
+        2 => &theme.green,
+        3 => &theme.yellow,
+        4 => &theme.blue,
+        5 => &theme.magenta,
+        6 => &theme.cyan,
+        8 => &theme.dim,
+        else => null,
+    };
+}
 
 /// Finds the `theme =` in Ghostty's config, following `config-file` includes
 /// (at most 8 deep). The last one read wins, as in Ghostty.
@@ -124,7 +306,9 @@ fn readConfigTheme(io: Io, arena: Allocator, path: []const u8, config_dir: []con
     }
 }
 
-/// `key = value` from a Ghostty config line; null for comments and others.
+/// `key = value` from a theme or Ghostty config line; null for blank lines
+/// and comments. Comments take whole lines only, as `#rrggbb` values are
+/// written bare.
 fn setting(line: []const u8) ?struct { []const u8, []const u8 } {
     const trimmed = std.mem.trim(u8, line, &std.ascii.whitespace);
     if (std.mem.startsWith(u8, trimmed, "#")) return null;
@@ -173,9 +357,66 @@ test "ignores comments and whitespace" {
     try std.testing.expectEqual(null, setting("# theme = ignored"));
 }
 
-test "a bad background falls back, a bad palette entry is skipped" {
-    try std.testing.expectEqual(null, Theme.parse("background = nope\n", "x"));
-    const theme = Theme.parse("palette = 1=bad\npalette = 2=#00ff00\n", "x").?;
-    try std.testing.expectEqual((Theme{}).red, theme.red);
-    try std.testing.expectEqual(@as(f64, 1.0), theme.green.g);
+test "themes compare by every field" {
+    var a = keyboard();
+    const b = keyboard();
+    try std.testing.expect(a.eql(&b));
+    a.fallback = true;
+    try std.testing.expect(!a.eql(&b));
+}
+
+test "every built-in theme parses, and keyboard keeps Oryx colours" {
+    for (builtins) |builtin| {
+        var problem: Problem = .{};
+        _ = try parse(builtin.contents, builtin.name, &problem);
+    }
+    try std.testing.expect(keyboard().oryx_colors);
+    try std.testing.expectEqual(parseColor("#e6e6e6").?, keyboard().cyan);
+}
+
+test "named colours, terminal palette lines, quotes; unknown keys ignored" {
+    var problem: Problem = .{};
+    const theme = try parse(
+        \\# a comment
+        \\background = #2e3440
+        \\red = "#bf616a"
+        \\palette = 2=#a3be8c
+        \\palette = 8=#4c566a
+        \\palette = 12=#ffffff
+        \\cursor-color = #ffffff
+        \\key_colors = oryx
+    , "mine", &problem);
+    try std.testing.expectEqual(parseColor("#2e3440").?, theme.background);
+    try std.testing.expectEqual(parseColor("#bf616a").?, theme.red);
+    try std.testing.expectEqual(parseColor("#a3be8c").?, theme.green);
+    try std.testing.expectEqual(parseColor("#4c566a").?, theme.dim);
+    try std.testing.expect(theme.oryx_colors);
+    // Colours a theme leaves out keep their defaults.
+    try std.testing.expectEqual((Theme{}).yellow, theme.yellow);
+}
+
+test "a bad colour names its line" {
+    var problem: Problem = .{};
+    try std.testing.expectError(error.Theme, parse("background = #000000\nred = crimson\n", "x", &problem));
+    try std.testing.expectEqualStrings("line 2: red needs a colour like #rrggbb, not `crimson`", problem.message());
+}
+
+test "your own theme wins over a built-in one of the same name" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.createDirPath(io, "twikey/themes");
+    try tmp.dir.writeFile(io, .{ .sub_path = "twikey/themes/nord", .data = "red = #010203\n" });
+    var environ: std.process.Environ.Map = .init(arena);
+    try environ.put("XDG_CONFIG_HOME", try tmp.dir.realPathFileAlloc(io, ".", arena));
+    var problem: Problem = .{};
+    const nord = try load(io, arena, &environ, "nord", &problem);
+    try std.testing.expectEqual(parseColor("#010203").?, nord.red);
+    try std.testing.expect(std.mem.endsWith(u8, nord.origin, "twikey/themes/nord"));
+    const dracula = try load(io, arena, &environ, "dracula", &problem);
+    try std.testing.expectEqual(parseColor("#ff5555").?, dracula.red);
+    try std.testing.expectError(error.UnknownTheme, find(io, arena, &environ, "nope", &problem));
 }

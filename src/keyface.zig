@@ -5,6 +5,7 @@ const std = @import("std");
 const c = @import("c");
 const Color = @import("theme.zig").Color;
 const Theme = @import("theme.zig").Theme;
+const parseColor = @import("theme.zig").parseColor;
 const Key = @import("layout.zig").Key;
 
 const pi = std.math.pi;
@@ -82,11 +83,17 @@ fn mix(from: Color, to: Color, amount: f64) Color {
     };
 }
 
+// Styles with colours of their own, whatever the theme: a phosphor screen,
+// a blueprint, an aurora (green, teal, violet).
+const phosphor_green = parseColor("#39e46f").?;
+const blueprint_blue = parseColor("#6ea8ff").?;
+const aurora_colors = [3]Color{ parseColor("#3fe08a").?, parseColor("#2fb7c9").?, parseColor("#8f6bff").? };
+
 /// The aurora's colour `along` the board (0 at the left edge, 1 at the
-/// right): the theme's cyan, then blue, then magenta.
-pub fn aurora(theme: *const Theme, along: f64) Color {
-    if (along < 0.5) return mix(theme.cyan, theme.blue, along * 2.0);
-    return mix(theme.blue, theme.magenta, along * 2.0 - 1.0);
+/// right): green, then teal, then violet.
+fn aurora(along: f64) Color {
+    if (along < 0.5) return mix(aurora_colors[0], aurora_colors[1], along * 2.0);
+    return mix(aurora_colors[1], aurora_colors[2], along * 2.0 - 1.0);
 }
 
 pub fn roundedRectangle(cr: *c.cairo_t, x: f64, y: f64, width: f64, height: f64, radius_in: f64) void {
@@ -264,26 +271,26 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             c.cairo_new_path(cr);
             c.cairo_rectangle(cr, 0.0, 0.0, shape.width, shape.height);
             if (pressed) {
-                setColor(cr, theme.green, 0.95);
+                setColor(cr, phosphor_green, 0.95);
                 c.cairo_fill(cr);
             } else {
                 setColor(cr, theme.black, 0.6);
                 c.cairo_fill_preserve(cr);
-                setColor(cr, theme.green, if (mapped and !faded) 0.55 else 0.18);
+                setColor(cr, phosphor_green, if (mapped and !faded) 0.55 else 0.18);
                 c.cairo_set_line_width(cr, 1.0);
                 c.cairo_stroke(cr);
             }
         },
         .blueprint => {
             if (pressed) {
-                setColor(cr, theme.blue, 0.9);
+                setColor(cr, blueprint_blue, 0.9);
                 c.cairo_fill(cr);
             } else {
-                setColor(cr, theme.blue, 0.07);
+                setColor(cr, blueprint_blue, 0.07);
                 c.cairo_fill_preserve(cr);
                 const dashes = [_]f64{ 4.0, 3.0 };
                 c.cairo_set_dash(cr, &dashes, dashes.len, 0.0);
-                setColor(cr, theme.blue, if (mapped and !faded) 0.85 else 0.3);
+                setColor(cr, blueprint_blue, if (mapped and !faded) 0.85 else 0.3);
                 c.cairo_set_line_width(cr, 1.0);
                 c.cairo_stroke(cr);
                 c.cairo_set_dash(cr, null, 0, 0.0);
@@ -352,8 +359,8 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             // key's Oryx colour goes on its rim, so the aurora stays whole.
             c.cairo_new_path(cr);
             const along = std.math.clamp((shape.x + shape.width / 2.0) / canvas_width, 0.0, 1.0);
-            const start = aurora(theme, along);
-            const end = aurora(theme, @min(along + 0.3, 1.0));
+            const start = aurora(along);
+            const end = aurora(@min(along + 0.3, 1.0));
             const first: f64, const last: f64 = if (pressed)
                 .{ 0.95, 0.85 }
             else if (!mapped)
@@ -612,8 +619,8 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     const text_color = switch (style) {
         .neon => if (has_glow) accent else theme.cyan,
         .soft => if (has_glow) accent else theme.foreground,
-        .terminal => theme.green,
-        .blueprint => theme.blue,
+        .terminal => phosphor_green,
+        .blueprint => blueprint_blue,
         // Legends are printed dark on the button.
         .arcade => if (mapped and !faded) theme.background else theme.foreground,
         else => theme.foreground,
@@ -657,10 +664,9 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     }
 }
 
-test "the aurora drifts from cyan through blue to magenta" {
-    const theme: Theme = .{};
-    try std.testing.expectEqual(theme.cyan, aurora(&theme, 0.0));
-    try std.testing.expectEqual(theme.blue, aurora(&theme, 0.5));
-    try std.testing.expectEqual(theme.magenta, aurora(&theme, 1.0));
-    try std.testing.expectEqual(mix(theme.cyan, theme.blue, 0.5), aurora(&theme, 0.25));
+test "the aurora drifts from green through teal to violet" {
+    try std.testing.expectEqual(aurora_colors[0], aurora(0.0));
+    try std.testing.expectEqual(aurora_colors[1], aurora(0.5));
+    try std.testing.expectEqual(aurora_colors[2], aurora(1.0));
+    try std.testing.expectEqual(mix(aurora_colors[0], aurora_colors[1], 0.5), aurora(0.25));
 }

@@ -44,7 +44,7 @@ Start with the small, self-contained ones.
 | `time.zig` | `Instant` and `Duration` on the monotonic clock. |
 | `options.zig` | Every setting: defaults, then `config.toml`, then flags. The `--help` text lives here. |
 | `config.zig` | The `key = value` reader and the XDG folders. |
-| `theme.zig` | Ghostty theme colours. |
+| `theme.zig` | Themes: the built-in ones (`src/themes/`, compiled in with `@embedFile`), your own files, or Ghostty's; finding one by name and reading it. |
 | `board.zig` | What differs between Moonlander, Voyager and Ergodox EZ: USB ids, key matrix, key positions. |
 | `layout.zig` | The keyboard layout from Keymapp's SQLite cache: per layer, each key's labels, codes and colour. Data only, no drawing. |
 | `history.zig` | The key history row's model: entries, slide-in, fade. |

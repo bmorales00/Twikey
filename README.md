@@ -92,14 +92,14 @@ launcher, the overlay is on screen about 30 ms after a start and gone about
 
 ## What the overlay shows
 
-- **Style** (`style`), all drawn in the Ghostty theme's colours:
+- **Style** (`style`), drawn in the [theme](#themes)'s colours:
   - `classic`: filled keycaps with outlines coloured by Oryx key group
   - `outline`: outlines only
   - `flat`: soft tiles without outlines
   - `labels`: floating labels, no key shapes
   - `neon`: glowing outlines and coloured labels
-  - `terminal`: square monospace cells in the theme's green; pressed keys invert
-  - `blueprint`: dashed technical-drawing outlines
+  - `terminal`: square monospace cells in phosphor green; pressed keys invert
+  - `blueprint`: dashed technical-drawing outlines in blueprint blue
   - `keycap`: fake-3D caps on a darker base; pressed caps sink
   - `dots`: every key a circle
   - `arcade`: Vewlix-cabinet Sanwa buttons, a raised rim around a dished
@@ -117,20 +117,23 @@ launcher, the overlay is on screen about 30 ms after a start and gone about
   - `chiclet`: thin flat laptop caps with tight corners on a soft shadow;
     pressing presses the cap flat
   - `aurora`: each cap a slice of one aurora across the board, a gradient
-    drifting from the theme's cyan through blue to magenta; Oryx key colours
-    go on the rims
+    drifting from green through teal to violet; Oryx key colours go on the
+    rims
   - `soft`: neumorphism: keys softly raised from the surface, lit from the top
     left; pressed keys sink into an inset, faintly lit. Oryx key colours tint
     the labels. Shows best with `background_opacity` above 0
 
   A pressed key fills in for every style; `ghost` shows nothing else.
+  `terminal`, `blueprint` and `aurora` keep their own colours whatever the
+  theme.
 - **CRT filter** (`crt = true`): an old-monitor look on top of any style, with
   scanlines across the keys, a soft bloom, slight red/blue colour fringing and
   darkened corners. The background stays clean.
-- **Key colours** (`key_colors`): keys you colour in Oryx take the closest
-  Ghostty theme colour (`theme`, the default), so they match your terminal, or
-  exactly the colour set in Oryx (`oryx`). The `terminal`, `blueprint` and
-  `labels` styles keep one colour for every key.
+- **Key colours** (`key_colors`): keys you colour in Oryx show exactly that
+  colour (`oryx`), or the closest theme colour (`theme`), so they match the
+  theme. The theme decides by default: `keyboard` shows Oryx colours, the
+  others match. The `terminal`, `blueprint` and `labels` styles keep one
+  colour for every key.
 - **Labels** follow Keymapp: the tap action large, and a hold or double-tap
   action small underneath (for example `(` over `{`).
 - **Other layers** emphasise the keys that layer defines; keys that fall through
@@ -138,8 +141,9 @@ launcher, the overlay is on screen about 30 ms after a start and gone about
 - **Modifier chips** (CTRL, SHIFT, ALT, META) in the header light up while held.
   `show_header = false` hides the header and lets the keyboard fill the space.
 - **Layer indicator:** off the base layer, a small dot appears between the two
-  halves in the layer's Oryx colour, or a Ghostty palette colour when Oryx has
-  none set.
+  halves in the layer's Oryx colour. When Oryx has none set, it takes the
+  colour most of the layer's keys have (with Oryx key colours), or else a
+  theme colour.
 - **Tap afterglow:** released keys fade out over `tap_linger` seconds, so even
   very quick taps are visible.
 - **Key history** (`key_history = true`, off by default): a row of the keys you
@@ -160,9 +164,53 @@ launcher, the overlay is on screen about 30 ms after a start and gone about
   newest cached revision of that layout, or else the newest of all.
   `--diagnose` and the log say which it picked.
 - **Live reload:** after Keymapp caches a new layout revision, you flash
-  another one, or you change your Ghostty theme, the overlay updates within
-  about a second, no restart needed. If a reload fails, it keeps the current
-  layout and logs why.
+  another one, or you edit your theme (or change Ghostty's, with
+  `theme = "ghostty"`), the overlay updates within about a second, no restart
+  needed. If a reload fails, it keeps what it has and says why.
+
+## Themes
+
+`theme` picks the colours:
+
+- `keyboard` (the default): each key in the colour you gave it in Oryx, as the
+  keyboard's own lights show it, on a neutral dark panel. Pressed keys light up
+  near-white.
+- `nord`, `dracula`, `gruvbox`: the popular colour schemes. Key colours snap to
+  the closest colour in the scheme.
+- `ghostty`: whatever theme Ghostty is set to, so the overlay matches your
+  terminal. It follows Ghostty when you change it.
+- Your own: a file in `~/.config/twikey/themes/`, named by its file name
+  (`theme = "mine"` reads `~/.config/twikey/themes/mine`), or a path. A file
+  with a built-in theme's name replaces that theme.
+
+A theme file is `key = value` lines with whole-line `#` comments:
+
+```text
+# ~/.config/twikey/themes/mine
+background = #2e3440   # the panel
+foreground = #d8dee9   # labels
+black = #3b4252        # shadows and terminal cells
+dim = #4c566a          # unlit and unmapped keys
+red = #bf616a          # red, green, yellow, blue and magenta are the colours
+green = #a3be8c        #   Oryx key colours snap to
+yellow = #ebcb8b
+blue = #81a1c1
+magenta = #b48ead
+cyan = #88c0d0         # pressed keys and the modifier chips
+key_colors = theme     # or oryx: show Oryx key colours as they are
+```
+
+(The comments after the values are only for this example: in a theme file a
+`#` starts a comment only at the start of a line.) Colours a theme leaves out
+keep Twikey's defaults. Terminal themes work as they are: their numbered
+colours (`palette = 1=#bf616a`, with 8 as `dim`) are read too, and settings
+Twikey doesn't use are ignored, so a theme copied from Ghostty, iTerm2 or a
+theme collection needs no editing. Saving the file updates the overlay. A
+theme with a mistake keeps the current colours (at start, the default ones)
+and a notification says which line is wrong.
+
+The built-in Nord, Dracula and Gruvbox colours come from those projects,
+under their MIT licences (`src/themes/NOTICE`).
 
 ## Fighter
 
@@ -239,13 +287,13 @@ Pick the colours with `arcade_palette`:
 - `1`-`3`: the character's official alternates. Characters whose rips have
   none (Cyclops, Sagat, Iori, Lord Raptor, Marvel's Venom, Adon, Gato, Alucard,
   Richter, Donkey Kong, Bass, Samus, King K. Rool, Necro, X, Dudley, Zero, Link,
-  Duo Lon, both Somas and Shanoa) get their costume dyed in your Ghostty theme's
-  red, green and blue instead.
+  Duo Lon, both Somas and Shanoa) get their costume dyed in the theme's red,
+  green and blue instead.
 - `theme` / `theme-red`, `-green`, `-yellow`, `-blue`, `-magenta`: the costume
-  dyed in a Ghostty theme colour.
+  dyed in a theme colour.
 - `#rrggbb`: the costume dyed in any colour.
 
-Theme colours follow your Ghostty theme: changing it dyes the fighter afresh.
+Theme colours follow the theme: changing it dyes the fighter afresh.
 
 Dyeing keeps the costume's shading. Set one palette for every character, or one
 per character: `arcade_palette = "dhalsim:2, sagat:#3060ff, theme"` gives
@@ -332,7 +380,7 @@ Diagnostic flags:
 ZSA keyboard ─┬─ evdev ×4 (/dev/input/event*) ── key codes ─────────────┐
               └─ raw HID (/dev/hidraw*) ──────── key positions + layer ─┤
 Keymapp SQLite cache ── layout (read-only) ── inotify ──────────────────┤
-Ghostty config ──────── theme colours ─────── inotify ──────────────────┤
+theme file ──────────── colours ──────────── inotify ──────────────────┤
 config.toml ─────────── settings ──────────── inotify ──────────────────┤
                                                                          ▼
           one thread: poll() → apply the event → draw if something changed
@@ -409,7 +457,7 @@ threads, so there are no locks. The code is walked through in
 `wayland-scanner` turns each protocol's XML into C code at build time. evdev
 and hidraw are read as plain files, with no library. There's no TOML library
 on purpose: the config is flat `key = value` lines, which a few dozen lines in
-`src/config.zig` cover. The Ghostty theme parser works the same way.
+`src/config.zig` cover. Theme files work the same way.
 
 ## Requirements
 

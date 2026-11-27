@@ -1,0 +1,12 @@
+# Nord, https://www.nordtheme.com
+# Copyright (c) 2016-present Sven Greb, MIT License (see NOTICE).
+background = #2e3440
+foreground = #d8dee9
+black = #3b4252
+dim = #4c566a
+red = #bf616a
+green = #a3be8c
+yellow = #ebcb8b
+blue = #81a1c1
+magenta = #b48ead
+cyan = #88c0d0

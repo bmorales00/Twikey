@@ -57,7 +57,11 @@ pub fn main(init: std.process.Init) !void {
         break :blk try Layout.placeholder(gpa, if (keyboard) |known| known.board else .moonlander);
     };
     var theme_arena = std.heap.ArenaAllocator.init(gpa);
-    const theme = app_mod.loadTheme(io, theme_arena.allocator(), environ, &options);
+    // A theme that won't load (a typo in a colour, say) costs only the
+    // colours: the default stands in, and the user is told.
+    var theme_problem: Problem = .{};
+    const theme = app_mod.loadTheme(io, theme_arena.allocator(), environ, &options, &theme_problem) catch app_mod.fallbackTheme(&options);
+    const theme_error: ?[]const u8 = if (theme_problem.message().len > 0) theme_problem.message() else null;
 
     var sources: std.ArrayList(input.Source) = .empty;
     if (options.diagnose) {
@@ -68,7 +72,7 @@ pub fn main(init: std.process.Init) !void {
             for (sources.items) |source| _ = c.close(source.device.fd);
             sources.deinit(gpa);
         }
-        return diagnose(io, gpa, arena, environ, &options, keyboard, &layout, missing_layout, &theme, sources.items.len);
+        return diagnose(io, gpa, arena, environ, &options, keyboard, &layout, missing_layout, &theme, theme_error, sources.items.len);
     }
 
     if (lock_fd == null) {
@@ -91,6 +95,10 @@ pub fn main(init: std.process.Init) !void {
     if (missing_layout) |message| {
         std.debug.print("No layout yet: {s}\n", .{message});
         if (!restarted) instance.notify("No keyboard layout yet", app_mod.open_keymapp);
+    }
+    if (theme_error) |message| {
+        std.debug.print("Theme not loaded, using the default: {s}\n", .{message});
+        if (!restarted) instance.notify("Theme not loaded, using the default", message);
     }
     if (keyboard != null and sources.items.len == 0) {
         std.debug.print("No readable keyboard interfaces\n", .{});
@@ -122,7 +130,7 @@ fn fail(problem: *const Problem) noreturn {
 }
 
 /// `--diagnose`: what Twikey finds, without opening the overlay.
-fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, options: *const Options, keyboard: ?physical.Keyboard, layout: *const Layout, missing_layout: ?[]const u8, theme: *const Theme, devices: usize) !void {
+fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, options: *const Options, keyboard: ?physical.Keyboard, layout: *const Layout, missing_layout: ?[]const u8, theme: *const Theme, theme_error: ?[]const u8, devices: usize) !void {
     var buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writer(io, &buffer);
     const out = &stdout.interface;
@@ -142,7 +150,11 @@ fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, enviro
         var summary: [256]u8 = undefined;
         try out.print("Layout: {s}\n", .{app_mod.layoutSummary(&summary, layout)});
     }
-    try out.print("Theme: Ghostty {s}\n", .{theme.name});
+    if (theme_error) |message| {
+        try out.print("Theme: not loaded ({s}); using the default\n", .{message});
+    } else {
+        try out.print("Theme: {s} ({s}{s})\n", .{ theme.name, theme.origin, if (theme.oryx_colors) "; Oryx key colours" else "" });
+    }
     try out.print("Initial layer: {d} ({s})\n", .{ options.initial_layer, layout.layerTitle(options.initial_layer) });
     try out.print("Readable ZSA keyboard interfaces: {d}\n", .{devices});
     if (keyboard != null and devices == 0) try out.print("  {s}\n", .{app_mod.input_group});
