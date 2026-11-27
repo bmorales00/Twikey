@@ -187,15 +187,17 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
     };
     defer layout.deinit();
 
+    // One clock reading for the fighter's start and the scenario's origin, so
+    // however long loading takes, the fighter is origin_ms old at the origin.
+    const start = Instant.now(io);
+    const origin = start.add(.ms(origin_ms));
     var fighter: ?Fighter = null;
     defer if (fighter) |*loaded| loaded.deinit();
     const fighter_spec = get(scenario, "fighter");
     if (fighter_spec == .object) {
         const directory = try std.fs.path.join(arena, &.{ root, "..", "sprites", get(fighter_spec, "character").string });
-        fighter = try Fighter.load(gpa, io, directory, get(fighter_spec, "palette").string, &theme, Instant.now(io), problem);
+        fighter = try Fighter.load(gpa, io, directory, get(fighter_spec, "palette").string, &theme, start, problem);
     }
-    // Right after loading, so the fighter's idle clock starts here too.
-    const origin = Instant.now(io).add(.ms(origin_ms));
     var now = origin;
     if (fighter) |*loaded| {
         driveFighter(loaded, fighter_spec, origin);
