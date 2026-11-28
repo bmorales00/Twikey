@@ -23,6 +23,8 @@ pub const help =
     \\  width N                 Window width (default 780)
     \\  height N                Window height (default 390)
     \\  margin N                Screen-edge margin (default 42)
+    \\  monitor NAME            Which monitor: its name (DP-1) or part of its description (a
+    \\                          model, say); --diagnose lists them (default: the compositor picks)
     \\  position POSITION       top-left|top-center|top-right|center-left|center|center-right|
     \\                          bottom-left|bottom-center|bottom-right (default bottom-center)
     \\  split BOOL              Left half at the left screen edge, right half at the right;
@@ -70,6 +72,9 @@ pub const help =
     \\Flags:
     \\  --toggle                Stop the running overlay, or start one (for launchers and
     \\                          keybinds; its output goes to $XDG_RUNTIME_DIR/twikey/overlay.log)
+    \\  --start                 Start the overlay unless it is running (for login and keybinds)
+    \\  --autostart on|off      Start the overlay at login, or stop doing so (an entry in
+    \\                          ~/.config/autostart, which most desktops and sessions read)
     \\  --config PATH           Use this config file instead
     \\  --diagnose              Validate layout and device access without opening the overlay
     \\  --trace-events          Print the keyboard's evdev events with their source path
@@ -90,6 +95,8 @@ pub const Options = struct {
     height: i32 = 390,
     margin: i32 = 42,
     position: []const u8 = "bottom-center",
+    /// The `monitor` setting; empty lets the compositor pick.
+    monitor: []const u8 = "",
     initial_layer: i32 = 0,
     layout_db: []const u8,
     opacity: f64 = 1.0,
@@ -137,6 +144,8 @@ pub const Options = struct {
             options.margin = try parseInt(i32, value, problem);
         } else if (eql(u8, key, "position")) {
             options.position = try options.arena.dupe(u8, value);
+        } else if (eql(u8, key, "monitor")) {
+            options.monitor = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "layer")) {
             options.initial_layer = try parseInt(i32, value, problem);
         } else if (eql(u8, key, "layout_db")) {
@@ -265,7 +274,7 @@ pub const Options = struct {
                 options.trace_events = true;
             } else if (eql(u8, argument, "--check-physical")) {
                 options.check_physical = true;
-            } else if (eql(u8, argument, "--toggle")) {
+            } else if (eql(u8, argument, "--toggle") or eql(u8, argument, "--start")) {
                 // Handled first thing in main.
             } else if (eql(u8, argument, "--config")) {
                 index += 1;

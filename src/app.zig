@@ -84,6 +84,8 @@ pub const App = struct {
     windows: [2]wayland.Window = undefined,
     views: [2]render.View = undefined,
     caches: [2]?render.BoardCache = .{ null, null },
+    /// How many windows are open: two in split mode, one otherwise, none
+    /// while there is no monitor to show them on.
     window_count: usize = 0,
 
     layout: Layout,
@@ -190,30 +192,8 @@ pub const App = struct {
             break :blk null;
         };
 
-        // Split mode: one window per half, each against its own screen edge.
-        const options = app.options;
-        const vertical, const horizontal = splitPosition(options.position);
-        const top = std.mem.eql(u8, vertical, "top");
-        const bottom = std.mem.eql(u8, vertical, "bottom");
-        if (options.split) {
-            app.views = .{ .left, .right };
-            app.window_count = 2;
-            const width = @divTrunc(options.width, 2);
-            app.windows[0].create(&app.display, width, options.height, .{ .top = top, .bottom = bottom, .left = true, .margin = options.margin }, app, drawWindow, frameDone);
-            app.windows[1].create(&app.display, width, options.height, .{ .top = top, .bottom = bottom, .right = true, .margin = options.margin }, app, drawWindow, frameDone);
-        } else {
-            app.views[0] = .full;
-            app.window_count = 1;
-            app.windows[0].create(&app.display, options.width, options.height, .{
-                .top = top,
-                .bottom = bottom,
-                .left = std.mem.eql(u8, horizontal, "left"),
-                .right = std.mem.eql(u8, horizontal, "right"),
-                .margin = options.margin,
-            }, app, drawWindow, frameDone);
-        }
-        defer for (app.windows[0..app.window_count]) |*window| window.destroy();
-        defer for (&app.caches) |*cache| if (cache.*) |*built| built.deinit();
+        app.openWindows();
+        defer app.closeWindows();
 
         // Stopping ends the loop, so the windows go first and the slow part
         // (the kernel closing the keyboard's input devices, ~7 ms each)
@@ -264,9 +244,7 @@ pub const App = struct {
                 std.debug.print("Lost the Wayland connection\n", .{});
                 return;
             }
-            for (app.windows[0..app.window_count]) |*window| {
-                if (window.closed) app.running = false;
-            }
+            app.followMonitors();
 
             var batch: Batch = .{ .layer_before = app.active_layer };
             if (ready > 0 and fds[inotify_at].revents & c.POLLIN != 0) app.readInotify();
@@ -536,6 +514,81 @@ pub const App = struct {
         for (app.released.keys) |at| if (at != null) return true;
         for (app.released.codes) |at| if (at != null) return true;
         return false;
+    }
+
+    // Windows and monitors.
+
+    /// Opens the window(s) on the monitor the `monitor` setting names, or
+    /// where the compositor likes. Split mode: one window per half, each
+    /// against its own screen edge.
+    fn openWindows(app: *App) void {
+        const options = app.options;
+        const output = app.wantedOutput();
+        if (options.monitor.len > 0 and output == null) {
+            std.debug.print("Monitor `{s}` isn't connected; showing the overlay where the compositor puts it\n", .{options.monitor});
+        }
+        const vertical, const horizontal = splitPosition(options.position);
+        const top = std.mem.eql(u8, vertical, "top");
+        const bottom = std.mem.eql(u8, vertical, "bottom");
+        if (options.split) {
+            app.views = .{ .left, .right };
+            app.window_count = 2;
+            const width = @divTrunc(options.width, 2);
+            app.windows[0].create(&app.display, output, width, options.height, .{ .top = top, .bottom = bottom, .left = true, .margin = options.margin }, app, drawWindow, frameDone);
+            app.windows[1].create(&app.display, output, width, options.height, .{ .top = top, .bottom = bottom, .right = true, .margin = options.margin }, app, drawWindow, frameDone);
+        } else {
+            app.views[0] = .full;
+            app.window_count = 1;
+            app.windows[0].create(&app.display, output, options.width, options.height, .{
+                .top = top,
+                .bottom = bottom,
+                .left = std.mem.eql(u8, horizontal, "left"),
+                .right = std.mem.eql(u8, horizontal, "right"),
+                .margin = options.margin,
+            }, app, drawWindow, frameDone);
+        }
+        // An animation running in the old windows carries on in these: its
+        // frames come from the first window's frame callbacks.
+        if (app.ticking) {
+            app.ticking = false;
+            app.startTicking();
+        }
+    }
+
+    fn closeWindows(app: *App) void {
+        for (app.windows[0..app.window_count]) |*window| window.destroy();
+        app.window_count = 0;
+        for (&app.caches) |*cache| if (cache.*) |*built| {
+            built.deinit();
+            cache.* = null;
+        };
+    }
+
+    /// The monitor the `monitor` setting names, if it is connected.
+    fn wantedOutput(app: *const App) ?*c.wl_output {
+        if (app.options.monitor.len == 0) return null;
+        const output = app.display.findOutput(app.options.monitor) orelse return null;
+        return output.output;
+    }
+
+    /// Moves the overlay when monitors come and go: off a monitor that went
+    /// away (the compositor closes its windows), onto the chosen one once
+    /// it is plugged in, and back once there is a monitor at all.
+    fn followMonitors(app: *App) void {
+        const closed = for (app.windows[0..app.window_count]) |*window| {
+            if (window.closed) break true;
+        } else false;
+        const changed = app.display.outputs_changed;
+        app.display.outputs_changed = false;
+        if (!closed and !changed) return;
+        const wanted = app.wantedOutput();
+        const misplaced = app.window_count > 0 and wanted != null and app.windows[0].output != wanted;
+        if (!closed and !misplaced and app.window_count > 0) return;
+        app.closeWindows();
+        // With no monitor at all, wait for one to appear.
+        if (!app.display.hasOutputs()) return;
+        std.debug.print("Monitors changed; reopening the overlay\n", .{});
+        app.openWindows();
     }
 
     // Visibility and animation.
@@ -906,11 +959,7 @@ fn restartProcess(gpa: Allocator, io: Io, environ: *const std.process.Environ.Ma
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
     const arena = scratch.allocator();
-    // A rebuilt binary leaves the running one marked "(deleted)".
-    const path = try std.process.executablePathAlloc(io, arena);
-    const suffix = " (deleted)";
-    const trimmed = if (std.mem.endsWith(u8, path, suffix)) path[0 .. path.len - suffix.len] else path;
-    const program = try arena.dupeSentinel(u8, trimmed, 0);
+    const program = try arena.dupeSentinel(u8, try config.executablePath(io, arena), 0);
     const argv = try arena.alloc(?[*:0]const u8, arguments.len + 2);
     argv[0] = program;
     for (arguments, 0..) |argument, index| argv[index + 1] = argument.ptr;

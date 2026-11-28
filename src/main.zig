@@ -4,6 +4,8 @@
 const std = @import("std");
 const c = @import("c");
 const app_mod = @import("app.zig");
+const autostart = @import("autostart.zig");
+const config = @import("config.zig");
 const Board = @import("board.zig").Board;
 const input = @import("input.zig");
 const importer = @import("importer.zig");
@@ -15,6 +17,7 @@ const physical = @import("physical.zig");
 const Problem = @import("problem.zig").Problem;
 const Theme = @import("theme.zig").Theme;
 const time = @import("time.zig");
+const wayland = @import("wayland.zig");
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -25,14 +28,16 @@ pub fn main(init: std.process.Init) !void {
     const arguments = all_arguments[1..];
     var problem: Problem = .{};
 
-    // --toggle before anything else: stopping the running overlay is then
-    // one lock file read and a signal.
+    // --toggle and --start before anything else: stopping the running
+    // overlay is then one lock file read and a signal.
     var lock_fd: ?c_int = null;
-    if (has(arguments, "--toggle")) {
+    const toggle = has(arguments, "--toggle");
+    if (toggle or has(arguments, "--start")) {
         switch (instance.claim(arena, environ, &problem) catch return fail(&problem)) {
             .running => |pid| {
-                // Still starting up (no PID written yet): leave it be.
-                if (pid) |running| instance.stop(running, &problem) catch return fail(&problem);
+                // --start leaves a running overlay be; so does --toggle while
+                // it is still starting up (no PID written yet).
+                if (toggle) if (pid) |running| instance.stop(running, &problem) catch return fail(&problem);
                 return;
             },
             .ours => |fd| {
@@ -46,6 +51,7 @@ pub fn main(init: std.process.Init) !void {
     if (has(arguments, "--help") or has(arguments, "-h")) return print(options_mod.help);
     if (has(arguments, "--version") or has(arguments, "-V")) return print("twikey " ++ options_mod.version ++ "\n");
     if (has(arguments, "--import-character")) return importCharacter(io, arena, environ, arguments, &problem);
+    if (value(arguments, "--autostart")) |setting| return setAutostart(io, arena, environ, setting, &problem);
 
     const options = Options.parse(arena, io, environ, try app_mod.argumentSlices(arena, arguments), &problem) catch return fail(&problem);
     if (options.check_physical) return checkPhysical(io, gpa);
@@ -109,10 +115,7 @@ pub fn main(init: std.process.Init) !void {
 
     var app: app_mod.App = .init(gpa, arena, io, environ, &options, arguments, layout, theme, theme_arena);
     defer app.deinit();
-    app.run(sources, &problem) catch |err| {
-        if (problem.message().len > 0) return fail(&problem);
-        return err;
-    };
+    app.run(sources, &problem) catch |err| return failOr(&problem, err);
 }
 
 fn has(arguments: []const [:0]const u8, flag: []const u8) bool {
@@ -122,6 +125,14 @@ fn has(arguments: []const [:0]const u8, flag: []const u8) bool {
     return false;
 }
 
+/// The argument after `flag`, if `flag` is there ("" when it comes last).
+fn value(arguments: []const [:0]const u8, flag: []const u8) ?[]const u8 {
+    for (arguments, 0..) |argument, index| {
+        if (std.mem.eql(u8, argument, flag)) return if (index + 1 < arguments.len) arguments[index + 1] else "";
+    }
+    return null;
+}
+
 fn print(text: []const u8) void {
     _ = c.write(c.STDOUT_FILENO, text.ptr, text.len);
 }
@@ -129,6 +140,13 @@ fn print(text: []const u8) void {
 fn fail(problem: *const Problem) noreturn {
     std.debug.print("Error: {s}\n", .{problem.message()});
     std.process.exit(1);
+}
+
+/// After `err`: exits with the problem's message when there is one, else
+/// returns `err` (a failure with nothing to tell the user).
+fn failOr(problem: *const Problem, err: anyerror) anyerror {
+    if (problem.message().len > 0) fail(problem);
+    return err;
 }
 
 /// `--diagnose`: what Twikey finds, without opening the overlay.
@@ -163,6 +181,13 @@ fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, enviro
     try out.writeAll("Raw HID: ");
     try physical.rawHidSummary(io, arena, out);
     try out.writeAll("\n");
+    try describeMonitors(options, out);
+    const entry = try autostart.entryPath(arena, environ);
+    if (entry != null and config.isFile(io, entry.?)) {
+        try out.print("Autostart: on ({s})\n", .{entry.?});
+    } else {
+        try out.writeAll("Autostart: off\n");
+    }
     var problem: Problem = .{};
     if (app_mod.loadFighter(gpa, io, environ, options, theme, &problem)) |loaded| {
         if (loaded) |fighter_value| {
@@ -178,6 +203,34 @@ fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, enviro
     try out.flush();
 }
 
+/// For `--diagnose`: the monitors, and which one the `monitor` setting
+/// picks.
+fn describeMonitors(options: *const Options, out: *std.Io.Writer) !void {
+    var display: wayland.Display = undefined;
+    var problem: Problem = .{};
+    display.connect(&problem) catch return out.print("Monitors: unknown ({s})\n", .{problem.message()});
+    defer display.disconnect();
+    try out.writeAll("Monitors:");
+    for (display.outputs) |output| {
+        if (output.output != null) try out.print(" {s} \"{s}\";", .{ output.name(), output.description() });
+    }
+    if (options.monitor.len == 0) {
+        try out.writeAll(" the compositor picks (set `monitor` to choose)\n");
+    } else if (display.findOutput(options.monitor)) |chosen| {
+        try out.print(" `monitor = {s}` picks {s}\n", .{ options.monitor, chosen.name() });
+    } else {
+        try out.print(" `monitor = {s}` matches none, so the compositor picks\n", .{options.monitor});
+    }
+}
+
+/// `--autostart on|off`.
+fn setAutostart(io: std.Io, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, setting: []const u8, problem: *Problem) !void {
+    var buffer: [1024]u8 = undefined;
+    var stdout = std.Io.File.stdout().writer(io, &buffer);
+    autostart.run(io, arena, environ, setting, &stdout.interface, problem) catch |err| return failOr(problem, err);
+    try stdout.interface.flush();
+}
+
 /// `--import-character`: a folder of frames into a fighter character.
 fn importCharacter(io: std.Io, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, arguments: []const [:0]const u8, problem: *Problem) !void {
     const request = importer.parseArguments(arguments, problem) catch return fail(problem);
@@ -187,8 +240,7 @@ fn importCharacter(io: std.Io, arena: std.mem.Allocator, environ: *const std.pro
     const target = importer.run(io, arena, environ, request, out, problem) catch |err| {
         // Show the moves done before the failure, then why it failed.
         out.flush() catch {};
-        if (problem.message().len > 0) return fail(problem);
-        return err;
+        return failOr(problem, err);
     };
     const name = std.fs.path.basename(target);
     try out.print("Imported {s} into {s}.\nTo play it: style = \"arcade\", arcade_fighter = true, arcade_character = \"{s}\".\n", .{ name, target, name });
@@ -248,6 +300,7 @@ fn checkPhysical(io: std.Io, gpa: std.mem.Allocator) !void {
 test {
     // Every module's tests run with `zig build test`.
     _ = @import("app.zig");
+    _ = @import("autostart.zig");
     _ = @import("board.zig");
     _ = @import("config.zig");
     _ = @import("fighter.zig");

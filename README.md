@@ -35,8 +35,28 @@ Hyprland's Lua config, for example:
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("twikey --toggle"))
 ```
 
-An overlay started with `--toggle` writes its log to
-`$XDG_RUNTIME_DIR/twikey/overlay.log`, replaced on each start.
+`twikey --start` starts the overlay unless it's already running, for a
+shortcut that only shows it. An overlay started with `--toggle` or `--start`
+writes its log to `$XDG_RUNTIME_DIR/twikey/overlay.log`, replaced on each
+start.
+
+## Start at login
+
+Off unless you turn it on:
+
+```sh
+twikey --autostart on    # start the overlay whenever you log in
+twikey --autostart off   # stop doing that
+```
+
+This adds (or removes) `~/.config/autostart/twikey.desktop`, which runs
+`twikey --start` at login. Most desktops and session managers start what's
+in that folder (KDE, XFCE, uwsm sessions, and others). Where yours doesn't,
+as with Hyprland or Sway started without a session manager, add the command
+to the compositor's config instead: `exec twikey --start` for Sway,
+`exec-once = twikey --start` for Hyprland (in a Lua config,
+`hl.exec_cmd("twikey --start")` in its `hyprland.start` handler).
+`twikey --diagnose` says whether autostart is on.
 
 ## Settings
 
@@ -65,6 +85,14 @@ the executable is used if `~/.config/twikey/config.toml` doesn't exist.
 Command-line flags override the file, and every setting works as a flag
 (`hide_delay = 2` becomes `--hide-delay 2`). `--config PATH` reads a different
 file. Flags in the launcher's `Exec=` line therefore win over `config.toml`.
+
+**Monitor** (`monitor`): the compositor picks one by default, usually the
+focused monitor. `monitor = "DP-1"` names one by its connector, and
+`monitor = "Y34wz"` by part of its description (make, model or serial), which
+stays the same when you move the cable to another port. `twikey --diagnose`
+lists your monitors. If the chosen monitor isn't connected, the overlay goes
+where the compositor puts it and moves over once you plug it in; if its
+monitor goes away, the overlay moves to another.
 
 **Split mode** (`split = true`) shows the left half against the left screen
 edge and the right half against the right edge, as two small windows that act

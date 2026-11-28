@@ -16,6 +16,71 @@ pub const DrawFn = *const fn (context: *anyopaque, window: *Window, cr: *c.cairo
 /// Called when the compositor is ready for another frame, before drawing.
 pub const FrameFn = *const fn (context: *anyopaque, window: *Window) void;
 
+/// A monitor, as the compositor describes it (wl_output).
+pub const Output = struct {
+    display: ?*Display = null,
+    /// The registry's id for it, to know which one a removal means.
+    global: u32 = 0,
+    output: ?*c.wl_output = null,
+    version: u32 = 0,
+    /// Its connector name ("DP-1") and description (make, model, serial),
+    /// which wl_output sends from version 4.
+    name_bytes: [64]u8 = undefined,
+    name_len: usize = 0,
+    description_bytes: [160]u8 = undefined,
+    description_len: usize = 0,
+
+    pub fn name(output: *const Output) []const u8 {
+        return output.name_bytes[0..output.name_len];
+    }
+
+    pub fn description(output: *const Output) []const u8 {
+        return output.description_bytes[0..output.description_len];
+    }
+
+    /// Whether the `monitor` setting `wanted` means this one: its name
+    /// exactly, or part of its description (any case).
+    pub fn matches(output: *const Output, wanted: []const u8) bool {
+        return std.mem.eql(u8, output.name(), wanted) or std.ascii.findIgnoreCase(output.description(), wanted) != null;
+    }
+
+    const listener: c.struct_wl_output_listener = .{
+        .geometry = geometry,
+        .mode = mode,
+        .done = done,
+        .scale = scale,
+        .name = nameEvent,
+        .description = descriptionEvent,
+    };
+
+    fn geometry(_: ?*anyopaque, _: ?*c.wl_output, _: i32, _: i32, _: i32, _: i32, _: i32, _: [*c]const u8, _: [*c]const u8, _: i32) callconv(.c) void {}
+    fn mode(_: ?*anyopaque, _: ?*c.wl_output, _: u32, _: i32, _: i32, _: i32) callconv(.c) void {}
+    fn scale(_: ?*anyopaque, _: ?*c.wl_output, _: i32) callconv(.c) void {}
+
+    /// The monitor has described itself (sent after its other events).
+    fn done(data: ?*anyopaque, _: ?*c.wl_output) callconv(.c) void {
+        const output: *Output = @ptrCast(@alignCast(data));
+        output.display.?.outputs_changed = true;
+    }
+
+    fn nameEvent(data: ?*anyopaque, _: ?*c.wl_output, text: [*c]const u8) callconv(.c) void {
+        const output: *Output = @ptrCast(@alignCast(data));
+        output.name_len = copyText(&output.name_bytes, text);
+    }
+
+    fn descriptionEvent(data: ?*anyopaque, _: ?*c.wl_output, text: [*c]const u8) callconv(.c) void {
+        const output: *Output = @ptrCast(@alignCast(data));
+        output.description_len = copyText(&output.description_bytes, text);
+    }
+
+    fn copyText(buffer: []u8, text: [*c]const u8) usize {
+        const source = std.mem.span(text);
+        const len = @min(source.len, buffer.len);
+        @memcpy(buffer[0..len], source[0..len]);
+        return len;
+    }
+};
+
 pub const Display = struct {
     display: *c.wl_display,
     registry: *c.wl_registry,
@@ -26,6 +91,10 @@ pub const Display = struct {
     fractional: ?*c.wp_fractional_scale_manager_v1 = null,
     /// wl_compositor's version: 6 and later send the preferred buffer scale.
     compositor_version: u32 = 0,
+    /// The connected monitors; a slot with no `output` is free.
+    outputs: [8]Output = @splat(.{}),
+    /// Set when a monitor has been added (and described itself) or removed.
+    outputs_changed: bool = false,
 
     /// Connects and binds the globals the overlay needs. The Display must
     /// stay where it is (its address is handed to libwayland).
@@ -36,6 +105,9 @@ pub const Display = struct {
         };
         display.* = .{ .display = handle, .registry = c.wl_display_get_registry(handle).? };
         _ = c.wl_registry_add_listener(display.registry, &registry_listener, display);
+        _ = c.wl_display_roundtrip(handle);
+        // A second round trip for the monitors bound in the first to send
+        // their names.
         _ = c.wl_display_roundtrip(handle);
         if (display.compositor == null or display.shm == null) {
             problem.set("the Wayland compositor lacks wl_compositor or wl_shm", .{});
@@ -53,6 +125,23 @@ pub const Display = struct {
 
     pub fn disconnect(display: *Display) void {
         c.wl_display_disconnect(display.display);
+    }
+
+    /// The connected monitor the `monitor` setting `wanted` names: one with
+    /// that exact name, else one whose description contains it.
+    pub fn findOutput(display: *const Display, wanted: []const u8) ?*const Output {
+        for (&display.outputs) |*output| {
+            if (output.output != null and std.mem.eql(u8, output.name(), wanted)) return output;
+        }
+        for (&display.outputs) |*output| {
+            if (output.output != null and output.matches(wanted)) return output;
+        }
+        return null;
+    }
+
+    pub fn hasOutputs(display: *const Display) bool {
+        for (display.outputs) |output| if (output.output != null) return true;
+        return false;
     }
 
     const registry_listener: c.struct_wl_registry_listener = .{
@@ -75,10 +164,28 @@ pub const Display = struct {
             display.viewporter = @ptrCast(c.wl_registry_bind(registry, name, &c.wp_viewporter_interface, 1));
         } else if (eql(u8, which, "wp_fractional_scale_manager_v1")) {
             display.fractional = @ptrCast(c.wl_registry_bind(registry, name, &c.wp_fractional_scale_manager_v1_interface, 1));
+        } else if (eql(u8, which, "wl_output")) {
+            for (&display.outputs) |*slot| {
+                if (slot.output != null) continue;
+                slot.* = .{ .display = display, .global = name, .version = @min(version, 4) };
+                slot.output = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_output_interface, slot.version));
+                _ = c.wl_output_add_listener(slot.output, &Output.listener, slot);
+                break;
+            }
         }
     }
 
-    fn globalRemove(_: ?*anyopaque, _: ?*c.wl_registry, _: u32) callconv(.c) void {}
+    /// A global went away; for a monitor, forget it.
+    fn globalRemove(data: ?*anyopaque, _: ?*c.wl_registry, name: u32) callconv(.c) void {
+        const display: *Display = @ptrCast(@alignCast(data));
+        for (&display.outputs) |*slot| {
+            const output = slot.output orelse continue;
+            if (slot.global != name) continue;
+            if (slot.version >= 3) c.wl_output_release(output) else c.wl_output_destroy(output);
+            slot.* = .{};
+            display.outputs_changed = true;
+        }
+    }
 };
 
 /// Where a window goes: which screen edges it is anchored to (an axis with
@@ -114,6 +221,10 @@ pub const Window = struct {
     layer_surface: *c.zwlr_layer_surface_v1,
     viewport: ?*c.wp_viewport = null,
     fractional: ?*c.wp_fractional_scale_v1 = null,
+    /// The monitor it was asked to go on; null lets the compositor pick.
+    output: ?*c.wl_output,
+    /// The frame callback awaited, cancelled if the window goes first.
+    frame_callback: ?*c.wl_callback = null,
     /// Logical size, as the compositor configured it.
     width: i32 = 0,
     height: i32 = 0,
@@ -131,19 +242,20 @@ pub const Window = struct {
     frame_fn: FrameFn,
     context: *anyopaque,
 
-    /// Creates the window (it must stay where it is) and asks for its first
-    /// configure.
-    pub fn create(window: *Window, display: *Display, width: i32, height: i32, placement: Placement, context: *anyopaque, draw_fn: DrawFn, frame_fn: FrameFn) void {
+    /// Creates the window on `output` (or where the compositor likes, with
+    /// null) and asks for its first configure. It must stay where it is.
+    pub fn create(window: *Window, display: *Display, output: ?*c.wl_output, width: i32, height: i32, placement: Placement, context: *anyopaque, draw_fn: DrawFn, frame_fn: FrameFn) void {
         const surface = c.wl_compositor_create_surface(display.compositor).?;
         const layer_surface = c.zwlr_layer_shell_v1_get_layer_surface(
             display.layer_shell,
             surface,
-            null,
+            output,
             c.ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,
             "twikey",
         ).?;
         window.* = .{
             .display = display,
+            .output = output,
             .surface = surface,
             .layer_surface = layer_surface,
             .draw_fn = draw_fn,
@@ -183,6 +295,7 @@ pub const Window = struct {
     }
 
     pub fn destroy(window: *Window) void {
+        if (window.frame_callback) |callback| c.wl_callback_destroy(callback);
         for (&window.buffers) |*buffer| buffer.destroy();
         if (window.viewport) |viewport| c.wp_viewport_destroy(viewport);
         if (window.fractional) |fractional| c.wp_fractional_scale_v1_destroy(fractional);
@@ -229,6 +342,7 @@ pub const Window = struct {
         }
         const callback = c.wl_surface_frame(window.surface);
         _ = c.wl_callback_add_listener(callback, &frame_listener, window);
+        window.frame_callback = callback;
         window.frame_pending = true;
         buffer.busy = true;
         c.wl_surface_commit(window.surface);
@@ -309,6 +423,7 @@ pub const Window = struct {
     fn frameDone(data: ?*anyopaque, callback: ?*c.wl_callback, _: u32) callconv(.c) void {
         const window: *Window = @ptrCast(@alignCast(data));
         c.wl_callback_destroy(callback);
+        window.frame_callback = null;
         window.frame_pending = false;
         window.frame_fn(window.context, window);
         if (window.needs_draw) window.draw();
@@ -346,6 +461,21 @@ fn makeBuffer(window: *Window, buffer: *Buffer, width: i32, height: i32) !void {
         .height = height,
     };
     _ = c.wl_buffer_add_listener(buffer.buffer, &buffer_listener, buffer);
+}
+
+test "a monitor setting matches the exact name or part of the description" {
+    var display: Display = .{ .display = undefined, .registry = undefined };
+    const dummy: *c.wl_output = @ptrFromInt(0x1000);
+    for ([_][2][]const u8{ .{ "DP-1", "Lenovo Group Limited Y34wz-30" }, .{ "HDMI-A-1", "Dell U2720Q (DP-1 adapter)" } }, 0..) |monitor, index| {
+        const slot = &display.outputs[index];
+        slot.output = dummy;
+        slot.name_len = Output.copyText(&slot.name_bytes, monitor[0].ptr);
+        slot.description_len = Output.copyText(&slot.description_bytes, monitor[1].ptr);
+    }
+    try std.testing.expectEqualStrings("DP-1", display.findOutput("DP-1").?.name());
+    try std.testing.expectEqualStrings("DP-1", display.findOutput("y34wz").?.name());
+    try std.testing.expectEqualStrings("HDMI-A-1", display.findOutput("Dell").?.name());
+    try std.testing.expectEqual(null, display.findOutput("DP-2"));
 }
 
 test "every function compiles" {

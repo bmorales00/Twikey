@@ -12,27 +12,41 @@ const Problem = @import("problem.zig").Problem;
 
 /// `$XDG_CONFIG_HOME/twikey`, by default `~/.config/twikey`.
 pub fn configDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
-    return twikeyDir(arena, environ.get("XDG_CONFIG_HOME"), environ.get("HOME"), ".config");
+    return xdgDir(arena, environ.get("XDG_CONFIG_HOME"), environ.get("HOME"), ".config", "twikey");
 }
 
 /// `$XDG_DATA_HOME/twikey`, by default `~/.local/share/twikey`.
 pub fn dataDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
-    return twikeyDir(arena, environ.get("XDG_DATA_HOME"), environ.get("HOME"), ".local/share");
+    return xdgDir(arena, environ.get("XDG_DATA_HOME"), environ.get("HOME"), ".local/share", "twikey");
 }
 
-/// `<base>/twikey`, the base being the XDG variable's `value` when it is an
+/// `$XDG_CONFIG_HOME/autostart`, by default `~/.config/autostart`: what to
+/// start at login.
+pub fn autostartDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    return xdgDir(arena, environ.get("XDG_CONFIG_HOME"), environ.get("HOME"), ".config", "autostart");
+}
+
+/// `<base>/<name>`, the base being the XDG variable's `value` when it is an
 /// absolute path (the spec says to ignore others), else `fallback` in `home`.
-fn twikeyDir(arena: Allocator, value: ?[]const u8, home: ?[]const u8, fallback: []const u8) !?[]u8 {
+fn xdgDir(arena: Allocator, value: ?[]const u8, home: ?[]const u8, fallback: []const u8, name: []const u8) !?[]u8 {
     if (value) |base| {
-        if (std.fs.path.isAbsolute(base)) return try std.fs.path.join(arena, &.{ base, "twikey" });
+        if (std.fs.path.isAbsolute(base)) return try std.fs.path.join(arena, &.{ base, name });
     }
     const home_dir = home orelse return null;
-    return try std.fs.path.join(arena, &.{ home_dir, fallback, "twikey" });
+    return try std.fs.path.join(arena, &.{ home_dir, fallback, name });
 }
 
 /// The running executable's folder: a checkout, when run from one.
 pub fn executableDir(io: Io, arena: Allocator) ?[]u8 {
     return std.process.executableDirPathAlloc(io, arena) catch null;
+}
+
+/// The running executable's path. A rebuilt binary leaves the running one
+/// marked "(deleted)"; the path is the new one's.
+pub fn executablePath(io: Io, arena: Allocator) ![]const u8 {
+    const path = try std.process.executablePathAlloc(io, arena);
+    const suffix = " (deleted)";
+    return if (std.mem.endsWith(u8, path, suffix)) path[0 .. path.len - suffix.len] else path;
 }
 
 pub fn isFile(io: Io, path: []const u8) bool {
@@ -129,10 +143,10 @@ test "xdg folders use absolute variables, else home" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const home = "/home/someone";
-    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try twikeyDir(arena, null, home, ".config")).?);
-    try std.testing.expectEqualStrings("/xdg/config/twikey", (try twikeyDir(arena, "/xdg/config", home, ".config")).?);
-    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try twikeyDir(arena, "relative", home, ".config")).?);
-    try std.testing.expectEqual(null, try twikeyDir(arena, null, null, ".config"));
+    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try xdgDir(arena, null, home, ".config", "twikey")).?);
+    try std.testing.expectEqualStrings("/xdg/config/autostart", (try xdgDir(arena, "/xdg/config", home, ".config", "autostart")).?);
+    try std.testing.expectEqualStrings("/home/someone/.config/twikey", (try xdgDir(arena, "relative", home, ".config", "twikey")).?);
+    try std.testing.expectEqual(null, try xdgDir(arena, null, null, ".config", "twikey"));
 }
 
 const Seen = struct {

@@ -51,7 +51,8 @@ Start with the small, self-contained ones.
 | `physical.zig` | Raw HID: finding the keyboard, Oryx's connect command, decoding reports. |
 | `input.zig` | evdev: finding the keyboard's input devices and reading `input_event` structs. |
 | `instance.zig` | One overlay at a time (a lock file with the PID), the log file, notifications. |
-| `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI. |
+| `autostart.zig` | `--autostart on/off`: the login entry in `~/.config/autostart`. |
+| `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI; the monitors (`wl_output`). |
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, CRT filter. |
 | `keyface.zig` | One key drawn in each of the 16 styles. |
