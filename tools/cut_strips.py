@@ -11,14 +11,14 @@ recipe using only bands needs no "rows".
     {
       "sheet": "king-of-fighters-2002.png",
       "rows": "rows.json",
-      "out": "../../sprites/robert",
+      "out": "../../sprites/ken",
       "bands": {"walk": [150, 268]},
       "moves": {"idle": [[0, 0], [0, 1]], "walk": [["walk", 0]]},
       "effects": {"special-1-effect": [[21, 4], [21, 5]]}
     }
 
 Rips that come as one file per frame instead of a sheet use "frames": a
-filename template like "frames/eddie_{:04d}.bmp", and picks are frame numbers
+filename template like "frames/ken_{:04d}.png", and picks are frame numbers
 (or a path, for an effect frame stored elsewhere). Each file's top-left colour
 is its background.
 
@@ -26,7 +26,7 @@ Fighter frames line up on the back foot (bottom left); effect frames on their
 left middle. Paths are relative to cuts.json. The sheet's top-left colour is the
 background. Sheets that draw frames in boxes list every colour to clear in
 "background": ["00557f", "77aacc"] instead (needed when the sprite itself uses
-the top-left colour, like Iori's black outline); frames shrink to their sprite.
+the top-left colour, like a black outline); frames shrink to their sprite.
 
 A sheet facing left takes "flip": true to mirror every frame (effects too) so
 the fighter faces right. High-resolution rips take "scale": 0.5 to shrink every

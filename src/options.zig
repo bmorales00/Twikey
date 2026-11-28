@@ -58,11 +58,12 @@ pub const help =
     \\                          typing: the faster you type, the heavier the move, up to a
     \\                          special (default false)
     \\  arcade_character NAME   Which one: a folder in ~/.local/share/twikey/sprites/ (or
-    \\                          sprites/ beside the executable), or a path (default dhalsim)
+    \\                          sprites/ beside the executable), or a path. None ships with
+    \\                          Twikey; see --import-character
     \\  arcade_palette NAMES    default; 1-3 (official alternates, or the costume dyed in the
-    \\                          Ghostty theme's red, green and blue for characters without
+    \\                          theme's red, green and blue for characters without
     \\                          any); theme / theme-<colour>; or #rrggbb. One for everyone, or
-    \\                          per character: "dhalsim:2, sagat:#3060ff, theme" (the plain
+    \\                          per character: "ken:2, ryu:#3060ff, theme" (the plain
     \\                          entry covers the rest). A palette the character lacks falls
     \\                          back to its default colours (default default)
     \\
@@ -73,6 +74,10 @@ pub const help =
     \\  --diagnose              Validate layout and device access without opening the overlay
     \\  --trace-events          Print the keyboard's evdev events with their source path
     \\  --check-physical        Print physical key reports for 20 seconds
+    \\  --import-character FOLDER [--name NAME] [--flip]
+    \\                          Make a fighter character from a folder of frames named by move
+    \\                          (idle-1.png, idle-2.png, walk-1.png, …); --flip mirrors sprites
+    \\                          that face left. docs/characters.md has the details
     \\  --version, -V           Print the version
     \\  --help, -h              Print this help
     \\
@@ -107,7 +112,8 @@ pub const Options = struct {
     /// colour; null leaves it to the theme.
     oryx_colors: ?bool = null,
     fighter: bool = false,
-    character: []const u8 = "dhalsim",
+    /// The fighter's folder; none by default, as none ships.
+    character: []const u8 = "",
     palette: []const u8 = "default",
     diagnose: bool = false,
     trace_events: bool = false,
@@ -194,7 +200,7 @@ pub const Options = struct {
 
     /// The palette for the chosen character. `arcade_palette` is one palette
     /// for everyone (`theme`), or a list of `character:palette` entries plus
-    /// an optional plain one for the rest (`dhalsim:2, robert:3, theme`).
+    /// an optional plain one for the rest (`ken:2, ryu:3, theme`).
     /// The character's own entry wins, then the plain one, then `default`.
     pub fn characterPalette(options: *const Options) []const u8 {
         const character = std.fs.path.basename(options.character);
@@ -341,12 +347,12 @@ test "palette per character, then shared, then default" {
             return options.characterPalette();
         }
     }.of;
-    try std.testing.expectEqualStrings("theme-red", palette("robert", "theme-red"));
-    try std.testing.expectEqualStrings("3", palette("robert", "dhalsim:2, robert:3, theme"));
-    try std.testing.expectEqualStrings("theme", palette("sagat", "dhalsim:2, robert:3, theme"));
-    try std.testing.expectEqualStrings("default", palette("sagat", "dhalsim:2, robert:3"));
+    try std.testing.expectEqualStrings("theme-red", palette("ryu", "theme-red"));
+    try std.testing.expectEqualStrings("3", palette("ryu", "ken:2, ryu:3, theme"));
+    try std.testing.expectEqualStrings("theme", palette("guile", "ken:2, ryu:3, theme"));
+    try std.testing.expectEqualStrings("default", palette("guile", "ken:2, ryu:3"));
     // A path picks its folder's entry.
-    try std.testing.expectEqualStrings("b", palette("/art/robert", "robert:b"));
+    try std.testing.expectEqualStrings("b", palette("/art/ryu", "ryu:b"));
 }
 
 test "settings validate" {

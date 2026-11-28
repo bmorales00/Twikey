@@ -56,6 +56,7 @@ Start with the small, self-contained ones.
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, CRT filter. |
 | `keyface.zig` | One key drawn in each of the 16 styles. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |
+| `importer.zig` | `--import-character`: a folder of loose frames into a character's strips. |
 | `keynames.zig` | Generated table of Linux key names ("F13"). |
 | `parity.zig` | A separate program for `make parity` (see `parity/README.md`). |
 | `c.h` | The C headers Zig imports (below). |

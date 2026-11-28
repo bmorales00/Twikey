@@ -6,6 +6,7 @@ const c = @import("c");
 const app_mod = @import("app.zig");
 const Board = @import("board.zig").Board;
 const input = @import("input.zig");
+const importer = @import("importer.zig");
 const instance = @import("instance.zig");
 const Layout = @import("layout.zig").Layout;
 const options_mod = @import("options.zig");
@@ -44,6 +45,7 @@ pub fn main(init: std.process.Init) !void {
     // Before reading the config, so both work while it has an error.
     if (has(arguments, "--help") or has(arguments, "-h")) return print(options_mod.help);
     if (has(arguments, "--version") or has(arguments, "-V")) return print("twikey " ++ options_mod.version ++ "\n");
+    if (has(arguments, "--import-character")) return importCharacter(io, arena, environ, arguments, &problem);
 
     const options = Options.parse(arena, io, environ, try app_mod.argumentSlices(arena, arguments), &problem) catch return fail(&problem);
     if (options.check_physical) return checkPhysical(io, gpa);
@@ -176,6 +178,23 @@ fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, enviro
     try out.flush();
 }
 
+/// `--import-character`: a folder of frames into a fighter character.
+fn importCharacter(io: std.Io, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, arguments: []const [:0]const u8, problem: *Problem) !void {
+    const request = importer.parseArguments(arguments, problem) catch return fail(problem);
+    var buffer: [4096]u8 = undefined;
+    var stdout = std.Io.File.stdout().writer(io, &buffer);
+    const out = &stdout.interface;
+    const target = importer.run(io, arena, environ, request, out, problem) catch |err| {
+        // Show the moves done before the failure, then why it failed.
+        out.flush() catch {};
+        if (problem.message().len > 0) return fail(problem);
+        return err;
+    };
+    const name = std.fs.path.basename(target);
+    try out.print("Imported {s} into {s}.\nTo play it: style = \"arcade\", arcade_fighter = true, arcade_character = \"{s}\".\n", .{ name, target, name });
+    try out.flush();
+}
+
 /// `--check-physical`: prints the keyboard's raw-HID reports for 20 seconds.
 fn checkPhysical(io: std.Io, gpa: std.mem.Allocator) !void {
     const until = time.Instant.now(io).add(.ms(20_000));
@@ -233,6 +252,7 @@ test {
     _ = @import("config.zig");
     _ = @import("fighter.zig");
     _ = @import("history.zig");
+    _ = @import("importer.zig");
     _ = @import("input.zig");
     _ = @import("instance.zig");
     _ = @import("keyface.zig");

@@ -986,6 +986,10 @@ pub fn loadFighter(gpa: Allocator, io: Io, environ: *const std.process.Environ.M
         problem.set("arcade_fighter needs style = \"arcade\"", .{});
         return error.NotArcade;
     }
+    if (options.character.len == 0) {
+        problem.set("arcade_fighter needs a character: none ships with Twikey; make one with `twikey --import-character` and set arcade_character", .{});
+        return error.NoCharacter;
+    }
     const directory = try options.characterDir(io, environ);
     return try Fighter.load(gpa, io, directory, options.characterPalette(), theme, Instant.now(io), problem);
 }

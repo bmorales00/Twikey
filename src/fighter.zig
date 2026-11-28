@@ -43,6 +43,15 @@ const tiers = [5]f64{ 2.0, 4.0, 6.0, 8.0, 10.0 };
 /// A special motion must be finished, and the key pressed, within this long.
 const motion_window = Duration.ms(700);
 
+/// A strip's or frame's file name without `.png`, split at its last `-`:
+/// "walk-back-5" → ("walk-back", 5). Without a number there, the whole name
+/// and null.
+pub fn splitName(stem: []const u8) struct { []const u8, ?u32 } {
+    const dash = std.mem.lastIndexOfScalar(u8, stem, '-') orelse return .{ stem, null };
+    const number = std.fmt.parseInt(u32, stem[dash + 1 ..], 10) catch return .{ stem, null };
+    return .{ stem[0..dash], number };
+}
+
 /// Every strip a character can use; anything else in the folder is ignored.
 pub const Move = enum {
     idle,
@@ -61,7 +70,7 @@ pub const Move = enum {
     special_1_effect,
 
     /// The strip's file name before `-<frames>.png`.
-    fn fileName(move: Move) []const u8 {
+    pub fn fileName(move: Move) []const u8 {
         return switch (move) {
             .walk_back => "walk-back",
             .special_1 => "special-1",
@@ -70,7 +79,7 @@ pub const Move = enum {
         };
     }
 
-    fn fromFileName(name: []const u8) ?Move {
+    pub fn fromFileName(name: []const u8) ?Move {
         for (std.enums.values(Move)) |move| {
             if (std.mem.eql(u8, move.fileName(), name)) return move;
         }
@@ -199,12 +208,11 @@ pub const Fighter = struct {
         var entries = dir.iterate();
         while (try entries.next(io)) |entry| {
             if (!std.mem.endsWith(u8, entry.name, ".png")) continue;
-            const stem = entry.name[0 .. entry.name.len - ".png".len];
-            const dash = std.mem.lastIndexOfScalar(u8, stem, '-') orelse continue;
-            const move = Move.fromFileName(stem[0..dash]) orelse continue;
+            const name, const number = splitName(entry.name[0 .. entry.name.len - ".png".len]);
+            const move = Move.fromFileName(name) orelse continue;
             const path = try std.fs.path.join(arena, &.{ directory, entry.name });
-            const frames = std.fmt.parseInt(usize, stem[dash + 1 ..], 10) catch {
-                problem.set("{s}: frame count after the last `-`", .{path});
+            const frames: usize = number orelse {
+                problem.set("{s}: needs its frame count after a `-` ({s}-4.png, say)", .{ path, name });
                 return error.Invalid;
             };
             const surface = c.cairo_image_surface_create_from_png(try arena.dupeSentinel(u8, path, 0)).?;
@@ -737,6 +745,14 @@ fn recolourSurface(surface: *c.cairo_surface_t, map: *const ColourMap) void {
 }
 
 // Tests.
+
+test "file names split into move and number" {
+    const move, const number = splitName("special-1-effect-12");
+    try std.testing.expectEqualStrings("special-1-effect", move);
+    try std.testing.expectEqual(12, number.?);
+    try std.testing.expectEqualStrings("idle", splitName("idle")[0]);
+    try std.testing.expectEqual(null, splitName("walk-back")[1]);
+}
 
 fn testStrip(frames: usize, width: i32) Strip {
     return .{ .surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, width * @as(i32, @intCast(frames)), 10).?, .frames = frames };

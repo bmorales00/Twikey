@@ -245,104 +245,18 @@ style, the overlay leaves it out and logs why.
   input was.
 - **Backspace** lands a hit on them.
 
-Pick the character with `arcade_character`, a folder in
-`~/.local/share/twikey/sprites/` (or `sprites/` beside the executable):
-
-| `arcade_character` | Character | From |
-|---|---|---|
-| `adon` | Adon | Street Fighter Alpha |
-| `alucard` | Alucard | Castlevania: Symphony of the Night |
-| `bass` | Bass | Mega Man & Bass |
-| `cinder` | Cinder | Killer Instinct (SNES) |
-| `cyclops` | Cyclops | X-Men vs. Street Fighter |
-| `demitri` | Demitri | Vampire Savior |
-| `dhalsim` | Dhalsim | Super Street Fighter II Turbo |
-| `donkey-kong` | Donkey Kong | Donkey Kong Country |
-| `dudley` | Dudley | Street Fighter III: New Generation |
-| `duo-lon` | Duo Lon | The King of Fighters XII |
-| `eddie` | Zato-1 and Eddie | Guilty Gear |
-| `gato` | Gato | Garou: Mark of the Wolves |
-| `glacius` | Glacius | Killer Instinct 2 |
-| `iori` | Iori Yagami | The King of Fighters 2002 |
-| `jago` | Jago | Killer Instinct 2 |
-| `king-k-rool` | King K. Rool | Donkey Kong Country |
-| `link` | Link | The Legend of Zelda (custom sprites) |
-| `lord-raptor` | Lord Raptor | Vampire Savior |
-| `mega-man-x` | X | Mega Man X3 |
-| `necro` | Necro | Street Fighter III: New Generation |
-| `richter` | Richter Belmont | Castlevania: Symphony of the Night |
-| `robert` | Robert Garcia | The King of Fighters 2002 |
-| `sagat` | Sagat | Street Fighter II |
-| `samus` | Samus Aran | Super Metroid |
-| `shanoa` | Shanoa | Castlevania: Order of Ecclesia |
-| `soma` | Soma Cruz | Castlevania: Aria of Sorrow |
-| `soma-ds` | Soma Cruz | Castlevania: Dawn of Sorrow |
-| `venom` | Venom | Marvel vs. Capcom |
-| `venom-gg` | Venom | Guilty Gear |
-| `zero` | Zero | Mega Man X3 |
-
-Pick the colours with `arcade_palette`:
-
-- `default`: the original colours.
-- `1`-`3`: the character's official alternates. Characters whose rips have
-  none (Cyclops, Sagat, Iori, Lord Raptor, Marvel's Venom, Adon, Gato, Alucard,
-  Richter, Donkey Kong, Bass, Samus, King K. Rool, Necro, X, Dudley, Zero, Link,
-  Duo Lon, both Somas and Shanoa) get their costume dyed in the theme's red,
-  green and blue instead.
-- `theme` / `theme-red`, `-green`, `-yellow`, `-blue`, `-magenta`: the costume
-  dyed in a theme colour.
-- `#rrggbb`: the costume dyed in any colour.
-
-Theme colours follow the theme: changing it dyes the fighter afresh.
-
-Dyeing keeps the costume's shading. Set one palette for every character, or one
-per character: `arcade_palette = "dhalsim:2, sagat:#3060ff, theme"` gives
-Dhalsim palette 2, Sagat a blue costume and everyone else `theme`. A palette the
-character doesn't have falls back to its default colours with a warning, and
-`--diagnose` shows the palette in use.
+No character ships with Twikey: you bring your own sprites, and
+`arcade_character` picks one by its folder's name in
+`~/.local/share/twikey/sprites/`. `twikey --import-character FOLDER` makes a
+character from a folder of frames named by move (`idle-1.png`,
+`walk-1.png`, …), and the Python tools in `tools/` cut one from a sprite
+sheet. [`docs/characters.md`](docs/characters.md) describes the format, the
+colours (`arcade_palette`) and both ways to make one.
 
 The fighter animates at 10 fps only while the overlay is shown, and after
 4 seconds without a key press an idle fighter freezes in their stance and the
 animation stops until the next key, so a resting fighter costs nothing. A
 frame costs about 0.1 ms (0.3 ms with `crt`).
-
-### Adding a character
-
-A character is a folder in `~/.local/share/twikey/sprites/` (or `sprites/`
-beside the executable) with horizontal PNG strips named
-`<move>-<frames>.png`: frames of equal width, on a transparent background, and
-aligned on the back foot at the bottom left. The moves are `idle` (required),
-`walk`, `walk-back`, `crouch`, `jump`, up to six attacks `lp` `mp` `hp` `lk`
-`mk` `hk` (ranked by speed when loaded, so the names don't matter), `hit`, and
-`special-1` with an optional `special-1-effect`. Every character uses these
-same names; the game's own move names live only as comments. An optional
-`character.toml` places the special's effect and holds the palettes; every
-character's follows the same template. Every fighter is drawn at the same idle
-height; a slim one can stand taller with `size = 1.15` (see Jago's).
-
-The source art the strips are cut from lives in `sheets/<character>/`, named
-after its game (for example `sheets/sagat/street-fighter-2.png`); characters
-ripped as single frames keep them in `frames/`, `effects/` and `palettes/`.
-`tools/sheet_rows.py` splits a sheet into numbered rows and frames to pick
-moves from, and `tools/cut_strips.py` cuts the strips from a
-`sheets/<character>/cuts.json` list of those picks (see Robert's). Tightly
-packed sheets split better with `--packed`, and a rip that draws an aura in a
-colour of its own can drop it with `"clear"` (see Demitri's). Sheets that
-face left take `"flip": true`, and boxed frames list their box colours in
-`"background"` (see Sagat's and Iori's). Rips that come as one file per frame
-(Eddie, Guilty Gear Venom) use `"frames"` with picks as frame numbers, and
-high-resolution rips take `"scale": 0.5` (nearest-neighbour, so palettes still
-match). Pre-rendered rips whose poses reach behind the fighter take
-`"anchor": "body"`, which lines frames up on the body instead of the back edge
-(see Glacius's and Jago's); when long poses throw that off, a colour only the
-torso uses goes in `"torso"` to line frames up on it instead (see DS Soma's).
-Sheets that centre each sprite in a fixed cell keep the game's own position:
-split them with `--cells 64,96,128` and `--background`, then cut with
-`"anchor": "cell"` (see Shanoa's). Moves are capped so every character stays quick: loops
-(idle, walk, jump) and the special keep at most 8 frames, everything else 6,
-sampled evenly from longer picks, so a recipe can list a rip's full animation.
-`sheets/` and `sprites/` stay out of the repo (`.gitignore`), recipes
-included; `make sprites` rebuilds every strip from the local sheets.
 
 ## Run from a checkout
 
