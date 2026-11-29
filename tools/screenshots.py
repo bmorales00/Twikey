@@ -112,7 +112,6 @@ def main():
         OUT.mkdir(parents=True, exist_ok=True)
         for style in STYLES:
             save(shot(style, (720, 360)), OUT / f"style-{style}.png")
-        save(shot("classic", (1000, 500)), OUT / "hero.png")
         strip = Image.new("RGB", (480 * len(THEMES), 240))
         for index, theme_name in enumerate(THEMES):
             strip.paste(shot(f"theme-{theme_name}", (480, 240)), (480 * index, 0))
