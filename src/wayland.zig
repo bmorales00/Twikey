@@ -154,7 +154,7 @@ pub const Display = struct {
         const which = std.mem.span(interface);
         const eql = std.mem.eql;
         if (eql(u8, which, "wl_compositor")) {
-            display.compositor_version = @min(version, 6);
+            display.compositor_version = bindVersion(version, 6, &c.wl_compositor_interface);
             display.compositor = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_compositor_interface, display.compositor_version));
         } else if (eql(u8, which, "wl_shm")) {
             display.shm = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_shm_interface, 1));
@@ -167,12 +167,20 @@ pub const Display = struct {
         } else if (eql(u8, which, "wl_output")) {
             for (&display.outputs) |*slot| {
                 if (slot.output != null) continue;
-                slot.* = .{ .display = display, .global = name, .version = @min(version, 4) };
+                slot.* = .{ .display = display, .global = name, .version = bindVersion(version, 4, &c.wl_output_interface) };
                 slot.output = @ptrCast(c.wl_registry_bind(registry, name, &c.wl_output_interface, slot.version));
                 _ = c.wl_output_add_listener(slot.output, &Output.listener, slot);
                 break;
             }
         }
+    }
+
+    /// The version to bind a global at: the newest the compositor offers,
+    /// Twikey knows (`known`) and the system's libwayland knows. An older
+    /// libwayland than Twikey was built with would abort on events it can't
+    /// decode.
+    fn bindVersion(offered: u32, known: u32, interface: *const c.struct_wl_interface) u32 {
+        return @min(offered, known, @as(u32, @intCast(interface.version)));
     }
 
     /// A global went away; for a monitor, forget it.
