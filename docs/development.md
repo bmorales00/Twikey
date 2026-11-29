@@ -5,11 +5,12 @@ building it, checking it, and why it's built the way it is.
 
 ## Building
 
-Twikey needs Zig 0.17.1 and the development files of a few libraries (Arch
-package names; elsewhere the `-dev`/`-devel` packages of the same):
+Twikey needs Zig 0.17 (0.17.0 or newer; CI builds with 0.17.0) and the
+development files of a few libraries (Arch package names; elsewhere the
+`-dev`/`-devel` packages of the same):
 
 ```text
-zig (0.17.1)
+zig (0.17)
 pkgconf
 wayland
 wayland-protocols
@@ -37,7 +38,10 @@ At runtime it needs only the `wayland`, `cairo` and `sqlite` libraries.
 
 CI ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) runs
 `make check` and `make check-install` on a clean Ubuntu for every push and
-pull request.
+pull request. `make dist` builds the release tarball
+(`zig-out/dist/twikey-<arch>-linux.tar.gz` and its `.sha256`): a stripped
+binary built for any CPU of the architecture (`-Dcpu=baseline`), with the
+icon, launcher entry, example config and licences.
 
 A config file beside the executable (`./config.toml`) is used when
 `~/.config/twikey/config.toml` doesn't exist, which keeps a checkout's
@@ -49,6 +53,27 @@ The screenshots in [`images/`](images/) come from
 `python3 tools/screenshots.py`: the parity renderer draws ZSA's stock
 Moonlander layout (fetched from Oryx) in the default `keyboard` theme, over a
 gradient backdrop. Re-run it after changing how a style or theme looks.
+
+## Releasing
+
+1. Set the version in `build.zig.zon` (`1.0.0`, or `1.0.0-rc.1` for a release
+   candidate), and in `CHANGELOG.md` turn `[Unreleased]` into
+   `[1.0.0] - <date>` with a new empty `[Unreleased]` above it.
+2. Commit, then tag and push: `git tag v1.0.0 && git push origin master v1.0.0`.
+3. The release workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml))
+   checks the tag matches `build.zig.zon`, runs the checks, builds
+   `make dist`, and publishes a GitHub release with the tarball, its
+   checksum and the version's CHANGELOG entry. A tag with a `-`
+   (`v1.0.0-rc.1`) is published as a pre-release, which the install
+   script's "latest" skips (`TWIKEY_VERSION=v1.0.0-rc.1` installs it).
+4. AUR (not published yet; `packaging/aur/` holds ready PKGBUILDs:
+   `twikey` builds from source, `twikey-bin` installs the release tarball).
+   To publish or update them: set
+   `pkgver` (and `pkgrel=1`), run `updpkgsums` for the real checksums, then
+   `makepkg --printsrcinfo > .SRCINFO`, and push each folder to its AUR
+   repository (`ssh://aur@aur.archlinux.org/twikey.git`,
+   `…/twikey-bin.git`). AUR versions can't contain `-`, so release
+   candidates aren't published there.
 
 ## How it works
 

@@ -1,0 +1,38 @@
+# Maintainer: Brian Morales <101357546+bmorales00@users.noreply.github.com>
+pkgname=twikey
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A live Wayland overlay of your ZSA keyboard (Moonlander, Voyager, Ergodox EZ)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/bmorales00/Twikey"
+license=('MIT')
+depends=('cairo' 'wayland' 'sqlite')
+makedepends=('zig' 'wayland-protocols' 'pkgconf')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+# A portable binary (any CPU of the architecture), with Zig's cache in the
+# build folder rather than the user's home.
+_zig_build="zig build -Doptimize=ReleaseFast -Dcpu=baseline"
+_enter() {
+    export ZIG_GLOBAL_CACHE_DIR="$srcdir/zig-global-cache"
+    cd "$srcdir/Twikey-$pkgver"
+}
+
+build() {
+    _enter
+    $_zig_build
+}
+
+check() {
+    _enter
+    zig build test
+}
+
+package() {
+    _enter
+    make install PREFIX=/usr DESTDIR="$pkgdir" ZIG_BUILD="$_zig_build"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 src/themes/NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE-themes"
+    install -Dm644 config.example.toml "$pkgdir/usr/share/doc/$pkgname/config.example.toml"
+}

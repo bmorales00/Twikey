@@ -1,4 +1,4 @@
-.PHONY: release check check-install parity clean sprites launcher install uninstall
+.PHONY: release check check-install dist parity clean sprites launcher install uninstall
 
 DATA ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
 # make install: into ~/.local by default, no root needed. Packagers pass
@@ -7,7 +7,8 @@ PREFIX ?= $(HOME)/.local
 BINDIR = $(DESTDIR)$(PREFIX)/bin
 SHAREDIR = $(DESTDIR)$(PREFIX)/share
 
-# Twikey is built for speed, so every build here is ReleaseFast.
+# Twikey is built for speed, so every build here is ReleaseFast. Packagers
+# can add flags: make install ZIG_BUILD="zig build -Doptimize=ReleaseFast …".
 ZIG_BUILD = zig build -Doptimize=ReleaseFast
 
 release:
@@ -32,6 +33,22 @@ check-install:
 	$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
 	test -z "$$(find $(INSTALL_CHECK) -type f)"
 	rm -rf $(INSTALL_CHECK)
+
+# The release tarball, as the release workflow publishes it:
+# zig-out/dist/twikey-<arch>-linux.tar.gz and its .sha256. The binary is
+# built for any CPU of the architecture (-Dcpu=baseline, where a normal build
+# targets this machine's), stripped, and packed with what installing needs.
+ARCH := $(shell uname -m)
+DIST = twikey-$(ARCH)-linux
+dist:
+	$(ZIG_BUILD) -Dcpu=baseline
+	rm -rf zig-out/dist
+	install -Dm755 zig-out/bin/twikey zig-out/dist/$(DIST)/twikey
+	strip zig-out/dist/$(DIST)/twikey
+	install -m644 twikey.svg twikey.desktop.in config.example.toml README.md CHANGELOG.md LICENSE zig-out/dist/$(DIST)/
+	install -m644 src/themes/NOTICE zig-out/dist/$(DIST)/NOTICE-themes
+	tar -C zig-out/dist -czf zig-out/dist/$(DIST).tar.gz $(DIST)
+	cd zig-out/dist && sha256sum $(DIST).tar.gz > $(DIST).tar.gz.sha256
 
 # Renders every scenario in parity/scenarios.json and compares it pixel by
 # pixel with parity/reference/ (local, not in git; see parity/README.md).

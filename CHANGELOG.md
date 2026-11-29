@@ -29,3 +29,5 @@ The first public release, 1.0.0, is being prepared.
 - An optional arcade fighter played by typing, with `--import-character` to
   make characters from loose frames and Python tools for sprite sheets.
 - `--diagnose` and `--check-physical` for setup checks.
+- Prebuilt x86-64 binaries on each release, and an install script
+  (`install.sh`).

@@ -1,0 +1,57 @@
+# On a version tag (v1.0.0, or v1.0.0-rc.1 for a pre-release): the checks,
+# then the release tarball (make dist) published as a GitHub release, with
+# the notes from that version's CHANGELOG entry.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libwayland-dev wayland-protocols libcairo2-dev libsqlite3-dev
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.0
+
+      - name: The tag matches the version in build.zig.zon
+        run: |
+          version=$(sed -n 's/^ *\.version = "\(.*\)",$/\1/p' build.zig.zon)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME but build.zig.zon says $version." >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Formatting and tests
+        run: make check
+
+      - name: Build the tarball
+        run: |
+          make dist
+          echo "Newest glibc symbol the binary needs:"
+          objdump -T zig-out/dist/twikey-*/twikey | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The CHANGELOG entry for this version (a release candidate uses
+          # the entry of the version it leads to).
+          awk -v v="${VERSION%%-*}" '$0 ~ "^## \\[" v "\\]" { found = 1; next } /^## \[/ { found = 0 } found' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          case "$GITHUB_REF_NAME" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$GITHUB_REF_NAME" zig-out/dist/*.tar.gz zig-out/dist/*.sha256 \
+            --title "Twikey $VERSION" --notes-file notes.md $prerelease

@@ -34,15 +34,27 @@ and hasn't been tried on the hardware yet; reports are welcome.
 
 ## Install
 
-From a checkout, with Zig 0.17.1 and the development files of `wayland`,
+**Prebuilt** (x86-64, glibc 2.36 or newer: current Arch, Fedora, Ubuntu,
+Debian and others), into `~/.local`, no root needed:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bmorales00/Twikey/master/install.sh | sh
+```
+
+The [script](install.sh) downloads the latest release, checks its SHA-256,
+and installs the binary, launcher entry and icon. Run it again to update; to
+remove Twikey, end the same command with `sh -s -- --uninstall` instead of
+`sh`. Twikey needs the `wayland`, `cairo` and `sqlite` libraries, which most
+desktops have already.
+
+**From source**, with Zig 0.17 and the development files of `wayland`,
 `wayland-protocols`, `cairo` and `sqlite` (plus `pkgconf`):
 
 ```sh
 make install       # into ~/.local; `make uninstall` removes it
 ```
 
-That installs the `twikey` binary to `~/.local/bin`, its launcher entry and
-its icon. Packagers can use `make install PREFIX=/usr DESTDIR=…`.
+Packagers can use `make install PREFIX=/usr DESTDIR=…`.
 
 ## Getting started
 
