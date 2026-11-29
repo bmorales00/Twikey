@@ -6,7 +6,9 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
-The first public release, 1.0.0, is being prepared.
+## [1.0.0] - not yet released
+
+The first public release; release candidates: 1.0.0-rc.1.
 
 ### Added
 
