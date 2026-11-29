@@ -4,6 +4,10 @@ DATA ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
 # make install: into ~/.local by default, no root needed. Packagers pass
 # PREFIX=/usr and DESTDIR.
 PREFIX ?= $(HOME)/.local
+# DESTDIR is for the paths below only. Make would export it (as set on the
+# command line) to every command, and zig build installs under $DESTDIR/usr
+# when it sees one, so its binary would miss zig-out/bin.
+unexport DESTDIR
 BINDIR = $(DESTDIR)$(PREFIX)/bin
 SHAREDIR = $(DESTDIR)$(PREFIX)/share
 
