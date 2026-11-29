@@ -92,6 +92,8 @@ pub fn build(b: *std.Build) void {
     run_parity.addDirectoryArg(b.path("parity"));
     run_parity.addPassthruArgs();
     b.step("parity", "Compare renders with the reference images").dependOn(&run_parity.step);
+    // The same renderer as a program, for tools/screenshots.py.
+    b.step("parity-tool", "Install the parity renderer (for tools/screenshots.py)").dependOn(&b.addInstallArtifact(parity, .{}).step);
 
     const tests = b.addTest(.{ .root_module = exe.root_module });
     b.step("test", "Run the tests").dependOn(&b.addRunArtifact(tests).step);
