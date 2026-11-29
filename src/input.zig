@@ -20,14 +20,18 @@ pub const Device = struct {
     }
 };
 
-/// Whether an input device is a ZSA keyboard's, from sysfs: opening every
-/// device to ask costs a quarter of a second on some systems.
-fn isZsa(io: Io, arena: Allocator, name: []const u8) bool {
-    const vendor_path = std.fs.path.join(arena, &.{ "/sys/class/input", name, "device/id/vendor" }) catch return false;
+/// Where sysfs lists the input devices.
+const sys_input = "/sys/class/input";
+
+/// Whether input device `name` in `class` (sysfs's input class folder) is a
+/// ZSA keyboard's: opening every device to ask costs a quarter of a second
+/// on some systems.
+fn isZsa(io: Io, arena: Allocator, class: []const u8, name: []const u8) bool {
+    const vendor_path = std.fs.path.join(arena, &.{ class, name, "device/id/vendor" }) catch return false;
     if (Io.Dir.cwd().readFileAlloc(io, vendor_path, arena, .limited(64))) |vendor| {
         if (std.fmt.parseInt(u16, std.mem.trim(u8, vendor, &std.ascii.whitespace), 16) catch null == vendor_id) return true;
     } else |_| {}
-    const name_path = std.fs.path.join(arena, &.{ "/sys/class/input", name, "device/name" }) catch return false;
+    const name_path = std.fs.path.join(arena, &.{ class, name, "device/name" }) catch return false;
     const device_name = Io.Dir.cwd().readFileAlloc(io, name_path, arena, .limited(512)) catch return false;
     var lower: [512]u8 = undefined;
     const text = std.ascii.lowerString(&lower, device_name[0..@min(device_name.len, lower.len)]);
@@ -46,12 +50,12 @@ pub fn scan(io: Io, gpa: Allocator, sources: *std.ArrayList(Source)) void {
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
     const arena = scratch.allocator();
-    var dir = Io.Dir.cwd().openDir(io, "/sys/class/input", .{ .iterate = true }) catch return;
+    var dir = Io.Dir.cwd().openDir(io, sys_input, .{ .iterate = true }) catch return;
     defer dir.close(io);
     var entries = dir.iterate();
     while (entries.next(io) catch null) |entry| {
         if (!std.mem.startsWith(u8, entry.name, "event") or entry.name.len > 31) continue;
-        if (!isZsa(io, arena, entry.name)) continue;
+        if (!isZsa(io, arena, sys_input, entry.name)) continue;
         const already = for (sources.items) |*source| {
             if (std.mem.eql(u8, source.device.nameSlice(), entry.name)) break true;
         } else false;
@@ -105,4 +109,27 @@ pub fn read(device: *const Device, out: []KeyEvent, trace: bool) Read {
         }
     }
     return .{ .events = out[0..count] };
+}
+
+test "input devices are the keyboard's by vendor id, or by name without one" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    for ([_][2][]const u8{
+        .{ "event3/device/id/vendor", "3297\n" },
+        .{ "event4/device/id/vendor", "046d\n" },
+        .{ "event4/device/name", "Logitech USB Receiver\n" },
+        .{ "event5/device/name", "ZSA Technology Labs Voyager Keyboard\n" },
+    }) |file| {
+        try tmp.dir.createDirPath(io, std.fs.path.dirname(file[0]).?);
+        try tmp.dir.writeFile(io, .{ .sub_path = file[0], .data = file[1] });
+    }
+    const class = try tmp.dir.realPathFileAlloc(io, ".", arena);
+    try std.testing.expect(isZsa(io, arena, class, "event3"));
+    try std.testing.expect(!isZsa(io, arena, class, "event4"));
+    try std.testing.expect(isZsa(io, arena, class, "event5"));
+    try std.testing.expect(!isZsa(io, arena, class, "event9"));
 }

@@ -291,7 +291,9 @@ frame costs about 0.1 ms (0.3 ms with `crt`).
 `make release` builds the binary into the checkout as `./twikey`; run it
 directly, or `make launcher` to point the launcher entry at it instead of an
 installed copy. `./twikey --diagnose` runs the non-graphical checks. For
-development, `make check` checks formatting and runs the tests, `make parity`
+development, `make check` checks formatting and runs the tests,
+`make check-install` installs into a scratch folder and checks every file
+lands (CI runs both on every push), `make parity`
 compares renders pixel by pixel with stored references (see
 [`parity/README.md`](parity/README.md)), and `make sprites` re-cuts every
 character from its sheet. [`docs/architecture.md`](docs/architecture.md) is a

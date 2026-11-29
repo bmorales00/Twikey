@@ -384,3 +384,100 @@ test "settings validate" {
     try std.testing.expectError(error.Invalid, parse(state.allocator(), &environ, &.{ "--split", "maybe" }, &problem));
     try std.testing.expectEqualStrings("invalid --split; use --help: expected true or false, got maybe", problem.message());
 }
+
+/// The settings `--help` lists: the first word of each indented line in
+/// its settings sections.
+fn helpSettings(arena: Allocator) ![]const []const u8 {
+    var names: std.ArrayList([]const u8) = .empty;
+    const settings_end = std.mem.indexOf(u8, help, "\nFlags:").?;
+    var lines = std.mem.splitScalar(u8, help[0..settings_end], '\n');
+    while (lines.next()) |line| {
+        if (!std.mem.startsWith(u8, line, "  ") or line[2] == ' ') continue;
+        const end = std.mem.indexOfAnyPos(u8, line, 2, " ") orelse line.len;
+        try names.append(arena, line[2..end]);
+    }
+    return names.items;
+}
+
+test "every setting --help lists is accepted" {
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    // A typical value for each; a setting added to --help needs one here.
+    const samples = [_][2][]const u8{
+        .{ "width", "800" },            .{ "height", "400" },                     .{ "margin", "10" },
+        .{ "monitor", "DP-1" },         .{ "position", "top-left" },              .{ "split", "true" },
+        .{ "style", "neon" },           .{ "crt", "true" },                       .{ "theme", "nord" },
+        .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },                    .{ "background_opacity", "0.5" },
+        .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" },         .{ "hide_delay", "2" },
+        .{ "fade", "0" },               .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },
+        .{ "key_history", "true" },     .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" },
+        .{ "layer", "1" },              .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },
+        .{ "arcade_character", "ken" }, .{ "arcade_palette", "ken:2, theme" },
+    };
+    const listed = try helpSettings(arena);
+    try std.testing.expect(listed.len >= samples.len);
+    for (listed) |name| {
+        const sample = for (samples) |sample| {
+            if (std.mem.eql(u8, sample[0], name)) break sample[1];
+        } else {
+            std.debug.print("--help lists `{s}`, which has no sample value in this test\n", .{name});
+            return error.NoSample;
+        };
+        var options: Options = .{ .arena = arena, .layout_db = "" };
+        var problem: Problem = .{};
+        options.set(name, sample, &problem) catch {
+            std.debug.print("`{s} = {s}`: {s}\n", .{ name, sample, problem.message() });
+            return error.Rejected;
+        };
+    }
+}
+
+test "the example config is valid with every line uncommented" {
+    const io = std.testing.io;
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    // Tests run from the repository's root.
+    const example = try Io.Dir.cwd().readFileAlloc(io, "config.example.toml", arena, .limited(1 << 16));
+    var uncommented: std.ArrayList(u8) = .empty;
+    var lines = std.mem.splitScalar(u8, example, '\n');
+    while (lines.next()) |line| {
+        // "# width = 780" is a setting ("# " then a word then " ="); other
+        // comments ("# Twikey settings…") stay comments.
+        const rest = if (std.mem.startsWith(u8, line, "# ")) line[2..] else "";
+        const word_end = std.mem.indexOfScalar(u8, rest, ' ') orelse rest.len;
+        const setting = std.mem.startsWith(u8, rest[word_end..], " =");
+        try uncommented.appendSlice(arena, if (setting) line[2..] else line);
+        try uncommented.append(arena, '\n');
+    }
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "config.toml", .data = uncommented.items });
+    const path = try tmp.dir.realPathFileAlloc(io, "config.toml", arena);
+    var environ: std.process.Environ.Map = .init(arena);
+    var problem: Problem = .{};
+    const options = Options.parse(arena, io, &environ, &.{ "--config", path }, &problem) catch {
+        std.debug.print("config.example.toml: {s}\n", .{problem.message()});
+        return error.InvalidExample;
+    };
+    try std.testing.expect(options.config_path != null);
+}
+
+test "flags override the config file" {
+    const io = std.testing.io;
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "config.toml", .data = "width = 600\nstyle = \"neon\"\n" });
+    const path = try tmp.dir.realPathFileAlloc(io, "config.toml", arena);
+    var environ: std.process.Environ.Map = .init(arena);
+    var problem: Problem = .{};
+    const options = try Options.parse(arena, io, &environ, &.{ "--config", path, "--width", "900" }, &problem);
+    try std.testing.expectEqual(900, options.width);
+    try std.testing.expectEqual(Style.neon, options.style);
+    try std.testing.expectError(error.Invalid, Options.parse(arena, io, &environ, &.{ "--config", path, "--colour", "red" }, &problem));
+    try std.testing.expectEqualStrings("invalid --colour; use --help: unknown setting `colour`", problem.message());
+}

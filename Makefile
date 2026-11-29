@@ -1,4 +1,4 @@
-.PHONY: release check parity clean sprites launcher install uninstall
+.PHONY: release check check-install parity clean sprites launcher install uninstall
 
 DATA ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
 # make install: into ~/.local by default, no root needed. Packagers pass
@@ -17,6 +17,21 @@ release:
 check:
 	zig fmt --check build.zig src
 	zig build test
+
+# Installs into a scratch DESTDIR as a package would (PREFIX=/usr) and checks
+# every file lands, the launcher entry runs the installed binary, the binary
+# starts, and uninstall removes it all.
+INSTALL_CHECK = zig-out/install-check
+check-install:
+	rm -rf $(INSTALL_CHECK)
+	$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
+	test -x $(INSTALL_CHECK)/usr/bin/twikey
+	test -f $(INSTALL_CHECK)/usr/share/icons/hicolor/scalable/apps/twikey.svg
+	grep -qx 'Exec=/usr/bin/twikey --toggle' $(INSTALL_CHECK)/usr/share/applications/twikey.desktop
+	$(INSTALL_CHECK)/usr/bin/twikey --version
+	$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
+	test -z "$$(find $(INSTALL_CHECK) -type f)"
+	rm -rf $(INSTALL_CHECK)
 
 # Renders every scenario in parity/scenarios.json and compares it pixel by
 # pixel with parity/reference/ (local, not in git; see parity/README.md).

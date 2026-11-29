@@ -19,14 +19,19 @@ pub fn build(b: *std.Build) void {
 
     // Wayland protocols: wayland-scanner turns each XML file into a C header
     // and the C code behind it. The layer shell's XML is vendored; the rest
-    // come from the system's wayland-protocols.
+    // come from the system's wayland-protocols, wherever pkg-config says it
+    // is (/usr/share/wayland-protocols on most systems).
+    const system_protocols = switch (b.runFallible(&.{ "pkg-config", "--variable=pkgdatadir", "wayland-protocols" }, .{ .stderr_behavior = .ignore })) {
+        .success => |stdout| std.mem.trim(u8, stdout, &std.ascii.whitespace),
+        else => "/usr/share/wayland-protocols",
+    };
     const protocols = b.addWriteFiles();
     var protocol_code: [4]std.Build.LazyPath = undefined;
     for ([_][]const u8{
         "protocols/wlr-layer-shell-unstable-v1.xml",
-        "/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml",
-        "/usr/share/wayland-protocols/stable/viewporter/viewporter.xml",
-        "/usr/share/wayland-protocols/staging/fractional-scale/fractional-scale-v1.xml",
+        b.pathJoin(&.{ system_protocols, "stable/xdg-shell/xdg-shell.xml" }),
+        b.pathJoin(&.{ system_protocols, "stable/viewporter/viewporter.xml" }),
+        b.pathJoin(&.{ system_protocols, "staging/fractional-scale/fractional-scale-v1.xml" }),
     }, &protocol_code) |xml, *code| {
         const source: std.Build.LazyPath = if (std.fs.path.isAbsolute(xml)) .{ .cwd_relative = xml } else b.path(xml);
         const name = std.fs.path.stem(xml);

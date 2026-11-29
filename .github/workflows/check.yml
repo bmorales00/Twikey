@@ -1,0 +1,31 @@
+# On every push and pull request: formatting, the tests, and an install into
+# a scratch folder, on a clean Ubuntu with Zig 0.17.1.
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # The C libraries Twikey links (with wayland-scanner, which comes with
+      # libwayland-dev), and the Wayland protocol files it builds against.
+      - name: Install the libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libwayland-dev wayland-protocols libcairo2-dev libsqlite3-dev
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Formatting and tests
+        run: make check
+
+      - name: Install and uninstall
+        run: make check-install

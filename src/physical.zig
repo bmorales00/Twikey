@@ -35,7 +35,13 @@ fn readText(io: Io, arena: Allocator, path: []const u8) ?[]const u8 {
 
 /// The connected ZSA keyboard; the first in sysfs order if there are several.
 pub fn keyboard(io: Io, arena: Allocator) ?Keyboard {
-    var dir = Io.Dir.cwd().openDir(io, "/sys/bus/usb/devices", .{ .iterate = true }) catch return null;
+    return keyboardIn(io, arena, "/sys");
+}
+
+/// `keyboard`, reading sysfs at `sys` (a fake tree, in tests).
+fn keyboardIn(io: Io, arena: Allocator, sys: []const u8) ?Keyboard {
+    const usb = std.fs.path.join(arena, &.{ sys, "bus/usb/devices" }) catch return null;
+    var dir = Io.Dir.cwd().openDir(io, usb, .{ .iterate = true }) catch return null;
     defer dir.close(io);
     var names: std.ArrayList([]const u8) = .empty;
     var entries = dir.iterate();
@@ -46,18 +52,19 @@ pub fn keyboard(io: Io, arena: Allocator) ?Keyboard {
         }
     }.lessThan);
     for (names.items) |name| {
-        if (usbId(io, arena, name, "idVendor") != board_mod.vendor_id) continue;
-        const board = Board.fromProductId(usbId(io, arena, name, "idProduct") orelse continue) orelse continue;
-        const serial_path = std.fs.path.join(arena, &.{ "/sys/bus/usb/devices", name, "serial" }) catch return null;
+        if (usbId(io, arena, usb, name, "idVendor") != board_mod.vendor_id) continue;
+        const board = Board.fromProductId(usbId(io, arena, usb, name, "idProduct") orelse continue) orelse continue;
+        const serial_path = std.fs.path.join(arena, &.{ usb, name, "serial" }) catch return null;
         const serial = readText(io, arena, serial_path);
         return .{ .board = board, .firmware = if (serial) |text| (if (text.len > 0) text else null) else null };
     }
     return null;
 }
 
-/// A hex id from a USB device's sysfs folder (`idVendor`, `idProduct`).
-fn usbId(io: Io, arena: Allocator, device: []const u8, file: []const u8) ?u16 {
-    const path = std.fs.path.join(arena, &.{ "/sys/bus/usb/devices", device, file }) catch return null;
+/// A hex id from a USB device's sysfs folder in `usb` (`idVendor`,
+/// `idProduct`).
+fn usbId(io: Io, arena: Allocator, usb: []const u8, device: []const u8, file: []const u8) ?u16 {
+    const path = std.fs.path.join(arena, &.{ usb, device, file }) catch return null;
     const text = readText(io, arena, path) orelse return null;
     return std.fmt.parseInt(u16, text, 16) catch null;
 }
@@ -66,17 +73,23 @@ pub const Device = struct { path: []const u8, board: Board };
 
 /// The raw-HID interface of a connected ZSA keyboard, and which board it is.
 pub fn devicePath(io: Io, arena: Allocator) ?Device {
-    var dir = Io.Dir.cwd().openDir(io, "/sys/class/hidraw", .{ .iterate = true }) catch return null;
+    return devicePathIn(io, arena, "/sys");
+}
+
+/// `devicePath`, reading sysfs at `sys` (a fake tree, in tests).
+fn devicePathIn(io: Io, arena: Allocator, sys: []const u8) ?Device {
+    const hidraw = std.fs.path.join(arena, &.{ sys, "class/hidraw" }) catch return null;
+    var dir = Io.Dir.cwd().openDir(io, hidraw, .{ .iterate = true }) catch return null;
     defer dir.close(io);
     var entries = dir.iterate();
     while (entries.next(io) catch null) |entry| {
-        const uevent = std.fs.path.join(arena, &.{ "/sys/class/hidraw", entry.name, "device/uevent" }) catch continue;
+        const uevent = std.fs.path.join(arena, &.{ hidraw, entry.name, "device/uevent" }) catch continue;
         const info = Io.Dir.cwd().readFileAlloc(io, uevent, arena, .limited(8192)) catch continue;
         var lines = std.mem.splitScalar(u8, info, '\n');
         const board = while (lines.next()) |line| {
             if (hidBoard(line)) |found| break found;
         } else continue;
-        const descriptor_path = std.fs.path.join(arena, &.{ "/sys/class/hidraw", entry.name, "device/report_descriptor" }) catch continue;
+        const descriptor_path = std.fs.path.join(arena, &.{ hidraw, entry.name, "device/report_descriptor" }) catch continue;
         const descriptor = Io.Dir.cwd().readFileAlloc(io, descriptor_path, arena, .limited(8192)) catch continue;
         // QMK raw usage page FF60, usage 61. Exclude ordinary keyboard reports.
         if (std.mem.startsWith(u8, descriptor, &.{ 0x06, 0x60, 0xff, 0x09, 0x61 })) {
@@ -192,4 +205,57 @@ test "HID ids name every ZSA board" {
     try std.testing.expectEqual(Board.ergodox_ez, hidBoard("HID_ID=0003:00003297:00004976").?);
     try std.testing.expectEqual(null, hidBoard("HID_ID=0003:0000046D:0000C52B"));
     try std.testing.expectEqual(null, hidBoard("HID_NAME=ZSA Technology Labs Voyager"));
+}
+
+/// Writes `contents` to `path` in `dir`, making its folders.
+fn writeFake(dir: Io.Dir, path: []const u8, contents: []const u8) !void {
+    const io = std.testing.io;
+    if (std.fs.path.dirname(path)) |folder| try dir.createDirPath(io, folder);
+    try dir.writeFile(io, .{ .sub_path = path, .data = contents });
+}
+
+test "finds the ZSA keyboard among USB devices, with its board and firmware" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const sys = try tmp.dir.realPathFileAlloc(io, ".", arena);
+    try std.testing.expectEqual(null, keyboardIn(io, arena, sys));
+    // A mouse first, then a Voyager without a serial: no firmware id.
+    try writeFake(tmp.dir, "bus/usb/devices/1-1/idVendor", "046d\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-1/idProduct", "c52b\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-2/idVendor", "3297\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-2/idProduct", "1977\n");
+    const voyager = keyboardIn(io, arena, sys).?;
+    try std.testing.expectEqual(Board.voyager, voyager.board);
+    try std.testing.expectEqual(null, voyager.firmware);
+    // An Ergodox EZ that sorts first wins, with its Oryx layout/revision.
+    try writeFake(tmp.dir, "bus/usb/devices/1-0/idVendor", "3297\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-0/idProduct", "4976\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-0/serial", "BrJ9A/AzRWxZ\n");
+    const ergodox = keyboardIn(io, arena, sys).?;
+    try std.testing.expectEqual(Board.ergodox_ez, ergodox.board);
+    try std.testing.expectEqualStrings("BrJ9A/AzRWxZ", ergodox.firmware.?);
+}
+
+test "finds the raw-HID interface by its usage page, not the keyboard one" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const sys = try tmp.dir.realPathFileAlloc(io, ".", arena);
+    const moonlander = "HID_ID=0003:00003297:00001969\nHID_NAME=ZSA Technology Labs Moonlander\n";
+    // The ordinary keyboard interface (generic desktop usage page) is skipped.
+    try writeFake(tmp.dir, "class/hidraw/hidraw0/device/uevent", moonlander);
+    try writeFake(tmp.dir, "class/hidraw/hidraw0/device/report_descriptor", &.{ 0x05, 0x01, 0x09, 0x06 });
+    try std.testing.expectEqual(null, devicePathIn(io, arena, sys));
+    try writeFake(tmp.dir, "class/hidraw/hidraw3/device/uevent", moonlander);
+    try writeFake(tmp.dir, "class/hidraw/hidraw3/device/report_descriptor", &.{ 0x06, 0x60, 0xff, 0x09, 0x61, 0xa1 });
+    const device = devicePathIn(io, arena, sys).?;
+    try std.testing.expectEqualStrings("/dev/hidraw3", device.path);
+    try std.testing.expectEqual(Board.moonlander, device.board);
 }
