@@ -771,8 +771,8 @@ test "picks the flashed revision, then its layout, then the newest" {
     const arena = state.allocator();
     const cached = [_]Value{
         try parseJson(arena, "{\"hashId\": \"old\", \"revision\": {\"hashId\": \"o1\", \"createdAt\": \"2025-01-01\"}}"),
-        try parseJson(arena, "{\"hashId\": \"chew\", \"revision\": {\"hashId\": \"c1\", \"createdAt\": \"2026-01-01\"}}"),
-        try parseJson(arena, "{\"hashId\": \"chew\", \"revision\": {\"hashId\": \"c2\", \"createdAt\": \"2026-02-01\"}}"),
+        try parseJson(arena, "{\"hashId\": \"mylay\", \"revision\": {\"hashId\": \"c1\", \"createdAt\": \"2026-01-01\"}}"),
+        try parseJson(arena, "{\"hashId\": \"mylay\", \"revision\": {\"hashId\": \"c2\", \"createdAt\": \"2026-02-01\"}}"),
         try parseJson(arena, "{\"hashId\": \"new\", \"revision\": {\"hashId\": \"n1\", \"createdAt\": \"2026-03-01\"}}"),
     };
     const picked = struct {
@@ -780,10 +780,10 @@ test "picks the flashed revision, then its layout, then the newest" {
             return string(field(field(pickRevision(candidates, firmware).?, "revision"), "hashId")).?;
         }
     }.revision;
-    try std.testing.expectEqualStrings("c1", picked(&cached, "chew/c1"));
+    try std.testing.expectEqualStrings("c1", picked(&cached, "mylay/c1"));
     try std.testing.expectEqualStrings("o1", picked(&cached, "old/o1"));
     // A revision Keymapp never cached: the newest of its layout.
-    try std.testing.expectEqualStrings("c2", picked(&cached, "chew/c9"));
+    try std.testing.expectEqualStrings("c2", picked(&cached, "mylay/c9"));
     // Unknown or non-Oryx firmware: the newest of all.
     try std.testing.expectEqualStrings("n1", picked(&cached, "QMK"));
     try std.testing.expectEqualStrings("n1", picked(&cached, null));

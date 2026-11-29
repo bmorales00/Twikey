@@ -234,10 +234,10 @@ test "finds the ZSA keyboard among USB devices, with its board and firmware" {
     // An Ergodox EZ that sorts first wins, with its Oryx layout/revision.
     try writeFake(tmp.dir, "bus/usb/devices/1-0/idVendor", "3297\n");
     try writeFake(tmp.dir, "bus/usb/devices/1-0/idProduct", "4976\n");
-    try writeFake(tmp.dir, "bus/usb/devices/1-0/serial", "BrJ9A/AzRWxZ\n");
+    try writeFake(tmp.dir, "bus/usb/devices/1-0/serial", "Ab12C/Xy34Z\n");
     const ergodox = keyboardIn(io, arena, sys).?;
     try std.testing.expectEqual(Board.ergodox_ez, ergodox.board);
-    try std.testing.expectEqualStrings("BrJ9A/AzRWxZ", ergodox.firmware.?);
+    try std.testing.expectEqualStrings("Ab12C/Xy34Z", ergodox.firmware.?);
 }
 
 test "finds the raw-HID interface by its usage page, not the keyboard one" {
