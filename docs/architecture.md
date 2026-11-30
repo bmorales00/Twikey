@@ -120,10 +120,10 @@ looks, start there.
   evdev devices takes the kernel ~7 ms each. Ending the loop removes the
   windows first, so the overlay is off screen before that slow part.
 - **`libm`'s `sin`/`cos`, `a*(a*a)` instead of a power function, and
-  `time.secs()`'s exact formula.** The Zig version was checked pixel for pixel
-  against the earlier Rust version (`make parity`). These keep the float
-  results identical so that check stays meaningful. Changing them is fine if
-  you also accept new reference images.
+  `time.secs()`'s exact formula.** `make parity` compares renders pixel by
+  pixel with stored reference images; these keep the float results exactly
+  as the references were made, so that check stays exact. Changing them is
+  fine if you also accept new reference images.
 - **Restarting on config change.** When `config.toml` changes, the overlay
   re-runs itself (`restartProcess`, same PID via `exec`) rather than
   re-applying settings piecemeal. Simple, and a bad config is caught before

@@ -144,19 +144,14 @@ or a replug). `LIVE · 4 HID` means only key codes are coming in.
    a surface click-through and can only reach keyboard input by parsing
    `evtest` output from a subprocess. A standalone program talks to Wayland
    and the input devices directly.
-2. **A Python prototype first.** GTK4 bindings plus `python-evdev` proved the
-   idea quickly, but cost an interpreter at runtime, an `LD_PRELOAD`
-   workaround to load the layer-shell library in time, and layer polling by
-   launching a `kontroll` process every 200 ms.
-3. **Then Rust with GTK4**, a native binary with no runtime. It worked, but
-   most of its ~90 ms start went to loading and setting up GTK.
-4. **Now Zig, with no toolkit.** The overlay needs very little of a toolkit:
-   one surface per half, no input, no widgets. Talking to Wayland directly
-   with `libwayland-client` and drawing with Cairo starts three times faster
-   and stops seven times faster than the GTK version did, with the same
-   pixels. Zig calls C libraries without bindings, and its code is plain
-   enough to read without knowing the language well.
-5. **Cairo, not a game engine or web view.** The job is 2D vector drawing of
+2. **Zig, with no toolkit.** The overlay needs very little of a toolkit: one
+   surface per half, no input, no widgets. Talking to Wayland directly with
+   `libwayland-client` and drawing with Cairo keeps it small and fast (on
+   screen ~30 ms after a start, gone ~5 ms after a stop, where loading a
+   toolkit alone takes tens of milliseconds). Zig calls C libraries without
+   bindings, and its code is plain enough to read without knowing the
+   language well.
+3. **Cairo, not a game engine or web view.** The job is 2D vector drawing of
    about 80 rounded rectangles. A web-based UI would cost 100 MB or more to
    draw rectangles.
 
