@@ -9,6 +9,7 @@ const Value = std.json.Value;
 const c = @import("c");
 const Board = @import("board.zig").Board;
 const theme = @import("theme.zig");
+const symbols = @import("symbols.zig");
 const Color = theme.Color;
 const Problem = @import("problem.zig").Problem;
 const keynames = @import("keynames.zig");
@@ -79,6 +80,8 @@ pub const Layout = struct {
     revision: []const u8,
     /// The keyboard's firmware id (`layout/revision`) it was picked for.
     firmware: ?[]const u8,
+    /// Whether labels show keys like Backspace as symbols (`key_symbols`).
+    symbols: bool = false,
     layers: []Layer,
 
     pub fn deinit(layout: *Layout) void {
@@ -90,7 +93,7 @@ pub const Layout = struct {
     /// `firmware` (Oryx's `layout/revision` id), else the newest revision of
     /// that layout, else the newest of all (firmware not from Oryx, or a
     /// revision Keymapp never downloaded).
-    pub fn load(gpa: Allocator, io: Io, database: []const u8, board: ?Board, firmware: ?[]const u8, problem: *Problem) !Layout {
+    pub fn load(gpa: Allocator, io: Io, database: []const u8, board: ?Board, firmware: ?[]const u8, with_symbols: bool, problem: *Problem) !Layout {
         const stat = Io.Dir.cwd().statFile(io, database, .{}) catch null;
         if (stat == null or stat.?.kind != .file) {
             problem.set("no Keymapp cache at {s}", .{database});
@@ -121,7 +124,7 @@ pub const Layout = struct {
                     c.sqlite3_step(statement) == c.SQLITE_ROW)
                 {
                     if (usable(arena, columnBytes(statement), board)) |layout| {
-                        return fromOryx(gpa, layout, firmware, problem);
+                        return fromOryx(gpa, layout, firmware, with_symbols, problem);
                     }
                 }
             }
@@ -141,12 +144,12 @@ pub const Layout = struct {
             problem.set("Keymapp has no cached {s} layout", .{if (board) |known| known.name() else "ZSA keyboard"});
             return error.NoLayout;
         };
-        return fromOryx(gpa, layout, firmware, problem);
+        return fromOryx(gpa, layout, firmware, with_symbols, problem);
     }
 
     /// One Oryx layout (the `layout` object Keymapp caches and Oryx's API
     /// returns), for the board its `geometry` names.
-    pub fn fromOryx(gpa: Allocator, layout: Value, firmware: ?[]const u8, problem: *Problem) !Layout {
+    pub fn fromOryx(gpa: Allocator, layout: Value, firmware: ?[]const u8, with_symbols: bool, problem: *Problem) !Layout {
         const geometry = string(field(layout, "geometry")) orelse "";
         const board = Board.fromGeometry(geometry) orelse {
             problem.set("unsupported keyboard geometry \"{s}\"", .{geometry});
@@ -203,7 +206,7 @@ pub const Layout = struct {
             const position: i32 = @truncate(integer(field(raw, "position")) orelse 0);
             const keys = try arena.alloc(Key, key_count);
             for (array(field(raw, "keys")).?, base_keys, keys) |raw_key, base_key, *prepared| {
-                prepared.* = try prepareKey(arena, raw_key, base_key, position);
+                prepared.* = try prepareKey(arena, raw_key, base_key, position, with_symbols);
             }
             const color = if (string(field(raw, "color"))) |hex| theme.parseColor(hex) else null;
             visual.* = .{
@@ -218,6 +221,7 @@ pub const Layout = struct {
         result.title = try arena.dupe(u8, string(field(layout, "title")) orelse "Oryx layout");
         result.revision = try arena.dupe(u8, string(field(revision, "hashId")) orelse "");
         result.firmware = if (firmware) |id| try arena.dupe(u8, id) else null;
+        result.symbols = with_symbols;
         return result;
     }
 
@@ -293,7 +297,7 @@ pub const Layout = struct {
         if (found == null) found = firstSending(layout.layer(0).keys, code);
         var name_buffer: [64]u8 = undefined;
         const label = if (found) |pressed| pressed.label else codeName(&name_buffer, code);
-        return .{ withModifiers(buffer, label, held), if (found) |pressed| pressed.glow else null };
+        return .{ withModifiers(buffer, label, held, layout.symbols), if (found) |pressed| pressed.glow else null };
     }
 };
 
@@ -438,7 +442,7 @@ fn actionsFor(key: Value) [4]?Value {
     return .{ field(key, "tap"), field(key, "hold"), field(key, "doubleTap"), field(key, "tapHold") };
 }
 
-fn prepareKey(arena: Allocator, key: Value, base: Value, position: i32) !Key {
+fn prepareKey(arena: Allocator, key: Value, base: Value, position: i32, with_symbols: bool) !Key {
     // Oryx's unassigned keys are transparent. KC_NO is the explicit disabled
     // key; macro carrier codes must not trigger inheritance.
     const actions = actionsFor(key);
@@ -454,8 +458,8 @@ fn prepareKey(arena: Allocator, key: Value, base: Value, position: i32) !Key {
         }
         inherits = all_null or all_transparent;
     }
-    var labels = try keyLabels(arena, key);
-    if (inherits and string(field(key, "customLabel")) == null) labels = try keyLabels(arena, base);
+    var labels = try keyLabels(arena, key, with_symbols);
+    if (inherits and string(field(key, "customLabel")) == null) labels = try keyLabels(arena, base, with_symbols);
     const glow = blk: {
         if (string(field(key, "glowColor"))) |hex| if (theme.parseColor(hex)) |color| break :blk color;
         if (inherits) if (string(field(base, "glowColor"))) |hex| break :blk theme.parseColor(hex);
@@ -472,13 +476,15 @@ fn prepareKey(arena: Allocator, key: Value, base: Value, position: i32) !Key {
 
 /// Main and secondary labels, filled in Keymapp's order: tap, hold, double
 /// tap, tap-and-hold. A custom label replaces both.
-fn keyLabels(arena: Allocator, key: Value) ![2][]const u8 {
+/// The main and secondary labels; `with_symbols` shows keys like Backspace
+/// as their symbol (symbols.zig).
+fn keyLabels(arena: Allocator, key: Value, with_symbols: bool) ![2][]const u8 {
     if (string(field(key, "customLabel"))) |label| return .{ try arena.dupe(u8, label), "" };
     var labels: [2][]const u8 = .{ "", "" };
     var filled: usize = 0;
     for (actionsFor(key)) |action| {
         if (filled == 2) break;
-        const label = try actionLabel(arena, action);
+        const label = try actionLabel(arena, action, with_symbols);
         if (label.len == 0) continue;
         labels[filled] = label;
         filled += 1;
@@ -501,7 +507,7 @@ fn eventCodes(key: Value) Codes {
     return codes;
 }
 
-fn actionLabel(arena: Allocator, action: ?Value) ![]const u8 {
+fn actionLabel(arena: Allocator, action: ?Value, with_symbols: bool) ![]const u8 {
     if (isNull(action)) return "";
     if (!isNull(field(action, "macro"))) return "Macro";
     const code = string(field(action, "code")) orelse "";
@@ -510,7 +516,8 @@ fn actionLabel(arena: Allocator, action: ?Value) ![]const u8 {
             if (std.mem.eql(u8, code, layer_code)) return std.fmt.allocPrint(arena, "{s} L{d}", .{ code, layer });
         }
     }
-    const label = try qmkLabel(arena, code);
+    const symbol = if (with_symbols) symbols.fromCode(code) else null;
+    const label = if (symbol) |shown| shown.character() else try qmkLabel(arena, code);
     const modifiers = field(action, "modifiers");
     if (label.len == 0 or isNull(modifiers)) return label;
     var text: std.ArrayList(u8) = .empty;
@@ -522,7 +529,10 @@ fn actionLabel(arena: Allocator, action: ?Value) ![]const u8 {
     if (enabled(modifiers, "leftCtrl", "rightCtrl")) try text.appendSlice(arena, "Ctrl+");
     if (enabled(modifiers, "leftAlt", "rightAlt")) try text.appendSlice(arena, "Alt+");
     if (enabled(modifiers, "leftShift", "rightShift")) try text.appendSlice(arena, "Shift+");
-    if (enabled(modifiers, "leftGui", "rightGui")) try text.appendSlice(arena, "Meta+");
+    if (enabled(modifiers, "leftGui", "rightGui")) {
+        try text.appendSlice(arena, if (with_symbols) symbols.Symbol.meta.character() else "Meta");
+        try text.append(arena, '+');
+    }
     try text.appendSlice(arena, label);
     return text.items;
 }
@@ -601,7 +611,7 @@ const shifted = [_][2]u8{
 /// written into `buffer`. Shift turns a digit or symbol into what it types
 /// ("!", not "Shift+1"), and is left out for symbols that already need it
 /// ("(") and labels that name it themselves.
-fn withModifiers(buffer: []u8, label_in: []const u8, held: *const Held) []const u8 {
+fn withModifiers(buffer: []u8, label_in: []const u8, held: *const Held, with_symbols: bool) []const u8 {
     var label = label_in;
     var shifted_char: [1]u8 = undefined;
     var prefixes: [4][]const u8 = undefined;
@@ -610,11 +620,11 @@ fn withModifiers(buffer: []u8, label_in: []const u8, held: *const Held) []const 
         .{ "Ctrl", c.KEY_LEFTCTRL, c.KEY_RIGHTCTRL },
         .{ "Alt", c.KEY_LEFTALT, c.KEY_RIGHTALT },
         .{ "Shift", c.KEY_LEFTSHIFT, c.KEY_RIGHTSHIFT },
-        .{ "Meta", c.KEY_LEFTMETA, c.KEY_RIGHTMETA },
+        .{ if (with_symbols) symbols.Symbol.meta.character() else "Meta", c.KEY_LEFTMETA, c.KEY_RIGHTMETA },
     }) |modifier| {
         const name, const left, const right = modifier;
         if (!held.isDown(left) and !held.isDown(right)) continue;
-        var with_plus: [8]u8 = undefined;
+        var with_plus: [16]u8 = undefined;
         if (std.mem.indexOf(u8, label, std.fmt.bufPrint(&with_plus, "{s}+", .{name}) catch unreachable) != null) continue;
         // Only a label of exactly one character can be a digit or symbol.
         if (std.mem.eql(u8, name, "Shift") and label.len == 1) {
@@ -709,8 +719,8 @@ test "transparent keys show the inherited label" {
     const base = try parseJson(arena, "{\"tap\": {\"code\": \"KC_A\"}}");
     const transparent = try parseJson(arena, "{\"tap\": {\"code\": \"KC_TRANSPARENT\"}}");
     const custom = try parseJson(arena, "{\"customLabel\": \"ReSize L\", \"tap\": {\"code\": \"KC_TRANSPARENT\"}}");
-    try std.testing.expectEqualStrings("A", (try prepareKey(arena, transparent, base, 1)).label);
-    try std.testing.expectEqualStrings("ReSize L", (try prepareKey(arena, custom, base, 1)).label);
+    try std.testing.expectEqualStrings("A", (try prepareKey(arena, transparent, base, 1, false)).label);
+    try std.testing.expectEqualStrings("ReSize L", (try prepareKey(arena, custom, base, 1, false)).label);
 }
 
 test "tap and hold split into main and secondary labels" {
@@ -719,12 +729,12 @@ test "tap and hold split into main and secondary labels" {
     const arena = state.allocator();
     const base = try parseJson(arena, "{}");
     const key = try parseJson(arena, "{\"tap\": {\"code\": \"KC_LPRN\"}, \"hold\": {\"code\": \"KC_LCBR\"}}");
-    const prepared = try prepareKey(arena, key, base, 1);
+    const prepared = try prepareKey(arena, key, base, 1, false);
     try std.testing.expectEqualStrings("(", prepared.label);
     try std.testing.expectEqualStrings("{", prepared.sub_label);
     try std.testing.expect(!prepared.inherited);
     const hold_only = try parseJson(arena, "{\"hold\": {\"code\": \"MO\", \"layer\": 3}}");
-    const layer_key = try prepareKey(arena, hold_only, base, 0);
+    const layer_key = try prepareKey(arena, hold_only, base, 0, false);
     try std.testing.expectEqualStrings("MO L3", layer_key.label);
     try std.testing.expectEqualStrings("", layer_key.sub_label);
 }
@@ -735,7 +745,7 @@ test "empty layer keys inherit base labels and events" {
     const arena = state.allocator();
     const base = try parseJson(arena, "{\"tap\": {\"code\": \"KC_A\"}}");
     const empty = try parseJson(arena, "{\"tap\": null, \"hold\": null}");
-    const prepared = try prepareKey(arena, empty, base, 2);
+    const prepared = try prepareKey(arena, empty, base, 2, false);
     try std.testing.expectEqualStrings("A", prepared.label);
     try std.testing.expectEqualSlices(u16, &.{c.KEY_A}, prepared.codes.slice());
 }
@@ -746,7 +756,7 @@ test "explicitly disabled keys do not inherit" {
     const arena = state.allocator();
     const base = try parseJson(arena, "{\"tap\": {\"code\": \"KC_A\"}}");
     const disabled = try parseJson(arena, "{\"tap\": {\"code\": \"KC_NO\"}}");
-    const prepared = try prepareKey(arena, disabled, base, 2);
+    const prepared = try prepareKey(arena, disabled, base, 2, false);
     try std.testing.expectEqualStrings("", prepared.label);
     try std.testing.expectEqual(0, prepared.codes.len);
 }
@@ -760,7 +770,7 @@ test "macros with transparent carriers use their distinguishing key" {
         \\{"customLabel": "ReSize L", "tap": {"code": "KC_TRANSPARENT",
         \\  "macro": {"keys": [{"code": "KC_B"}, {"code": "KC_H"}]}}}
     );
-    const prepared = try prepareKey(arena, macro_key, base, 2);
+    const prepared = try prepareKey(arena, macro_key, base, 2, false);
     try std.testing.expectEqualStrings("ReSize L", prepared.label);
     try std.testing.expectEqualSlices(u16, &.{c.KEY_H}, prepared.codes.slice());
 }
@@ -838,8 +848,8 @@ test "modifiers already in a label are not repeated" {
     var buffer: [64]u8 = undefined;
     var ctrl: Held = .{};
     ctrl.counts[c.KEY_LEFTCTRL] = 1;
-    try std.testing.expectEqualStrings("Ctrl+B", withModifiers(&buffer, "Ctrl+B", &ctrl));
-    try std.testing.expectEqualStrings("Space", withModifiers(&buffer, "Space", &.{}));
+    try std.testing.expectEqualStrings("Ctrl+B", withModifiers(&buffer, "Ctrl+B", &ctrl, false));
+    try std.testing.expectEqualStrings("Space", withModifiers(&buffer, "Space", &.{}, false));
 }
 
 test "qmk letters map to non-contiguous linux codes" {

@@ -16,6 +16,7 @@ const Options = options_mod.Options;
 const physical = @import("physical.zig");
 const Problem = @import("problem.zig").Problem;
 const Theme = @import("theme.zig").Theme;
+const symbols = @import("symbols.zig");
 const time = @import("time.zig");
 const wayland = @import("wayland.zig");
 
@@ -60,7 +61,7 @@ pub fn main(init: std.process.Init) !void {
     // Without a cached layout yet, start with blank keys; the layout watcher
     // loads it once Keymapp has cached one.
     var missing_layout: ?[]const u8 = null;
-    var layout = app_mod.loadLayout(gpa, io, options.layout_db, keyboard, &problem) catch blk: {
+    var layout = app_mod.loadLayout(gpa, io, &options, keyboard, &problem) catch blk: {
         missing_layout = try arena.dupe(u8, problem.message());
         break :blk try Layout.placeholder(gpa, if (keyboard) |known| known.board else .moonlander);
     };
@@ -70,6 +71,10 @@ pub fn main(init: std.process.Init) !void {
     var theme_problem: Problem = .{};
     const theme = app_mod.loadTheme(io, theme_arena.allocator(), environ, &options, &theme_problem) catch app_mod.fallbackTheme(&options);
     const theme_error: ?[]const u8 = if (theme_problem.message().len > 0) theme_problem.message() else null;
+    // Pictures of your own replacing built-in symbols (symbols.zig).
+    var symbols_problem: Problem = .{};
+    if (app_mod.symbolsDir(arena, environ)) |dir| symbols.loadCustom(arena, dir, &symbols_problem);
+    const symbols_error: ?[]const u8 = if (symbols_problem.message().len > 0) symbols_problem.message() else null;
 
     var sources: std.ArrayList(input.Source) = .empty;
     if (options.diagnose) {
@@ -80,7 +85,7 @@ pub fn main(init: std.process.Init) !void {
             for (sources.items) |source| _ = c.close(source.device.fd);
             sources.deinit(gpa);
         }
-        return diagnose(io, gpa, arena, environ, &options, keyboard, &layout, missing_layout, &theme, theme_error, sources.items.len);
+        return diagnose(io, gpa, arena, environ, &options, keyboard, &layout, missing_layout, &theme, theme_error, symbols_error, sources.items.len);
     }
 
     if (lock_fd == null) {
@@ -107,6 +112,10 @@ pub fn main(init: std.process.Init) !void {
     if (theme_error) |message| {
         std.debug.print("Theme not loaded, using the default: {s}\n", .{message});
         if (!restarted) instance.notify("Theme not loaded, using the default", message);
+    }
+    if (symbols_error) |message| {
+        std.debug.print("Symbol picture not loaded: {s}\n", .{message});
+        if (!restarted) instance.notify("Symbol picture not loaded", message);
     }
     if (keyboard != null and sources.items.len == 0) {
         std.debug.print("No readable keyboard interfaces\n", .{});
@@ -150,7 +159,7 @@ fn failOr(problem: *const Problem, err: anyerror) anyerror {
 }
 
 /// `--diagnose`: what Twikey finds, without opening the overlay.
-fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, options: *const Options, keyboard: ?physical.Keyboard, layout: *const Layout, missing_layout: ?[]const u8, theme: *const Theme, theme_error: ?[]const u8, devices: usize) !void {
+fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, environ: *const std.process.Environ.Map, options: *const Options, keyboard: ?physical.Keyboard, layout: *const Layout, missing_layout: ?[]const u8, theme: *const Theme, theme_error: ?[]const u8, symbols_error: ?[]const u8, devices: usize) !void {
     var buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.stdout().writer(io, &buffer);
     const out = &stdout.interface;
@@ -174,6 +183,14 @@ fn diagnose(io: std.Io, gpa: std.mem.Allocator, arena: std.mem.Allocator, enviro
         try out.print("Theme: not loaded ({s}); using the default\n", .{message});
     } else {
         try out.print("Theme: {s} ({s}{s})\n", .{ theme.name, theme.origin, if (theme.oryx_colors) "; Oryx key colours" else "" });
+    }
+    if (options.key_symbols) {
+        try out.writeAll("Symbols: ");
+        try symbols.describeCustom(out);
+        if (symbols_error) |message| try out.print("; {s}", .{message});
+        try out.writeAll("\n");
+    } else {
+        try out.writeAll("Symbols: off (words)\n");
     }
     try out.print("Initial layer: {d} ({s})\n", .{ options.initial_layer, layout.layerTitle(options.initial_layer) });
     try out.print("Readable ZSA keyboard interfaces: {d}\n", .{devices});
@@ -314,6 +331,7 @@ test {
     _ = @import("options.zig");
     _ = @import("physical.zig");
     _ = @import("problem.zig");
+    _ = @import("symbols.zig");
     _ = @import("render.zig");
     _ = @import("theme.zig");
     _ = @import("time.zig");

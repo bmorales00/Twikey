@@ -46,6 +46,8 @@ pub const help =
     \\  fade SECONDS            With auto_hide, fade in/out time; 0 = instant (default 0.12)
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
+    \\  key_symbols BOOL        Keys like Space, Enter and Backspace as symbols (␣ ⏎ ⌫), on the
+    \\                          keyboard and in the key history (default true)
     \\  key_history BOOL        A row of the keys you type, newest on the right; it shows
     \\                          everything typed, passwords too (default false)
     \\  key_history_position P  top|bottom: above or below the keyboard (default top)
@@ -111,6 +113,8 @@ pub const Options = struct {
     key_history_linger: f64 = 3.0,
     fade: f64 = 0.12,
     show_header: bool = true,
+    /// Keys like Backspace drawn as their symbol (⌫) instead of a word.
+    key_symbols: bool = true,
     split: bool = false,
     style: Style = .classic,
     crt: bool = false,
@@ -175,6 +179,8 @@ pub const Options = struct {
             options.fade = try parseFloat(value, problem);
         } else if (eql(u8, key, "show_header")) {
             options.show_header = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "key_symbols")) {
+            options.key_symbols = try config.parseBool(value, problem);
         } else if (eql(u8, key, "split")) {
             options.split = try config.parseBool(value, problem);
         } else if (eql(u8, key, "style")) {
@@ -405,15 +411,15 @@ test "every setting --help lists is accepted" {
     const arena = state.allocator();
     // A typical value for each; a setting added to --help needs one here.
     const samples = [_][2][]const u8{
-        .{ "width", "800" },            .{ "height", "400" },                     .{ "margin", "10" },
-        .{ "monitor", "DP-1" },         .{ "position", "top-left" },              .{ "split", "true" },
-        .{ "style", "neon" },           .{ "crt", "true" },                       .{ "theme", "nord" },
-        .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },                    .{ "background_opacity", "0.5" },
-        .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" },         .{ "hide_delay", "2" },
-        .{ "fade", "0" },               .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },
-        .{ "key_history", "true" },     .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" },
-        .{ "layer", "1" },              .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },
-        .{ "arcade_character", "ken" }, .{ "arcade_palette", "ken:2, theme" },
+        .{ "width", "800" },            .{ "height", "400" },             .{ "margin", "10" },
+        .{ "monitor", "DP-1" },         .{ "position", "top-left" },      .{ "split", "true" },
+        .{ "style", "neon" },           .{ "crt", "true" },               .{ "theme", "nord" },
+        .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },            .{ "background_opacity", "0.5" },
+        .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" }, .{ "hide_delay", "2" },
+        .{ "fade", "0" },               .{ "key_symbols", "false" },      .{ "tap_linger", "0.3" },
+        .{ "show_header", "false" },    .{ "key_history", "true" },       .{ "key_history_position", "bottom" },
+        .{ "key_history_linger", "5" }, .{ "layer", "1" },                .{ "layout_db", "/tmp/keymapp.sqlite3" },
+        .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },   .{ "arcade_palette", "ken:2, theme" },
     };
     const listed = try helpSettings(arena);
     try std.testing.expect(listed.len >= samples.len);

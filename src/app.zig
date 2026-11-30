@@ -20,6 +20,7 @@ const Options = @import("options.zig").Options;
 const physical = @import("physical.zig");
 const Problem = @import("problem.zig").Problem;
 const render = @import("render.zig");
+const symbols = @import("symbols.zig");
 const theme_mod = @import("theme.zig");
 const Theme = theme_mod.Theme;
 const time = @import("time.zig");
@@ -101,6 +102,8 @@ pub const App = struct {
     held: layout_mod.Held = .{},
     /// Release times for the tap afterglow.
     released: render.Released = .{},
+    /// Ripples from recent presses, for the ghost2 style; null slots are free.
+    ripples: [16]?render.Ripple = @splat(null),
     active_layer: i32,
     /// Arcade lever: whether it is drawn at all, when it popped up, and when
     /// the last arrow was let go.
@@ -142,6 +145,9 @@ pub const App = struct {
     /// The folder of the theme in use (Ghostty's config folder for
     /// `ghostty`), so edits to it show up live.
     theme_watch: Watch = .{},
+    /// `~/.config/twikey/symbols`, pictures replacing built-in symbols.
+    symbols_watch: Watch = .{},
+    symbols_dir: []const u8 = "",
     input_watch: Watch = .{},
     dev_watch: Watch = .{},
 
@@ -168,6 +174,7 @@ pub const App = struct {
     }
 
     pub fn deinit(app: *App) void {
+        symbols.clearCustom();
         if (app.fighter) |*loaded| loaded.deinit();
         if (app.history) |*keys| keys.deinit();
         for (app.sources.items) |source| _ = c.close(source.device.fd);
@@ -266,9 +273,10 @@ pub const App = struct {
     fn timeout(app: *App) c_int {
         var next: ?Instant = null;
         for ([_]?Instant{
-            app.visibility_due,   app.fighter_due,      app.history_due,
-            app.config_watch.due, app.layout_watch.due, app.keymapp_parent_watch.due,
-            app.theme_watch.due,  app.input_watch.due,  app.dev_watch.due,
+            app.visibility_due,    app.fighter_due,      app.history_due,
+            app.config_watch.due,  app.layout_watch.due, app.keymapp_parent_watch.due,
+            app.theme_watch.due,   app.input_watch.due,  app.dev_watch.due,
+            app.symbols_watch.due,
         }) |due| {
             if (due) |at| {
                 if (next == null or at.ns < next.?.ns) next = at;
@@ -298,6 +306,7 @@ pub const App = struct {
         }
         if (due(&app.layout_watch.due, now)) app.reloadLayout();
         if (due(&app.theme_watch.due, now)) app.reloadTheme();
+        if (due(&app.symbols_watch.due, now)) app.reloadSymbols();
         if (due(&app.input_watch.due, now)) app.rescanDevices();
         if (due(&app.dev_watch.due, now)) app.connectHidraw();
         if (due(&app.visibility_due, now)) app.refreshVisibility();
@@ -319,7 +328,7 @@ pub const App = struct {
         app.refreshVisibility();
         app.animateFighter();
         const history_animating = if (app.history) |*keys| keys.animating(now) else false;
-        if (app.anyReleased() or app.leverAnimating(now) or history_animating) app.startTicking();
+        if (app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now)) app.startTicking();
         app.scheduleHistoryFade();
     }
 
@@ -402,6 +411,7 @@ pub const App = struct {
             app.released.keys[index] = null;
             const was = app.physical_keys.isSet(index);
             app.physical_keys.set(index);
+            if (!was) app.startRipple(index);
             return !was;
         }
         const released = app.physical_keys.isSet(index);
@@ -428,6 +438,16 @@ pub const App = struct {
             }
         }
         const fought = state_changed and app.fight(code, pressed);
+        // Without physical reports, a ripple starts from the first key on
+        // the layer that sends the code.
+        if (first_press and !app.physical_connected) {
+            for (app.layout.layer(app.active_layer).keys, 0..) |*key, index| {
+                if (key.codes.contains(code)) {
+                    app.startRipple(index);
+                    break;
+                }
+            }
+        }
         // Once per key, however many interfaces report it.
         const typed = first_press and !render.isModifier(code) and app.recordTyped(code);
         const lever = state_changed and app.lever_enabled and render.isArrow(code);
@@ -435,6 +455,21 @@ pub const App = struct {
         // Output codes drive key highlights only without physical reports,
         // but modifiers always feed the header chips and arrows the lever.
         return fought or typed or (state_changed and (!app.physical_connected or render.isModifier(code) or lever));
+    }
+
+    /// A ripple from key `index`, with the ghost2 style: in a free slot, or
+    /// over the oldest.
+    fn startRipple(app: *App, index: usize) void {
+        if (app.options.style != .ghost2) return;
+        var slot: usize = 0;
+        for (app.ripples, 0..) |ripple, candidate| {
+            const taken = ripple orelse {
+                slot = candidate;
+                break;
+            };
+            if (taken.at.ns < app.ripples[slot].?.at.ns) slot = candidate;
+        }
+        app.ripples[slot] = .{ .key = index, .at = Instant.now(app.io) };
     }
 
     fn releaseCode(app: *App, code: u16) void {
@@ -658,7 +693,12 @@ pub const App = struct {
             keys.prune(now);
             break :blk keys.animating(now);
         } else false;
-        const glowing = app.anyReleased() or app.leverAnimating(now) or history_animating;
+        for (&app.ripples) |*slot| {
+            if (slot.*) |ripple| if (now.since(ripple.at).ns >= render.ripple_life.ns) {
+                slot.* = null;
+            };
+        }
+        const glowing = app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now);
         app.redrawAll();
         if (!glowing and app.shown == app.target) app.ticking = false;
     }
@@ -738,6 +778,7 @@ pub const App = struct {
             .layer = app.active_layer,
             .highlights = .{
                 .output_codes = &app.held,
+                .ripples = &app.ripples,
                 .physical_keys = if (app.physical_connected) &app.physical_keys else null,
                 .released = &app.released,
                 .linger = seconds(app.options.tap_linger),
@@ -803,6 +844,11 @@ pub const App = struct {
             }
         }
         if (theme_mod.watchDir(app.io, arena, app.environ, app.options.theme)) |directory| app.theme_watch.wd = app.addWatch(directory);
+        // Symbol pictures; the folder's appearing shows up in the config folder.
+        if (symbolsDir(arena, app.environ)) |directory| {
+            app.symbols_dir = directory;
+            app.symbols_watch.wd = app.addWatch(directory);
+        }
         // config.toml: restart with the new settings once they parse.
         const config_path = app.options.config_path orelse (config.defaultPath(app.io, arena, app.environ) catch null);
         if (config_path) |path| {
@@ -848,6 +894,8 @@ pub const App = struct {
                     if (std.mem.eql(u8, name, std.fs.path.basename(keymapp_dir))) later(&app.keymapp_parent_watch, settled);
                 }
                 if (event.wd == app.theme_watch.wd) later(&app.theme_watch, settled);
+                if (event.wd == app.symbols_watch.wd) later(&app.symbols_watch, settled);
+                if (event.wd == app.config_watch.wd and std.mem.eql(u8, name, "symbols")) later(&app.symbols_watch, settled);
                 if (event.wd == app.input_watch.wd and std.mem.startsWith(u8, name, "event")) later(&app.input_watch, settled);
                 if (event.wd == app.dev_watch.wd and std.mem.startsWith(u8, name, "hidraw") and app.hidraw_fd == null) later(&app.dev_watch, settled);
             }
@@ -875,7 +923,7 @@ pub const App = struct {
         defer scratch.deinit();
         var problem: Problem = .{};
         const keyboard = physical.keyboard(app.io, scratch.allocator());
-        var new = loadLayout(app.gpa, app.io, app.options.layout_db, keyboard, &problem) catch {
+        var new = loadLayout(app.gpa, app.io, app.options, keyboard, &problem) catch {
             std.debug.print("Keeping current layout; reload failed: {s}\n", .{problem.message()});
             return;
         };
@@ -883,6 +931,24 @@ pub const App = struct {
         std.debug.print("Reloaded layout: {s}\n", .{layoutSummary(&summary, &new)});
         std.mem.swap(Layout, &app.layout, &new);
         new.deinit();
+        app.generation += 1;
+        app.redrawAll();
+    }
+
+    /// Reloads the symbol pictures after a change in their folder (or its
+    /// appearing), and watches the folder if it's new.
+    fn reloadSymbols(app: *App) void {
+        if (app.symbols_dir.len == 0) return;
+        if (app.symbols_watch.wd < 0) app.symbols_watch.wd = app.addWatch(app.symbols_dir);
+        var scratch = std.heap.ArenaAllocator.init(app.gpa);
+        defer scratch.deinit();
+        var problem: Problem = .{};
+        symbols.loadCustom(scratch.allocator(), app.symbols_dir, &problem);
+        if (problem.message().len > 0) {
+            std.debug.print("Symbol picture not loaded: {s}\n", .{problem.message()});
+            instance.notify("Symbol picture not loaded", problem.message());
+        }
+        std.debug.print("Reloaded symbol pictures\n", .{});
         app.generation += 1;
         app.redrawAll();
     }
@@ -988,8 +1054,8 @@ pub fn seconds(value: f64) Duration {
 }
 
 /// The cached layout for the connected keyboard (see `Layout.load`).
-pub fn loadLayout(gpa: Allocator, io: Io, database: []const u8, keyboard: ?physical.Keyboard, problem: *Problem) !Layout {
-    return Layout.load(gpa, io, database, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, problem);
+pub fn loadLayout(gpa: Allocator, io: Io, options: *const Options, keyboard: ?physical.Keyboard, problem: *Problem) !Layout {
+    return Layout.load(gpa, io, options.layout_db, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, options.key_symbols, problem);
 }
 
 /// The layout's title, board and revision, and whether the keyboard runs it.
@@ -1002,6 +1068,12 @@ pub fn layoutSummary(buffer: []u8, layout: *const Layout) []const u8 {
     else
         "newest cached; keyboard firmware unknown";
     return std.fmt.bufPrint(buffer, "{s} for the {s} (revision {s}, {s})", .{ layout.title, layout.board.name(), layout.revision, source }) catch layout.title;
+}
+
+/// `~/.config/twikey/symbols`, where pictures replacing built-in symbols go.
+pub fn symbolsDir(arena: Allocator, environ: *const std.process.Environ.Map) ?[]const u8 {
+    const dir = (config.configDir(arena, environ) catch return null) orelse return null;
+    return std.fs.path.join(arena, &.{ dir, "symbols" }) catch null;
 }
 
 /// The chosen theme with the overlay's own settings applied.

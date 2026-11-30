@@ -126,6 +126,8 @@ pub const Released = struct {
 
 pub const Highlights = struct {
     output_codes: *const Held,
+    /// Ripples spreading from pressed keys, for ghost2; empty slots are null.
+    ripples: []const ?Ripple = &.{},
     /// Keys the keyboard reports held, when it reports them.
     physical_keys: ?*const KeySet,
     released: *const Released,
@@ -153,6 +155,49 @@ pub const Highlights = struct {
         return @max(1.0 - elapsed / @max(highlights.linger.secs(), std.math.floatEps(f64)), 0.0);
     }
 };
+
+/// A ripple from a key pressed at `at` (ghost2): a ring of light that
+/// spreads out from the key and fades, lighting the keys it passes.
+pub const Ripple = struct { key: usize, at: Instant };
+
+/// How long a ripple lasts.
+pub const ripple_life = Duration.ms(600);
+/// How fast its ring spreads, and how wide it is, in key heights.
+const ripple_speed: f64 = 8.0;
+const ripple_width: f64 = 0.9;
+/// How brightly the ring lights a key at most; the pressed key itself
+/// shows at full.
+const ripple_peak: f64 = 0.75;
+
+/// Whether any ripple is still spreading at `now`: frames are needed.
+pub fn rippling(ripples: []const ?Ripple, now: Instant) bool {
+    for (ripples) |slot| {
+        const ripple = slot orelse continue;
+        if (now.since(ripple.at).ns < ripple_life.ns) return true;
+    }
+    return false;
+}
+
+/// How brightly the ripples light `shape` at `now`: the brightest ring
+/// passing over it, fading as each ripple ages.
+fn rippleIntensity(all: []const KeyShape, shape: KeyShape, ripples: []const ?Ripple, now: Instant) f64 {
+    const unit = all[0].height;
+    const center = [2]f64{ shape.x + shape.width / 2.0, shape.y + shape.height / 2.0 };
+    var brightest: f64 = 0.0;
+    for (ripples) |slot| {
+        const ripple = slot orelse continue;
+        if (ripple.key >= all.len or ripple.key == shape.index) continue;
+        const age = now.since(ripple.at).secs();
+        if (age >= ripple_life.secs()) continue;
+        const origin = all[ripple.key];
+        const distance = std.math.hypot(center[0] - (origin.x + origin.width / 2.0), center[1] - (origin.y + origin.height / 2.0)) / unit;
+        // How far the key sits from the ring, in ring widths.
+        const off = (distance - ripple_speed * age) / ripple_width;
+        const fade = 1.0 - age / ripple_life.secs();
+        brightest = @max(brightest, ripple_peak * fade * @exp(-off * off));
+    }
+    return brightest;
+}
 
 /// Which part of the keyboard a window shows.
 pub const View = enum {
@@ -269,9 +314,11 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
 
     var lit_store: [76]LitKey = undefined;
     var lit_count: usize = 0;
-    for (shapes(layout.board)) |shape| {
+    const all_shapes = shapes(layout.board);
+    for (all_shapes) |shape| {
         const visual = layout.key(frame.layer, shape.index);
-        const intensity = highlights.intensity(shape.index, visual.codes.slice());
+        var intensity = highlights.intensity(shape.index, visual.codes.slice());
+        if (frame.style == .ghost2) intensity = @max(intensity, rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
         if (intensity > 0.0) {
             lit_store[lit_count] = .{ .shape = shape, .intensity = intensity };
             lit_count += 1;
@@ -482,7 +529,7 @@ fn historyKeyWidth(cr: *c.cairo_t, label_in: []const u8, style: Style) f64 {
 /// A history key, drawn like a key on the board, at `alpha`.
 fn drawHistoryKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, alpha: f64, theme: *const Theme, style: Style) void {
     // Ghost keys only show while pressed, and typed keys were.
-    const pressed = style == .ghost;
+    const pressed = style == .ghost or style == .ghost2;
     if (alpha >= 1.0) return keyface.drawKeyFace(cr, shape, key, pressed, theme, style);
     c.cairo_save(cr);
     clipAround(cr, shape);

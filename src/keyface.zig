@@ -6,6 +6,7 @@ const c = @import("c");
 const Color = @import("theme.zig").Color;
 const Theme = @import("theme.zig").Theme;
 const parseColor = @import("theme.zig").parseColor;
+const symbols = @import("symbols.zig");
 const Key = @import("layout.zig").Key;
 
 const pi = std.math.pi;
@@ -27,7 +28,7 @@ pub const Style = enum {
     labels,
     /// Glowing outlines and coloured labels.
     neon,
-    /// Square monospace cells in the theme's green; pressed keys invert.
+    /// Square monospace cells in phosphor green; pressed keys invert.
     terminal,
     /// Dashed technical-drawing outlines.
     blueprint,
@@ -41,18 +42,21 @@ pub const Style = enum {
     retro,
     /// Nothing until pressed; pressed keys glow in place.
     ghost,
+    /// Like ghost, and each press sends a ripple of light out across the
+    /// keys around it (render.zig's `Ripple`).
+    ghost2,
     /// Translucent glass caps with a rim and a sheen.
     glass,
     /// Thin flat laptop caps on a soft shadow.
     chiclet,
-    /// Caps filled with a gradient that drifts across the board through the
-    /// theme's cyan, blue and magenta.
+    /// Caps filled with a gradient that drifts across the board: green,
+    /// teal, violet.
     aurora,
     /// Neumorphism: keys softly raised from the surface; pressed ones sink.
     soft,
 
     pub const names = "classic, outline, flat, labels, neon, terminal, blueprint, keycap, " ++
-        "dots, arcade, retro, ghost, glass, chiclet, aurora, soft";
+        "dots, arcade, retro, ghost, ghost2, glass, chiclet, aurora, soft";
 
     pub fn parse(value: []const u8) ?Style {
         return std.meta.stringToEnum(Style, value);
@@ -115,17 +119,84 @@ fn cString(buffer: []u8, text: []const u8) [:0]const u8 {
     return buffer[0..len :0];
 }
 
+/// The extents of `text`, its symbol characters counted as their icons
+/// (symbols.zig).
 pub fn textExtents(cr: *c.cairo_t, text: []const u8) c.cairo_text_extents_t {
+    if (!symbols.any(text)) return plainExtents(cr, text);
+    var matrix: c.cairo_matrix_t = undefined;
+    c.cairo_get_font_matrix(cr, &matrix);
+    const font_size = matrix.yy;
+    // Laid end to end: text runs as Cairo measures them, icons as their boxes.
+    var extents: c.cairo_text_extents_t = .{ .x_bearing = 0, .y_bearing = 0, .width = 0, .height = 0, .x_advance = 0, .y_advance = 0 };
+    var top: f64 = 0.0;
+    var bottom: f64 = 0.0;
+    var segments = Segments{ .text = text };
+    while (segments.next()) |segment| {
+        switch (segment) {
+            .text => |run| {
+                const run_extents = plainExtents(cr, run);
+                top = @min(top, run_extents.y_bearing);
+                bottom = @max(bottom, run_extents.y_bearing + run_extents.height);
+                extents.x_advance += run_extents.x_advance;
+            },
+            .symbol => |symbol| {
+                top = @min(top, -symbols.height(symbol, font_size));
+                extents.x_advance += symbols.advance(symbol, font_size);
+            },
+        }
+    }
+    extents.width = extents.x_advance;
+    extents.y_bearing = top;
+    extents.height = bottom - top;
+    return extents;
+}
+
+/// Draws `text` at the current point, its symbol characters as icons.
+pub fn showText(cr: *c.cairo_t, text: []const u8) void {
+    if (!symbols.any(text)) return plainShow(cr, text);
+    var matrix: c.cairo_matrix_t = undefined;
+    c.cairo_get_font_matrix(cr, &matrix);
+    var segments = Segments{ .text = text };
+    while (segments.next()) |segment| {
+        switch (segment) {
+            .text => |run| plainShow(cr, run),
+            .symbol => |symbol| symbols.draw(cr, symbol, matrix.yy),
+        }
+    }
+}
+
+fn plainExtents(cr: *c.cairo_t, text: []const u8) c.cairo_text_extents_t {
     var buffer: [256]u8 = undefined;
     var extents: c.cairo_text_extents_t = undefined;
     c.cairo_text_extents(cr, cString(&buffer, text), &extents);
     return extents;
 }
 
-pub fn showText(cr: *c.cairo_t, text: []const u8) void {
+fn plainShow(cr: *c.cairo_t, text: []const u8) void {
     var buffer: [256]u8 = undefined;
     c.cairo_show_text(cr, cString(&buffer, text));
 }
+
+/// `text` split into runs of plain text and symbol characters.
+const Segments = struct {
+    text: []const u8,
+    index: usize = 0,
+
+    const Segment = union(enum) { text: []const u8, symbol: symbols.Symbol };
+
+    fn next(segments: *Segments) ?Segment {
+        const rest = segments.text[segments.index..];
+        if (rest.len == 0) return null;
+        if (symbols.at(rest)) |symbol| {
+            segments.index += symbol.character().len;
+            return .{ .symbol = symbol };
+        }
+        var end: usize = 1;
+        while (end < rest.len and symbols.at(rest[end..]) == null) end += 1;
+        segments.index += end;
+        return .{ .text = rest[0..end] };
+    }
+};
 
 /// The size for `text` by how many characters it has: short, medium, long.
 pub fn fontSize(text: []const u8, sizes: [3]f64) f64 {
@@ -461,7 +532,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
                 c.cairo_stroke(cr);
             }
         },
-        .ghost => {
+        .ghost, .ghost2 => {
             if (!pressed) {
                 c.cairo_new_path(cr);
                 c.cairo_restore(cr);
@@ -634,7 +705,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     // Pressed labels go dark on the filled key. A ghost key's glow is light,
     // so its label stays bright; a sunk soft key is dark, so its label lights.
     const pressed_text = switch (style) {
-        .ghost => theme.foreground,
+        .ghost, .ghost2 => theme.foreground,
         .soft => theme.cyan,
         else => theme.background,
     };

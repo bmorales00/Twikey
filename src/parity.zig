@@ -183,7 +183,9 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
         defer gpa.free(text);
         const parsed = try std.json.parseFromSlice(Value, gpa, text, .{});
         defer parsed.deinit();
-        break :blk try layout_mod.Layout.fromOryx(gpa, parsed.value, null, problem);
+        // Scenarios from before symbols draw words, as their references do.
+        const with_symbols = if (scenario.object.get("symbols")) |value| value.bool else false;
+        break :blk try layout_mod.Layout.fromOryx(gpa, parsed.value, null, with_symbols, problem);
     };
     defer layout.deinit();
 
@@ -229,6 +231,11 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
     while (released_keys.next()) |entry| released.keys[try std.fmt.parseInt(usize, entry.key_ptr.*, 10)] = at(now, -entry.value_ptr.integer);
     var released_codes = get(scenario, "released_codes").object.iterator();
     while (released_codes.next()) |entry| released.codes[try std.fmt.parseInt(usize, entry.key_ptr.*, 10)] = at(now, -entry.value_ptr.integer);
+    // Ripples (ghost2): keys pressed some milliseconds before the frame.
+    var ripples: [16]?render.Ripple = @splat(null);
+    if (scenario.object.get("ripples")) |spec| for (spec.array.items, 0..) |ripple, index| {
+        ripples[index] = .{ .key = @intCast(get(ripple, "key").integer), .at = at(now, -get(ripple, "ago").integer) };
+    };
 
     const size_spec = get(scenario, "size").array.items;
     const size = [2]i32{ @intCast(size_spec[0].integer), @intCast(size_spec[1].integer) };
@@ -242,6 +249,7 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
         .layout = &layout,
         .layer = @intCast(get(scenario, "layer").integer),
         .highlights = .{
+            .ripples = &ripples,
             .output_codes = &held,
             .physical_keys = if (physical_spec == .array) &physical else null,
             .released = &released,
