@@ -7,6 +7,10 @@ they look the same whatever fonts are installed, and they take each label's
 colour, so they suit every theme and style. `key_symbols = false` brings the
 words back.
 
+Layer keys show a stack of two rhombuses with the layer's number in the top
+one. A key you hold for the layer (`MO`) shows just the icon; keys that
+toggle or switch layers keep their kind in front (`TG`, `TO`, `OSL`, `DF`).
+
 Ctrl, Alt and Esc stay as words: their symbols (⌃ ⌥ ⎋) are Mac conventions
 few Linux users would recognise.
 
@@ -28,6 +32,8 @@ after it:
 | `left.png`, `right.png`, `up.png`, `down.png` | the arrows |
 | `volume_up.png`, `volume_down.png`, `mute.png` | volume |
 | `play_pause.png`, `stop.png`, `next.png`, `previous.png` | media |
+
+The layer icon has no picture of its own: its number is part of it.
 
 A picture is drawn like the built-in symbols, as a one-colour shape in the
 label's colour, so it blends in with the theme: a mostly dark picture keeps

@@ -6,6 +6,13 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Layer keys show a layer icon (two stacked rhombuses, as in Keymapp) with
+  the layer's number in it, instead of `MO L1`; keys that toggle or switch
+  layers keep their kind (`TG`, `TO`, `OSL`, `DF`) in front. `key_symbols =
+  false` keeps the words.
+
 ## [1.0.0] - not yet released
 
 The first public release; release candidates: 1.0.0-rc.1.

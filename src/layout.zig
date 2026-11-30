@@ -513,7 +513,13 @@ fn actionLabel(arena: Allocator, action: ?Value, with_symbols: bool) ![]const u8
     const code = string(field(action, "code")) orelse "";
     if (integer(field(action, "layer"))) |layer| {
         for ([_][]const u8{ "MO", "TO", "TG", "OSL", "DF" }) |layer_code| {
-            if (std.mem.eql(u8, code, layer_code)) return std.fmt.allocPrint(arena, "{s} L{d}", .{ code, layer });
+            if (!std.mem.eql(u8, code, layer_code)) continue;
+            if (!with_symbols) return std.fmt.allocPrint(arena, "{s} L{d}", .{ code, layer });
+            // The layer icon with its number; holding (MO) is the usual way
+            // in, so only the other ways are named.
+            const icon = symbols.Symbol.layer.character();
+            if (std.mem.eql(u8, code, "MO")) return std.fmt.allocPrint(arena, "{s}{d}", .{ icon, layer });
+            return std.fmt.allocPrint(arena, "{s} {s}{d}", .{ code, icon, layer });
         }
     }
     const symbol = if (with_symbols) symbols.fromCode(code) else null;
@@ -760,6 +766,18 @@ test "tap and hold split into main and secondary labels" {
     const layer_key = try prepareKey(arena, hold_only, base, 0, false);
     try std.testing.expectEqualStrings("MO L3", layer_key.label);
     try std.testing.expectEqualStrings("", layer_key.sub_label);
+}
+
+test "with symbols, layer keys show the layer icon and number" {
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    const base = try parseJson(arena, "{}");
+    const hold = try parseJson(arena, "{\"hold\": {\"code\": \"MO\", \"layer\": 3}}");
+    const toggle = try parseJson(arena, "{\"tap\": {\"code\": \"TG\", \"layer\": 12}}");
+    try std.testing.expectEqualStrings("⧉3", (try prepareKey(arena, hold, base, 0, true)).label);
+    try std.testing.expectEqualStrings("TG ⧉12", (try prepareKey(arena, toggle, base, 0, true)).label);
+    try std.testing.expectEqualStrings("TG L12", (try prepareKey(arena, toggle, base, 0, false)).label);
 }
 
 test "empty layer keys inherit base labels and events" {

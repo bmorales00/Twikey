@@ -38,6 +38,11 @@ pub const Symbol = enum {
     stop,
     next,
     previous,
+    /// A key that switches layers: two stacked rhombuses, as Keymapp draws
+    /// them. Its label carries the character and then the layer's number
+    /// ("⧉3"). Alone on a key it's drawn big with the number in it
+    /// (`drawBigLayer`); beside other text, small with the number after it.
+    layer,
 
     /// The character a label carries for it.
     pub fn character(symbol: Symbol) []const u8 {
@@ -61,6 +66,7 @@ pub const Symbol = enum {
             .stop => "⏹",
             .next => "⏭",
             .previous => "⏮",
+            .layer => "⧉",
         };
     }
 
@@ -71,6 +77,7 @@ pub const Symbol = enum {
             .backspace, .delete, .volume_up, .volume_down, .mute, .play_pause, .next, .previous => 1.25,
             .meta => 1.35,
             .tab, .enter => 1.05,
+            .layer => 1.1,
             else => 0.9,
         };
     }
@@ -88,6 +95,8 @@ var custom: [std.enums.values(Symbol).len]?*c.cairo_surface_t = @splat(null);
 pub fn loadCustom(arena: std.mem.Allocator, dirs: []const []const u8, problem: *Problem) void {
     clearCustom();
     for (std.enums.values(Symbol)) |symbol| {
+        // Its number is part of the icon, so no picture replaces it.
+        if (symbol == .layer) continue;
         for (dirs) |dir| {
             const file = std.fmt.allocPrintSentinel(arena, "{s}/{s}.png", .{ dir, @tagName(symbol) }, 0) catch continue;
             const surface = c.cairo_image_surface_create_from_png(file).?;
@@ -178,10 +187,28 @@ pub fn advance(symbol: Symbol, size: f64) f64 {
     return (symbol.width() * scale + 0.24) * size;
 }
 
+/// The big layer icon (alone on its key, with its number in it): how much
+/// taller than other icons, and how wide, in font sizes.
+const big_layer_tall: f64 = 1.9;
+const big_layer_width: f64 = 1.6;
+
+/// How far the big layer icon advances the text, at font size `size`.
+pub fn bigLayerAdvance(size: f64) f64 {
+    return (big_layer_width * scale + 0.24) * size;
+}
+
+/// The big layer icon's height above the baseline.
+pub fn bigLayerHeight(size: f64) f64 {
+    return height(.layer, size) * big_layer_tall;
+}
+
 /// An icon's height above the baseline. The penguin stands taller, so its
 /// details show.
 pub fn height(symbol: Symbol, size: f64) f64 {
-    const tall: f64 = if (symbol == .meta) 1.4 else 1.0;
+    const tall: f64 = switch (symbol) {
+        .meta => 1.4,
+        else => 1.0,
+    };
     return 0.72 * scale * tall * size;
 }
 
@@ -189,6 +216,16 @@ pub fn height(symbol: Symbol, size: f64) f64 {
 /// colour, at font size `size`, and moves the current point past it, as text
 /// would.
 pub fn draw(cr: *c.cairo_t, symbol: Symbol, size: f64) void {
+    drawWithNumber(cr, symbol, size, null);
+}
+
+/// Draws the big layer icon with the layer's `number` in it, like `draw`.
+pub fn drawBigLayer(cr: *c.cairo_t, number: []const u8, size: f64) void {
+    drawWithNumber(cr, .layer, size, number);
+}
+
+/// Draws `symbol`; with a `number`, the big layer icon holding it.
+fn drawWithNumber(cr: *c.cairo_t, symbol: Symbol, size: f64, number: ?[]const u8) void {
     var x: f64 = 0.0;
     var baseline: f64 = 0.0;
     c.cairo_get_current_point(cr, &x, &baseline);
@@ -199,7 +236,7 @@ pub fn draw(cr: *c.cairo_t, symbol: Symbol, size: f64) void {
     c.cairo_get_font_options(cr, font_options);
     if (c.cairo_font_options_get_antialias(font_options) == c.CAIRO_ANTIALIAS_NONE) c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
     // The icon's box: a unit of `h` across, from its top (0) to the baseline (1).
-    const h = height(symbol, size);
+    const h = if (number != null) bigLayerHeight(size) else height(symbol, size);
     if (custom[@backingInt(symbol)]) |picture| {
         drawPicture(cr, picture, x + 0.12 * size, baseline - h, symbol.width() * scale * size, h);
         c.cairo_restore(cr);
@@ -212,7 +249,7 @@ pub fn draw(cr: *c.cairo_t, symbol: Symbol, size: f64) void {
     c.cairo_set_line_width(cr, 0.14);
     c.cairo_set_line_cap(cr, c.CAIRO_LINE_CAP_ROUND);
     c.cairo_set_line_join(cr, c.CAIRO_LINE_JOIN_ROUND);
-    const w = symbol.width() / 0.72;
+    const w = if (number != null) big_layer_width / (0.72 * big_layer_tall) else symbol.width() / 0.72;
     switch (symbol) {
         .space => stroke(cr, &.{ .{ 0.1, 0.3 }, .{ 0.1, 0.9 }, .{ w - 0.1, 0.9 }, .{ w - 0.1, 0.3 } }),
         .enter => {
@@ -281,9 +318,10 @@ pub fn draw(cr: *c.cairo_t, symbol: Symbol, size: f64) void {
             filled(cr, &.{ point(flip, w, 0.68, 0.06), point(flip, w, 1.31, 0.5), point(flip, w, 0.68, 0.94) });
             filled(cr, &.{ point(flip, w, 1.36, 0.06), point(flip, w, 1.54, 0.06), point(flip, w, 1.54, 0.94), point(flip, w, 1.36, 0.94) });
         },
+        .layer => layers(cr, w, number orelse ""),
     }
     c.cairo_restore(cr);
-    c.cairo_move_to(cr, x + advance(symbol, size), baseline);
+    c.cairo_move_to(cr, x + if (number != null) bigLayerAdvance(size) else advance(symbol, size), baseline);
 }
 
 /// (`px`, `py`), mirrored across an icon `full` wide when `mirror` is set:
@@ -420,6 +458,33 @@ fn penguin(cr: *c.cairo_t, x: f64) void {
         c.cairo_restore(cr);
         c.cairo_stroke(cr);
     }
+}
+
+/// Two stacked rhombuses, `w` across: the top one whole, the one below
+/// showing only its lower edges. The layer's `number`, if any, sits in the
+/// top one.
+fn layers(cr: *c.cairo_t, w: f64, number: []const u8) void {
+    const middle = w / 2.0;
+    const side = 0.05;
+    c.cairo_set_line_width(cr, if (number.len > 0) 0.09 else 0.11);
+    closed(cr, &.{ .{ middle, 0.02 }, .{ w - side, 0.35 }, .{ middle, 0.68 }, .{ side, 0.35 } });
+    stroke(cr, &.{ .{ side, 0.64 }, .{ middle, 0.97 }, .{ w - side, 0.64 } });
+    centredNumber(cr, number, middle, 0.35, 0.3);
+}
+
+/// `number` in the current font, `size` tall, centred on (`x`, `y`).
+fn centredNumber(cr: *c.cairo_t, number: []const u8, x: f64, y: f64, size: f64) void {
+    if (number.len == 0) return;
+    var buffer: [8]u8 = undefined;
+    const len = @min(number.len, buffer.len - 1);
+    @memcpy(buffer[0..len], number[0..len]);
+    buffer[len] = 0;
+    const text: [*:0]const u8 = @ptrCast(&buffer);
+    c.cairo_set_font_size(cr, size / 0.72);
+    var extents: c.cairo_text_extents_t = undefined;
+    c.cairo_text_extents(cr, text, &extents);
+    c.cairo_move_to(cr, x - extents.width / 2.0 - extents.x_bearing, y - extents.height / 2.0 - extents.y_bearing);
+    c.cairo_show_text(cr, text);
 }
 
 /// One sound wave beside the speaker, `radius` out from its cone.

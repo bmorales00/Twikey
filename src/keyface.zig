@@ -130,7 +130,7 @@ pub fn textExtents(cr: *c.cairo_t, text: []const u8) c.cairo_text_extents_t {
     var extents: c.cairo_text_extents_t = .{ .x_bearing = 0, .y_bearing = 0, .width = 0, .height = 0, .x_advance = 0, .y_advance = 0 };
     var top: f64 = 0.0;
     var bottom: f64 = 0.0;
-    var segments = Segments{ .text = text };
+    var segments = Segments{ .text = text, .size = font_size };
     while (segments.next()) |segment| {
         switch (segment) {
             .text => |run| {
@@ -142,6 +142,10 @@ pub fn textExtents(cr: *c.cairo_t, text: []const u8) c.cairo_text_extents_t {
             .symbol => |symbol| {
                 top = @min(top, -symbols.height(symbol, font_size));
                 extents.x_advance += symbols.advance(symbol, font_size);
+            },
+            .big_layer => {
+                top = @min(top, -symbols.bigLayerHeight(font_size));
+                extents.x_advance += symbols.bigLayerAdvance(font_size);
             },
         }
     }
@@ -156,11 +160,12 @@ pub fn showText(cr: *c.cairo_t, text: []const u8) void {
     if (!symbols.any(text)) return plainShow(cr, text);
     var matrix: c.cairo_matrix_t = undefined;
     c.cairo_get_font_matrix(cr, &matrix);
-    var segments = Segments{ .text = text };
+    var segments = Segments{ .text = text, .size = matrix.yy };
     while (segments.next()) |segment| {
         switch (segment) {
             .text => |run| plainShow(cr, run),
             .symbol => |symbol| symbols.draw(cr, symbol, matrix.yy),
+            .big_layer => |number| symbols.drawBigLayer(cr, number, matrix.yy),
         }
     }
 }
@@ -177,18 +182,34 @@ fn plainShow(cr: *c.cairo_t, text: []const u8) void {
     c.cairo_show_text(cr, cString(&buffer, text));
 }
 
-/// `text` split into runs of plain text and symbol characters.
+/// `text` split into runs of plain text and symbol characters. A label that
+/// is only a layer icon and its number ("⧉3") is one segment, the big icon
+/// with the number in it, unless the font `size` is too small for the number
+/// to read (secondary labels).
 const Segments = struct {
     text: []const u8,
+    size: f64,
     index: usize = 0,
 
-    const Segment = union(enum) { text: []const u8, symbol: symbols.Symbol };
+    const big_layer_size: f64 = 10.0;
+
+    const Segment = union(enum) { text: []const u8, symbol: symbols.Symbol, big_layer: []const u8 };
 
     fn next(segments: *Segments) ?Segment {
         const rest = segments.text[segments.index..];
         if (rest.len == 0) return null;
         if (symbols.at(rest)) |symbol| {
+            const whole_label = segments.index == 0;
             segments.index += symbol.character().len;
+            if (symbol == .layer and whole_label and segments.size >= big_layer_size) {
+                const number = segments.text[segments.index..];
+                for (number) |character| {
+                    if (!std.ascii.isDigit(character)) break;
+                } else if (number.len > 0) {
+                    segments.index = segments.text.len;
+                    return .{ .big_layer = number };
+                }
+            }
             return .{ .symbol = symbol };
         }
         var end: usize = 1;
@@ -733,6 +754,20 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         }
         showText(cr, sub_label);
     }
+}
+
+test "a layer icon alone is big with its number; beside text or small, before it" {
+    var alone = Segments{ .text = "⧉12", .size = 12.0 };
+    try std.testing.expectEqualStrings("12", alone.next().?.big_layer);
+    try std.testing.expectEqual(null, alone.next());
+    var small = Segments{ .text = "⧉12", .size = 8.0 };
+    try std.testing.expectEqual(symbols.Symbol.layer, small.next().?.symbol);
+    try std.testing.expectEqualStrings("12", small.next().?.text);
+    var beside = Segments{ .text = "TG ⧉12", .size = 12.0 };
+    try std.testing.expectEqualStrings("TG ", beside.next().?.text);
+    try std.testing.expectEqual(symbols.Symbol.layer, beside.next().?.symbol);
+    try std.testing.expectEqualStrings("12", beside.next().?.text);
+    try std.testing.expectEqual(null, beside.next());
 }
 
 test "the aurora drifts from green through teal to violet" {
