@@ -17,7 +17,8 @@ The first public release; release candidates: 1.0.0-rc.1.
   picking the exact revision the keyboard runs.
 - Physical key positions and the active layer from Oryx's raw-HID reports,
   with key codes from evdev as the fallback.
-- 16 styles and a CRT filter; themes (`keyboard` with your Oryx key colours,
+- 17 styles and a CRT filter, including `ghost2`, where a ripple of light
+  spreads from each press; themes (`keyboard` with your Oryx key colours,
   Nord, Dracula, Gruvbox, Ghostty's, or your own files, which can be terminal
   themes as they are).
 - Split mode, auto-hide with fades, tap afterglow, a key history row, modifier
@@ -30,6 +31,10 @@ The first public release; release candidates: 1.0.0-rc.1.
   mistakes.
 - An optional arcade fighter played by typing, with `--import-character` to
   make characters from loose frames and Python tools for sprite sheets.
+- Symbols for keys like Space, Enter, Backspace, Shift, Meta, the arrows and
+  media keys (`key_symbols`, on by default), on the keyboard and in the key
+  history; any can be replaced by a PNG of your own in
+  `~/.config/twikey/symbols/`, drawn in the label's colour.
 - `--diagnose` and `--check-physical` for setup checks.
 - Prebuilt x86-64 binaries on each release, and an install script
   (`install.sh`).

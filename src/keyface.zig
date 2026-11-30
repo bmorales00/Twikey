@@ -1,4 +1,4 @@
-//! One key drawn in one of the 16 styles: its face, then its labels.
+//! One key drawn in one of the 17 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");

@@ -1,8 +1,8 @@
 # Pixel-parity check
 
-`make parity` renders every scenario in `scenarios.json` (every board, all 16
+`make parity` renders every scenario in `scenarios.json` (every board, all 17
 styles, CRT, split halves, layers, themes, key history, lever and fighter
-frames: 175 in all) into `output/`, and compares each pixel by pixel with
+frames, symbols and ripples: 183 in all) into `output/`, and compares each pixel by pixel with
 `reference/<name>.png`, so unintended visual changes show up.
 
 The inputs aren't in git: `data/` holds the layouts (a personal one and ZSA's

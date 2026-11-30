@@ -81,21 +81,24 @@ pub const Symbol = enum {
 /// whole program, as every label drawn anywhere uses it.
 var custom: [std.enums.values(Symbol).len]?*c.cairo_surface_t = @splat(null);
 
-/// Loads the pictures in `dir` named after symbols, replacing any loaded
-/// before. A file that isn't a readable PNG is skipped, and `problem` names
-/// it.
-pub fn loadCustom(arena: std.mem.Allocator, dir: []const u8, problem: *Problem) void {
+/// Loads the pictures named after symbols from `dirs`, replacing any loaded
+/// before: for each symbol, the first folder with a readable one wins (your
+/// own folder comes first, then the defaults installed with Twikey). A file
+/// that isn't a readable PNG is skipped, and `problem` names it.
+pub fn loadCustom(arena: std.mem.Allocator, dirs: []const []const u8, problem: *Problem) void {
     clearCustom();
     for (std.enums.values(Symbol)) |symbol| {
-        const file = std.fmt.allocPrintSentinel(arena, "{s}/{s}.png", .{ dir, @tagName(symbol) }, 0) catch continue;
-        const surface = c.cairo_image_surface_create_from_png(file).?;
-        defer c.cairo_surface_destroy(surface);
-        const status = c.cairo_surface_status(surface);
-        if (status == c.CAIRO_STATUS_SUCCESS) {
-            custom[@backingInt(symbol)] = toShape(surface);
-            continue;
+        for (dirs) |dir| {
+            const file = std.fmt.allocPrintSentinel(arena, "{s}/{s}.png", .{ dir, @tagName(symbol) }, 0) catch continue;
+            const surface = c.cairo_image_surface_create_from_png(file).?;
+            defer c.cairo_surface_destroy(surface);
+            const status = c.cairo_surface_status(surface);
+            if (status == c.CAIRO_STATUS_SUCCESS) {
+                custom[@backingInt(symbol)] = toShape(surface);
+                break;
+            }
+            if (status != c.CAIRO_STATUS_FILE_NOT_FOUND) problem.set("{s} isn't a PNG Cairo can read (an SVG renamed .png, say)", .{file});
         }
-        if (status != c.CAIRO_STATUS_FILE_NOT_FOUND) problem.set("{s} isn't a PNG Cairo can read (an SVG renamed .png, say)", .{file});
     }
 }
 
@@ -481,7 +484,7 @@ test "a picture of your own replaces a symbol's icon, in the label's colour" {
     try std.testing.expect(c.cairo_surface_write_to_png(picture, try std.fmt.allocPrintSentinel(arena, "{s}/meta.png", .{dir}, 0)) == c.CAIRO_STATUS_SUCCESS);
     try tmp.dir.writeFile(io, .{ .sub_path = "enter.png", .data = "<svg/>" });
     var problem: Problem = .{};
-    loadCustom(arena, dir, &problem);
+    loadCustom(arena, &.{dir}, &problem);
     defer clearCustom();
     try std.testing.expect(custom[@backingInt(Symbol.meta)] != null);
     try std.testing.expect(std.mem.endsWith(u8, problem.message(), "enter.png isn't a PNG Cairo can read (an SVG renamed .png, say)"));

@@ -18,12 +18,14 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 binary="$prefix/bin/twikey"
 entry="$data/applications/twikey.desktop"
 icon="$data/icons/hicolor/scalable/apps/twikey.svg"
+# Default symbol pictures, where the binary looks: ../share/twikey/symbols.
+pictures="$prefix/share/twikey/symbols"
 
 say() { printf '%s\n' "$*"; }
 fail() { say "twikey install: $*" >&2; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
-    rm -f "$binary" "$entry" "$icon"
+    rm -f "$binary" "$entry" "$icon" "$pictures"/*.png "$pictures/README.md"
     command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true
     say "Twikey removed. Your settings in ~/.config/twikey are left as they are."
     exit 0
@@ -60,6 +62,9 @@ missing="$(ldd "$unpacked/twikey" 2>/dev/null | awk '/not found/ { printf " %s",
 
 install -Dm755 "$unpacked/twikey" "$binary"
 install -Dm644 "$unpacked/twikey.svg" "$icon"
+for file in "$unpacked"/symbols/*; do
+    [ -e "$file" ] && install -Dm644 "$file" "$pictures/${file##*/}"
+done
 mkdir -p "$(dirname "$entry")"
 sed "s|@BIN@|$binary|g" "$unpacked/twikey.desktop.in" > "$entry"
 command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true

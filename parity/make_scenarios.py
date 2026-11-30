@@ -164,6 +164,22 @@ add(scenario("ergodox-ez-fighter-idle-crt", "ergodox-ez", style="arcade", crt=Tr
 add(scenario("moonlander-fighter-split-right", "moonlander", style="arcade", view="right",
              size=[600, 600], fighter=fighter([], 350)))
 
+# Symbols (key_symbols): keys like Backspace drawn as icons, on the board
+# and in the key history.
+for board in KEYS:
+    add(scenario(f"{board}-symbols", board, symbols=True))
+add(scenario("moonlander-symbols-retro", "moonlander", style="retro", symbols=True))
+add(scenario("moonlander-symbols-history", "moonlander", symbols=True, history={
+    "position": "top", "linger_ms": 3000, "draw_at": 0,
+    "typed": [{"label": label, "glow": None, "at": at} for label, at in
+              (("⌫", -700), ("⌫", -650), ("🐧+L", -400), ("Ctrl+⌫", -200), ("⏎", -40))]}))
+
+# ghost2: ripples spreading from pressed keys (key index, ms since the press).
+for board in KEYS:
+    held = KEYS[board]["held"]
+    add(scenario(f"{board}-ghost2-ripple", board, style="ghost2", symbols=True,
+                 ripples=[{"key": held[0], "ago": 120}, {"key": held[1], "ago": 300}]))
+
 names = [s["name"] for s in scenarios]
 assert len(names) == len(set(names)), "scenario names must be unique"
 with open("scenarios.json", "w") as out:

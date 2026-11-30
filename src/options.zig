@@ -30,7 +30,7 @@ pub const help =
     \\  split BOOL              Left half at the left screen edge, right half at the right;
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|terminal|blueprint|keycap|dots|
-    \\                          arcade|retro|ghost|glass|chiclet|aurora|soft (default classic)
+    \\                          arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft (default classic)
     \\  crt BOOL                CRT filter over any style: scanlines, bloom, colour fringing,
     \\                          vignette (default false)
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
@@ -47,7 +47,8 @@ pub const help =
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
     \\  key_symbols BOOL        Keys like Space, Enter and Backspace as symbols (␣ ⏎ ⌫), on the
-    \\                          keyboard and in the key history (default true)
+    \\                          keyboard and in the key history; a PNG in ~/.config/twikey/symbols/
+    \\                          named after one (meta.png, …) replaces it (default true)
     \\  key_history BOOL        A row of the keys you type, newest on the right; it shows
     \\                          everything typed, passwords too (default false)
     \\  key_history_position P  top|bottom: above or below the keyboard (default top)

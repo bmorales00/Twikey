@@ -73,7 +73,7 @@ pub fn main(init: std.process.Init) !void {
     const theme_error: ?[]const u8 = if (theme_problem.message().len > 0) theme_problem.message() else null;
     // Pictures of your own replacing built-in symbols (symbols.zig).
     var symbols_problem: Problem = .{};
-    if (app_mod.symbolsDir(arena, environ)) |dir| symbols.loadCustom(arena, dir, &symbols_problem);
+    symbols.loadCustom(arena, app_mod.symbolDirs(io, arena, environ), &symbols_problem);
     const symbols_error: ?[]const u8 = if (symbols_problem.message().len > 0) symbols_problem.message() else null;
 
     var sources: std.ArrayList(input.Source) = .empty;

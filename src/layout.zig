@@ -723,6 +723,29 @@ test "transparent keys show the inherited label" {
     try std.testing.expectEqualStrings("ReSize L", (try prepareKey(arena, custom, base, 1, false)).label);
 }
 
+test "with symbols, keys like Backspace show their symbol; custom labels stay" {
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    const base = try parseJson(arena, "{}");
+    const backspace = try parseJson(arena, "{\"tap\": {\"code\": \"KC_BSPC\"}, \"hold\": {\"code\": \"KC_LEFT_SHIFT\"}}");
+    const meta_l = try parseJson(arena, "{\"tap\": {\"code\": \"KC_L\", \"modifiers\": {\"leftGui\": true}}}");
+    const custom = try parseJson(arena, "{\"customLabel\": \"Space\", \"tap\": {\"code\": \"KC_SPACE\"}}");
+    const with = try prepareKey(arena, backspace, base, 0, true);
+    try std.testing.expectEqualStrings("⌫", with.label);
+    try std.testing.expectEqualStrings("⇧", with.sub_label);
+    try std.testing.expectEqualStrings("Backspace", (try prepareKey(arena, backspace, base, 0, false)).label);
+    try std.testing.expectEqualStrings("🐧+L", (try prepareKey(arena, meta_l, base, 0, true)).label);
+    try std.testing.expectEqualStrings("Meta+L", (try prepareKey(arena, meta_l, base, 0, false)).label);
+    try std.testing.expectEqualStrings("Space", (try prepareKey(arena, custom, base, 0, true)).label);
+    // The key history's prefixes follow too.
+    var buffer: [64]u8 = undefined;
+    var held: Held = .{};
+    held.counts[c.KEY_LEFTMETA] = 1;
+    try std.testing.expectEqualStrings("🐧+L", withModifiers(&buffer, "L", &held, true));
+    try std.testing.expectEqualStrings("Meta+L", withModifiers(&buffer, "L", &held, false));
+}
+
 test "tap and hold split into main and secondary labels" {
     var state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer state.deinit();

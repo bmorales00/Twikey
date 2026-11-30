@@ -32,6 +32,7 @@ check-install:
 	$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
 	test -x $(INSTALL_CHECK)/usr/bin/twikey
 	test -f $(INSTALL_CHECK)/usr/share/icons/hicolor/scalable/apps/twikey.svg
+	test -f $(INSTALL_CHECK)/usr/share/twikey/symbols/README.md
 	grep -qx 'Exec=/usr/bin/twikey --toggle' $(INSTALL_CHECK)/usr/share/applications/twikey.desktop
 	$(INSTALL_CHECK)/usr/bin/twikey --version
 	$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
@@ -51,6 +52,9 @@ dist:
 	strip zig-out/dist/$(DIST)/twikey
 	install -m644 twikey.svg twikey.desktop.in config.example.toml README.md CHANGELOG.md LICENSE zig-out/dist/$(DIST)/
 	install -m644 src/themes/NOTICE zig-out/dist/$(DIST)/NOTICE-themes
+	for file in symbols/*.png symbols/README.md; do \
+		[ -e "$$file" ] && install -Dm644 "$$file" "zig-out/dist/$(DIST)/symbols/$${file##*/}"; \
+	done; true
 	tar -C zig-out/dist -czf zig-out/dist/$(DIST).tar.gz $(DIST)
 	cd zig-out/dist && sha256sum $(DIST).tar.gz > $(DIST).tar.gz.sha256
 
@@ -71,18 +75,25 @@ launcher:
 	sed 's|@BIN@|$(CURDIR)/twikey|g' twikey.desktop.in > "$(DATA)/applications/twikey.desktop"
 	-update-desktop-database "$(DATA)/applications"
 
-# The binary, launcher entry and icon, under PREFIX.
+# The binary, launcher entry, icon and default symbol pictures, under PREFIX.
+# The binary finds the pictures at ../share/twikey/symbols beside it.
 install:
 	$(ZIG_BUILD)
 	install -Dm755 zig-out/bin/twikey "$(BINDIR)/twikey"
 	install -Dm644 twikey.svg "$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg"
 	install -d "$(SHAREDIR)/applications"
 	sed 's|@BIN@|$(PREFIX)/bin/twikey|g' twikey.desktop.in > "$(SHAREDIR)/applications/twikey.desktop"
+	for file in symbols/*.png symbols/README.md; do \
+		[ -e "$$file" ] && install -Dm644 "$$file" "$(SHAREDIR)/twikey/symbols/$${file##*/}"; \
+	done; true
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 uninstall:
 	rm -f "$(BINDIR)/twikey" "$(SHAREDIR)/applications/twikey.desktop" \
 		"$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg"
+	for file in symbols/*.png symbols/README.md; do \
+		rm -f "$(SHAREDIR)/twikey/symbols/$${file##*/}"; \
+	done
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 # Re-cut every character's strips from its sheet, using sheets/*/cuts.json.

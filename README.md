@@ -22,8 +22,8 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **16 styles**, a CRT filter, themes, split mode, auto-hide and a key
-  history row.
+- **17 styles**, a CRT filter, themes, symbols for keys like ⌫ and ⏎, split
+  mode, auto-hide and a key history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
 
 The Voyager and Ergodox EZ support is built from ZSA's firmware data and
@@ -91,6 +91,10 @@ notification naming the line. Every setting also works as a flag
   layers and briefly after typing, with a `fade`.
 - **Look:** `style`, `crt`, `theme`, `key_colors`, `opacity`,
   `background_opacity`, `show_header`, `tap_linger`.
+- **Symbols** (`key_symbols`, on by default): Space, Enter, Backspace, Shift,
+  Meta, the arrows and media keys as icons instead of words. Any of them can
+  be replaced with a picture of your own
+  ([`docs/symbols.md`](docs/symbols.md)).
 - **Key history** (`key_history = true`): a row of the keys you type, with
   modifiers (`Ctrl+S`) and repeats (`Backspace ×3`). It shows passwords too,
   so keep it off while streaming.
@@ -107,8 +111,9 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![blueprint](docs/images/style-blueprint.png)<br>**`blueprint`**: dashed technical drawing | ![keycap](docs/images/style-keycap.png)<br>**`keycap`**: 3D caps that sink when pressed |
 | ![dots](docs/images/style-dots.png)<br>**`dots`**: every key a circle | ![arcade](docs/images/style-arcade.png)<br>**`arcade`**: arcade buttons and a lever for the arrows |
 | ![retro](docs/images/style-retro.png)<br>**`retro`**: 8-bit pixel art | ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades |
-| ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
-| ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
+| ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen |
+| ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board |
+| ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface | |
 
 `crt = true` adds an old-monitor look over any style:
 
@@ -144,6 +149,7 @@ heavier the move. No character ships with Twikey; bring your own sprites
 
 - [`docs/setup.md`](docs/setup.md): setup, permissions, troubleshooting.
 - [`docs/themes.md`](docs/themes.md): writing a theme.
+- [`docs/symbols.md`](docs/symbols.md): symbols, and pictures of your own.
 - [`docs/characters.md`](docs/characters.md): fighter characters.
 - [`docs/development.md`](docs/development.md): building, releasing, how it
   works.

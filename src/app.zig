@@ -943,7 +943,7 @@ pub const App = struct {
         var scratch = std.heap.ArenaAllocator.init(app.gpa);
         defer scratch.deinit();
         var problem: Problem = .{};
-        symbols.loadCustom(scratch.allocator(), app.symbols_dir, &problem);
+        symbols.loadCustom(scratch.allocator(), symbolDirs(app.io, scratch.allocator(), app.environ), &problem);
         if (problem.message().len > 0) {
             std.debug.print("Symbol picture not loaded: {s}\n", .{problem.message()});
             instance.notify("Symbol picture not loaded", problem.message());
@@ -1070,10 +1070,26 @@ pub fn layoutSummary(buffer: []u8, layout: *const Layout) []const u8 {
     return std.fmt.bufPrint(buffer, "{s} for the {s} (revision {s}, {s})", .{ layout.title, layout.board.name(), layout.revision, source }) catch layout.title;
 }
 
-/// `~/.config/twikey/symbols`, where pictures replacing built-in symbols go.
+/// `~/.config/twikey/symbols`, where your own pictures replacing built-in
+/// symbols go.
 pub fn symbolsDir(arena: Allocator, environ: *const std.process.Environ.Map) ?[]const u8 {
     const dir = (config.configDir(arena, environ) catch return null) orelse return null;
     return std.fs.path.join(arena, &.{ dir, "symbols" }) catch null;
+}
+
+/// Where symbol pictures are looked for, in order: your own folder, then the
+/// defaults installed with Twikey (`../share/twikey/symbols` beside the
+/// binary), then a checkout's `symbols/` (beside `./twikey`).
+pub fn symbolDirs(io: Io, arena: Allocator, environ: *const std.process.Environ.Map) []const []const u8 {
+    var dirs: std.ArrayList([]const u8) = .empty;
+    if (symbolsDir(arena, environ)) |dir| dirs.append(arena, dir) catch {};
+    if (config.executableDir(io, arena)) |exe| {
+        for ([_][]const u8{ "../share/twikey/symbols", "symbols" }) |relative| {
+            const dir = std.fs.path.join(arena, &.{ exe, relative }) catch continue;
+            dirs.append(arena, dir) catch {};
+        }
+    }
+    return dirs.items;
 }
 
 /// The chosen theme with the overlay's own settings applied.
