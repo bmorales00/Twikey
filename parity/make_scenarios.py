@@ -11,7 +11,7 @@ Run from this folder: python3 make_scenarios.py
 
 import json
 
-STYLES = ["classic", "outline", "flat", "labels", "neon", "terminal", "blueprint", "keycap",
+STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
           "dots", "arcade", "retro", "ghost", "glass", "chiclet", "aurora", "soft"]
 
 # Theme colours as Ghostty writes them; "builtin" is the overlay's own default.
@@ -174,11 +174,15 @@ add(scenario("moonlander-symbols-history", "moonlander", symbols=True, history={
     "typed": [{"label": label, "glow": None, "at": at} for label, at in
               (("⌫", -700), ("⌫", -650), ("🐧+L", -400), ("Ctrl+⌫", -200), ("⏎", -40))]}))
 
-# ghost2: ripples spreading from pressed keys (key index, ms since the press).
+# ghost2 and neon2: ripples spreading from pressed keys (key index, ms since
+# the press).
 for board in KEYS:
     held = KEYS[board]["held"]
     add(scenario(f"{board}-ghost2-ripple", board, style="ghost2", symbols=True,
                  ripples=[{"key": held[0], "ago": 120}, {"key": held[1], "ago": 300}]))
+add(scenario("moonlander-neon2-ripple", "moonlander", style="neon2", symbols=True,
+             ripples=[{"key": KEYS["moonlander"]["held"][0], "ago": 120},
+                      {"key": KEYS["moonlander"]["held"][1], "ago": 300}]))
 
 names = [s["name"] for s in scenarios]
 assert len(names) == len(set(names)), "scenario names must be unique"

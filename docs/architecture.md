@@ -55,7 +55,7 @@ Start with the small, self-contained ones.
 | `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI; the monitors (`wl_output`). |
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, CRT filter. |
-| `keyface.zig` | One key drawn in each of the 17 styles. |
+| `keyface.zig` | One key drawn in each of the 18 styles. |
 | `symbols.zig` | Symbols for keys like ⌫ and ⏎: vector icons, or pictures of your own turned into one-colour shapes. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |
 | `importer.zig` | `--import-character`: a folder of loose frames into a character's strips. |

@@ -1,4 +1,4 @@
-//! One key drawn in one of the 17 styles: its face, then its labels.
+//! One key drawn in one of the 18 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -28,6 +28,9 @@ pub const Style = enum {
     labels,
     /// Glowing outlines and coloured labels.
     neon,
+    /// Like neon, fainter until pressed, and each press sends a ripple of
+    /// light out across the keys around it, as in ghost2.
+    neon2,
     /// Square monospace cells in phosphor green; pressed keys invert.
     terminal,
     /// Dashed technical-drawing outlines.
@@ -55,8 +58,13 @@ pub const Style = enum {
     /// Neumorphism: keys softly raised from the surface; pressed ones sink.
     soft,
 
-    pub const names = "classic, outline, flat, labels, neon, terminal, blueprint, keycap, " ++
+    pub const names = "classic, outline, flat, labels, neon, neon2, terminal, blueprint, keycap, " ++
         "dots, arcade, retro, ghost, ghost2, glass, chiclet, aurora, soft";
+
+    /// Whether presses send ripples across the keys (render.zig's `Ripple`).
+    pub fn ripples(style: Style) bool {
+        return style == .ghost2 or style == .neon2;
+    }
 
     pub fn parse(value: []const u8) ?Style {
         return std.meta.stringToEnum(Style, value);
@@ -553,6 +561,23 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
                 c.cairo_stroke(cr);
             }
         },
+        .neon2 => {
+            // Neon's glow, at under half strength until the key is pressed.
+            const color = if (glow != null) accent else theme.cyan;
+            if (pressed) {
+                setColor(cr, color, 0.95);
+            } else {
+                setColor(cr, theme.black, 0.3);
+            }
+            c.cairo_fill_preserve(cr);
+            const strength = if (pressed) 1.0 else byState(mapped, faded, 0.08, 0.15, 0.45);
+            for ([_][2]f64{ .{ 7.0, 0.07 }, .{ 4.0, 0.14 }, .{ 1.4, 0.9 } }) |stroke| {
+                setColor(cr, color, stroke[1] * strength);
+                c.cairo_set_line_width(cr, stroke[0]);
+                c.cairo_stroke_preserve(cr);
+            }
+            c.cairo_new_path(cr);
+        },
         .ghost, .ghost2 => {
             if (!pressed) {
                 c.cairo_new_path(cr);
@@ -709,7 +734,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     }
     const has_sub = sub_label.len > 0;
     const text_color = switch (style) {
-        .neon => if (has_glow) accent else theme.cyan,
+        .neon, .neon2 => if (has_glow) accent else theme.cyan,
         .soft => if (has_glow) accent else theme.foreground,
         .terminal => phosphor_green,
         .blueprint => blueprint_blue,

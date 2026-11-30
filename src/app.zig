@@ -102,7 +102,7 @@ pub const App = struct {
     held: layout_mod.Held = .{},
     /// Release times for the tap afterglow.
     released: render.Released = .{},
-    /// Ripples from recent presses, for the ghost2 style; null slots are free.
+    /// Ripples from recent presses, for ghost2 and neon2; null slots are free.
     ripples: [16]?render.Ripple = @splat(null),
     active_layer: i32,
     /// Arcade lever: whether it is drawn at all, when it popped up, and when
@@ -457,10 +457,10 @@ pub const App = struct {
         return fought or typed or (state_changed and (!app.physical_connected or render.isModifier(code) or lever));
     }
 
-    /// A ripple from key `index`, with the ghost2 style: in a free slot, or
-    /// over the oldest.
+    /// A ripple from key `index`, with the ghost2 and neon2 styles: in a
+    /// free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
-        if (app.options.style != .ghost2) return;
+        if (!app.options.style.ripples()) return;
         var slot: usize = 0;
         for (app.ripples, 0..) |ripple, candidate| {
             const taken = ripple orelse {

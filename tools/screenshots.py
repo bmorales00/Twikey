@@ -22,7 +22,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 STOCK = ROOT / "parity/data/moonlander-stock.json"
 OUT = ROOT / "docs/images"
-STYLES = ["classic", "outline", "flat", "labels", "neon", "terminal", "blueprint", "keycap",
+STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
           "dots", "arcade", "retro", "ghost", "ghost2", "glass", "chiclet", "aurora", "soft"]
 THEMES = ["keyboard", "nord", "dracula", "gruvbox"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).
@@ -68,7 +68,7 @@ def scenarios():
         scenario.update(name=name, layout="moonlander-stock", style=style, crt=crt, theme_colors=colours,
                         oryx_colors=oryx, status="PHYSICAL · Layer 0", lever="1.0" if style == "arcade" else "0.0",
                         symbols=True)
-        if style == "ghost2":
+        if style in ("ghost2", "neon2"):
             # Caught mid-ripple: rings spreading from two of the held keys.
             held = scenario["physical"]
             scenario["ripples"] = [{"key": held[0], "ago": 160}, {"key": held[1], "ago": 330}]

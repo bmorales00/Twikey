@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **17 styles**, a CRT filter, themes, symbols for keys like ⌫ and ⏎, split
+- **18 styles**, a CRT filter, themes, symbols for keys like ⌫ and ⏎, split
   mode, auto-hide and a key history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
 
@@ -108,13 +108,13 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 |---|---|
 | ![classic](docs/images/style-classic.png)<br>**`classic`**: filled caps, outlined in each key's Oryx colour | ![outline](docs/images/style-outline.png)<br>**`outline`**: outlines only |
 | ![flat](docs/images/style-flat.png)<br>**`flat`**: soft tiles | ![labels](docs/images/style-labels.png)<br>**`labels`**: floating labels, no key shapes |
-| ![neon](docs/images/style-neon.png)<br>**`neon`**: glowing outlines and labels | ![terminal](docs/images/style-terminal.png)<br>**`terminal`**: monospace cells in phosphor green |
-| ![blueprint](docs/images/style-blueprint.png)<br>**`blueprint`**: dashed technical drawing | ![keycap](docs/images/style-keycap.png)<br>**`keycap`**: 3D caps that sink when pressed |
-| ![dots](docs/images/style-dots.png)<br>**`dots`**: every key a circle | ![arcade](docs/images/style-arcade.png)<br>**`arcade`**: arcade buttons and a lever for the arrows |
-| ![retro](docs/images/style-retro.png)<br>**`retro`**: 8-bit pixel art | ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades |
-| ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen |
-| ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board |
-| ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface | |
+| ![neon](docs/images/style-neon.png)<br>**`neon`**: glowing outlines and labels | ![neon2](docs/images/style-neon2.png)<br>**`neon2`**: fainter neon until pressed, with a ripple of light spreading from each press |
+| ![terminal](docs/images/style-terminal.png)<br>**`terminal`**: monospace cells in phosphor green | ![blueprint](docs/images/style-blueprint.png)<br>**`blueprint`**: dashed technical drawing |
+| ![keycap](docs/images/style-keycap.png)<br>**`keycap`**: 3D caps that sink when pressed | ![dots](docs/images/style-dots.png)<br>**`dots`**: every key a circle |
+| ![arcade](docs/images/style-arcade.png)<br>**`arcade`**: arcade buttons and a lever for the arrows | ![retro](docs/images/style-retro.png)<br>**`retro`**: 8-bit pixel art |
+| ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades | ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press |
+| ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
+| ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
 
 `crt = true` adds an old-monitor look over any style:
 

@@ -231,7 +231,7 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
     while (released_keys.next()) |entry| released.keys[try std.fmt.parseInt(usize, entry.key_ptr.*, 10)] = at(now, -entry.value_ptr.integer);
     var released_codes = get(scenario, "released_codes").object.iterator();
     while (released_codes.next()) |entry| released.codes[try std.fmt.parseInt(usize, entry.key_ptr.*, 10)] = at(now, -entry.value_ptr.integer);
-    // Ripples (ghost2): keys pressed some milliseconds before the frame.
+    // Ripples (ghost2, neon2): keys pressed some milliseconds before the frame.
     var ripples: [16]?render.Ripple = @splat(null);
     if (scenario.object.get("ripples")) |spec| for (spec.array.items, 0..) |ripple, index| {
         ripples[index] = .{ .key = @intCast(get(ripple, "key").integer), .at = at(now, -get(ripple, "ago").integer) };

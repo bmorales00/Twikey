@@ -126,7 +126,7 @@ pub const Released = struct {
 
 pub const Highlights = struct {
     output_codes: *const Held,
-    /// Ripples spreading from pressed keys, for ghost2; empty slots are null.
+    /// Ripples spreading from pressed keys, for ghost2 and neon2; empty slots are null.
     ripples: []const ?Ripple = &.{},
     /// Keys the keyboard reports held, when it reports them.
     physical_keys: ?*const KeySet,
@@ -156,7 +156,7 @@ pub const Highlights = struct {
     }
 };
 
-/// A ripple from a key pressed at `at` (ghost2): a ring of light that
+/// A ripple from a key pressed at `at` (ghost2, neon2): a ring of light that
 /// spreads out from the key and fades, lighting the keys it passes.
 pub const Ripple = struct { key: usize, at: Instant };
 
@@ -318,7 +318,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     for (all_shapes) |shape| {
         const visual = layout.key(frame.layer, shape.index);
         var intensity = highlights.intensity(shape.index, visual.codes.slice());
-        if (frame.style == .ghost2) intensity = @max(intensity, rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
+        if (frame.style.ripples()) intensity = @max(intensity, rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
         if (intensity > 0.0) {
             lit_store[lit_count] = .{ .shape = shape, .intensity = intensity };
             lit_count += 1;

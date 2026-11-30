@@ -29,8 +29,8 @@ pub const help =
     \\                          bottom-left|bottom-center|bottom-right (default bottom-center)
     \\  split BOOL              Left half at the left screen edge, right half at the right;
     \\                          position then sets only the height (top/center/bottom) (default false)
-    \\  style STYLE             classic|outline|flat|labels|neon|terminal|blueprint|keycap|dots|
-    \\                          arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft (default classic)
+    \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
+    \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft (default classic)
     \\  crt BOOL                CRT filter over any style: scanlines, bloom, colour fringing,
     \\                          vignette (default false)
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
