@@ -31,6 +31,11 @@ pub const Problem = struct {
     pub fn message(problem: *const Problem) []const u8 {
         return problem.buffer[0..problem.len];
     }
+
+    /// The message, or null when nothing has been set.
+    pub fn found(problem: *const Problem) ?[]const u8 {
+        return if (problem.len > 0) problem.message() else null;
+    }
 };
 
 test "wrap adds context in front" {

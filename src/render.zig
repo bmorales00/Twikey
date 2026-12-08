@@ -514,12 +514,7 @@ fn historyKeys(cr: *c.cairo_t, history: *const KeyHistory, now: Instant, style: 
 fn historyKeyWidth(cr: *c.cairo_t, label_in: []const u8, style: Style) f64 {
     if (style == .arcade or style == .dots) return history_key;
     var buffer: [256]u8 = undefined;
-    var label = label_in;
-    if (style == .retro) {
-        const len = @min(label.len, buffer.len);
-        for (label[0..len], buffer[0..len]) |from, *to| to.* = std.ascii.toUpper(from);
-        label = buffer[0..len];
-    }
+    const label = if (style == .retro) keyface.upper(&buffer, label_in) else label_in;
     c.cairo_select_font_face(cr, keyface.labelFamily(style), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_BOLD);
     c.cairo_set_font_size(cr, keyface.fontSize(label, .{ 12.0, 9.0, 7.0 }));
     const text = keyface.textExtents(cr, label).width;
@@ -530,6 +525,12 @@ fn historyKeyWidth(cr: *c.cairo_t, label_in: []const u8, style: Style) f64 {
 fn drawHistoryKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, alpha: f64, theme: *const Theme, style: Style) void {
     // Ghost keys only show while pressed, and typed keys were.
     const pressed = style == .ghost or style == .ghost2;
+    drawFaceAt(cr, shape, key, pressed, alpha, theme, style);
+}
+
+/// A key face at `alpha`: as is when opaque, else through a group kept
+/// key-sized by a clip.
+fn drawFaceAt(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, alpha: f64, theme: *const Theme, style: Style) void {
     if (alpha >= 1.0) return keyface.drawKeyFace(cr, shape, key, pressed, theme, style);
     c.cairo_save(cr);
     clipAround(cr, shape);
@@ -577,10 +578,8 @@ fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held
     // Split: title and modifier chips on the left half, status on the right.
     var title_buffer: [64]u8 = undefined;
     var upper_name: [32]u8 = undefined;
-    const name = board.name();
-    for (name, upper_name[0..name.len]) |from, *to| to.* = std.ascii.toUpper(from);
     const title = if (view == .full)
-        std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{upper_name[0..name.len]}) catch "TWIKEY"
+        std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{keyface.upper(&upper_name, board.name())}) catch "TWIKEY"
     else
         "TWIKEY";
     const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - 16.0;
@@ -626,11 +625,16 @@ fn addBoxes(cr: *c.cairo_t, boxes: []const Rect, margin: f64) void {
 /// back out of.
 fn paintCached(cr: *c.cairo_t, surface: *c.cairo_surface_t, place: Place) void {
     c.cairo_save(cr);
-    c.cairo_scale(cr, 1.0 / place.scale, 1.0 / place.scale);
-    c.cairo_translate(cr, -place.x, -place.y);
+    toWindowPixels(cr, place);
     c.cairo_set_source_surface(cr, surface, 0.0, 0.0);
     c.cairo_paint(cr);
     c.cairo_restore(cr);
+}
+
+/// Undoes the canvas transform `place`, back to window pixels.
+fn toWindowPixels(cr: *c.cairo_t, place: Place) void {
+    c.cairo_scale(cr, 1.0 / place.scale, 1.0 / place.scale);
+    c.cairo_translate(cr, -place.x, -place.y);
 }
 
 /// Renders the idle board into a window-sized image with the same transform
@@ -760,8 +764,7 @@ fn paintLitKey(cr: *c.cairo_t, lit_board: *c.cairo_surface_t, place: Place, shap
     c.cairo_save(cr);
     keyBox(cr, shape);
     // The path is set; now step out to window pixels to line the image up.
-    c.cairo_scale(cr, 1.0 / place.scale, 1.0 / place.scale);
-    c.cairo_translate(cr, -place.x, -place.y);
+    toWindowPixels(cr, place);
     c.cairo_set_source_surface(cr, lit_board, 0.0, 0.0);
     if (intensity >= 1.0) {
         c.cairo_set_operator(cr, c.CAIRO_OPERATOR_SOURCE);
@@ -981,6 +984,14 @@ pub fn isArrow(code: u16) bool {
     return false;
 }
 
+/// Whether any arrow (or h/j/k/l) is held, even two that cancel out.
+pub fn anyArrowHeld(held: *const Held) bool {
+    for (arrows) |arrow| {
+        if (held.isDown(arrow[0])) return true;
+    }
+    return false;
+}
+
 /// The direction the held arrows (and h/j/k/l) point, each axis -1, 0 or 1;
 /// y points down. Left plus h still counts once.
 fn heldDirection(held: *const Held) [2]f64 {
@@ -1099,18 +1110,10 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
     }
 }
 
+/// A key on the board: unlit, with its lit face over it at `intensity`.
 fn drawKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, intensity: f64, theme: *const Theme, style: Style) void {
-    if (intensity >= 1.0) return keyface.drawKeyFace(cr, shape, key, true, theme, style);
-    keyface.drawKeyFace(cr, shape, key, false, theme, style);
-    if (intensity > 0.0) {
-        c.cairo_save(cr);
-        clipAround(cr, shape);
-        c.cairo_push_group(cr);
-        keyface.drawKeyFace(cr, shape, key, true, theme, style);
-        c.cairo_pop_group_to_source(cr);
-        c.cairo_paint_with_alpha(cr, intensity);
-        c.cairo_restore(cr);
-    }
+    if (intensity < 1.0) keyface.drawKeyFace(cr, shape, key, false, theme, style);
+    if (intensity > 0.0) drawFaceAt(cr, shape, key, true, intensity, theme, style);
 }
 
 /// Clips to a box around a key, glow included. Groups are as big as the

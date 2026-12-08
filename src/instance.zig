@@ -82,10 +82,17 @@ pub fn logToFile(arena: Allocator, environ: *const std.process.Environ.Map, prob
     _ = c.dup2(fd, c.STDERR_FILENO);
 }
 
+/// Something the user should know about, but no reason to stop: printed to
+/// the log as "summary: body" and shown as a desktop notification.
+pub fn warn(summary: []const u8, body: []const u8) void {
+    std.debug.print("{s}: {s}\n", .{ summary, body });
+    notify(summary, body);
+}
+
 /// A desktop notification, when a notification daemon is around; failures
 /// are ignored. Runs `notify-send` in a grandchild so nothing waits on it
 /// and no zombie is left behind.
-pub fn notify(summary: []const u8, body: []const u8) void {
+fn notify(summary: []const u8, body: []const u8) void {
     var summary_buffer: [256]u8 = undefined;
     var body_buffer: [1024]u8 = undefined;
     const summary_z = std.fmt.bufPrintSentinel(&summary_buffer, "{s}", .{summary}, 0) catch return;

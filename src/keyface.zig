@@ -58,8 +58,13 @@ pub const Style = enum {
     /// Neumorphism: keys softly raised from the surface; pressed ones sink.
     soft,
 
-    pub const names = "classic, outline, flat, labels, neon, neon2, terminal, blueprint, keycap, " ++
-        "dots, arcade, retro, ghost, ghost2, glass, chiclet, aurora, soft";
+    /// "classic, outline, …", for messages.
+    pub const names = blk: {
+        const all = @typeInfo(Style).@"enum".field_names;
+        var list: []const u8 = all[0];
+        for (all[1..]) |name| list = list ++ ", " ++ name;
+        break :blk list;
+    };
 
     /// Whether presses send ripples across the keys (render.zig's `Ripple`).
     pub fn ripples(style: Style) bool {
@@ -265,8 +270,8 @@ fn pixelRectangle(cr: *c.cairo_t, width: f64, height: f64, step: f64) void {
     c.cairo_close_path(cr);
 }
 
-/// Upper-cases ASCII letters into `buffer` (layout labels are ASCII).
-fn upper(buffer: []u8, text: []const u8) []const u8 {
+/// Upper-cases ASCII letters into `buffer`, cut short if it doesn't fit.
+pub fn upper(buffer: []u8, text: []const u8) []const u8 {
     const len = @min(text.len, buffer.len);
     for (text[0..len], buffer[0..len]) |from, *to| to.* = std.ascii.toUpper(from);
     return buffer[0..len];
@@ -351,7 +356,6 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             }
         },
         .neon => {
-            // Wide faint strokes under a thin bright one read as a glow.
             const color = if (glow != null) accent else theme.cyan;
             if (pressed) {
                 setColor(cr, color, 0.95);
@@ -359,13 +363,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
                 setColor(cr, theme.black, 0.55);
             }
             c.cairo_fill_preserve(cr);
-            const strength = byState(mapped, faded, 0.15, 0.3, 1.0);
-            for ([_][2]f64{ .{ 7.0, 0.07 }, .{ 4.0, 0.14 }, .{ 1.4, 0.9 } }) |stroke| {
-                setColor(cr, color, stroke[1] * strength);
-                c.cairo_set_line_width(cr, stroke[0]);
-                c.cairo_stroke_preserve(cr);
-            }
-            c.cairo_new_path(cr);
+            glowStrokes(cr, color, neon_strokes, byState(mapped, faded, 0.15, 0.3, 1.0));
         },
         .terminal => {
             c.cairo_new_path(cr);
@@ -570,13 +568,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
                 setColor(cr, theme.black, 0.3);
             }
             c.cairo_fill_preserve(cr);
-            const strength = if (pressed) 1.0 else byState(mapped, faded, 0.08, 0.15, 0.45);
-            for ([_][2]f64{ .{ 7.0, 0.07 }, .{ 4.0, 0.14 }, .{ 1.4, 0.9 } }) |stroke| {
-                setColor(cr, color, stroke[1] * strength);
-                c.cairo_set_line_width(cr, stroke[0]);
-                c.cairo_stroke_preserve(cr);
-            }
-            c.cairo_new_path(cr);
+            glowStrokes(cr, color, neon_strokes, if (pressed) 1.0 else byState(mapped, faded, 0.08, 0.15, 0.45));
         },
         .ghost, .ghost2 => {
             if (!pressed) {
@@ -584,20 +576,30 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
                 c.cairo_restore(cr);
                 return;
             }
-            // A soft glow, wide faint strokes under a thin bright one.
+            // A soft glow.
             const color = if (glow != null) accent else theme.cyan;
             setColor(cr, color, 0.22);
             c.cairo_fill_preserve(cr);
-            for ([_][2]f64{ .{ 8.0, 0.08 }, .{ 4.0, 0.16 }, .{ 1.4, 0.9 } }) |stroke| {
-                setColor(cr, color, stroke[1]);
-                c.cairo_set_line_width(cr, stroke[0]);
-                c.cairo_stroke_preserve(cr);
-            }
-            c.cairo_new_path(cr);
+            glowStrokes(cr, color, &.{ .{ 8.0, 0.08 }, .{ 4.0, 0.16 }, .{ 1.4, 0.9 } }, 1.0);
         },
     }
     drawLabels(cr, shape, key, pressed, mapped, faded, glow != null, accent, theme, style);
     c.cairo_restore(cr);
+}
+
+/// Neon's strokes, widest first: (width, alpha).
+const neon_strokes: []const [2]f64 = &.{ .{ 7.0, 0.07 }, .{ 4.0, 0.14 }, .{ 1.4, 0.9 } };
+
+/// Strokes the current path in `color`, wide faint strokes under a thin
+/// bright one so they read as a glow, each stroke's alpha times `strength`;
+/// then clears the path.
+fn glowStrokes(cr: *c.cairo_t, color: Color, strokes: []const [2]f64, strength: f64) void {
+    for (strokes) |stroke| {
+        setColor(cr, color, stroke[1] * strength);
+        c.cairo_set_line_width(cr, stroke[0]);
+        c.cairo_stroke_preserve(cr);
+    }
+    c.cairo_new_path(cr);
 }
 
 /// Vewlix-style Sanwa buttons: a raised rim around a flat, slightly dished

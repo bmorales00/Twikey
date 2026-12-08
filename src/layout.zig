@@ -475,9 +475,8 @@ fn prepareKey(arena: Allocator, key: Value, base: Value, position: i32, with_sym
 }
 
 /// Main and secondary labels, filled in Keymapp's order: tap, hold, double
-/// tap, tap-and-hold. A custom label replaces both.
-/// The main and secondary labels; `with_symbols` shows keys like Backspace
-/// as their symbol (symbols.zig).
+/// tap, tap-and-hold. A custom label replaces both. `with_symbols` shows
+/// keys like Backspace as their symbol (symbols.zig).
 fn keyLabels(arena: Allocator, key: Value, with_symbols: bool) ![2][]const u8 {
     if (string(field(key, "customLabel"))) |label| return .{ try arena.dupe(u8, label), "" };
     var labels: [2][]const u8 = .{ "", "" };

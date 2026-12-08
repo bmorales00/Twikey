@@ -6,7 +6,6 @@ const c = @import("c");
 const app_mod = @import("app.zig");
 const autostart = @import("autostart.zig");
 const config = @import("config.zig");
-const Board = @import("board.zig").Board;
 const input = @import("input.zig");
 const importer = @import("importer.zig");
 const instance = @import("instance.zig");
@@ -70,11 +69,11 @@ pub fn main(init: std.process.Init) !void {
     // colours: the default stands in, and the user is told.
     var theme_problem: Problem = .{};
     const theme = app_mod.loadTheme(io, theme_arena.allocator(), environ, &options, &theme_problem) catch app_mod.fallbackTheme(&options);
-    const theme_error: ?[]const u8 = if (theme_problem.message().len > 0) theme_problem.message() else null;
+    const theme_error = theme_problem.found();
     // Pictures of your own replacing built-in symbols (symbols.zig).
     var symbols_problem: Problem = .{};
     symbols.loadCustom(arena, app_mod.symbolDirs(io, arena, environ), &symbols_problem);
-    const symbols_error: ?[]const u8 = if (symbols_problem.message().len > 0) symbols_problem.message() else null;
+    const symbols_error = symbols_problem.found();
 
     var sources: std.ArrayList(input.Source) = .empty;
     if (options.diagnose) {
@@ -103,28 +102,28 @@ pub fn main(init: std.process.Init) !void {
     }
 
     input.scan(io, gpa, &sources);
-    // A restart (config edit, Keymapp's folder appearing) already told the user.
     const restarted = environ.get(app_mod.restarted_variable) != null;
     if (missing_layout) |message| {
         std.debug.print("No layout yet: {s}\n", .{message});
-        if (!restarted) instance.notify("No keyboard layout yet", app_mod.open_keymapp);
+        startupWarning(restarted, "No keyboard layout yet", app_mod.open_keymapp);
     }
-    if (theme_error) |message| {
-        std.debug.print("Theme not loaded, using the default: {s}\n", .{message});
-        if (!restarted) instance.notify("Theme not loaded, using the default", message);
-    }
-    if (symbols_error) |message| {
-        std.debug.print("Symbol picture not loaded: {s}\n", .{message});
-        if (!restarted) instance.notify("Symbol picture not loaded", message);
-    }
-    if (keyboard != null and sources.items.len == 0) {
-        std.debug.print("No readable keyboard interfaces\n", .{});
-        if (!restarted) instance.notify("Twikey can't read your keyboard", app_mod.input_group);
-    }
+    if (theme_error) |message| startupWarning(restarted, "Theme not loaded, using the default", message);
+    if (symbols_error) |message| startupWarning(restarted, app_mod.symbols_not_loaded, message);
+    if (keyboard != null and sources.items.len == 0) startupWarning(restarted, "Twikey can't read your keyboard", app_mod.input_group);
 
     var app: app_mod.App = .init(gpa, arena, io, environ, &options, arguments, layout, theme, theme_arena);
     defer app.deinit();
     app.run(sources, &problem) catch |err| return failOr(&problem, err);
+}
+
+/// A warning at startup. A restart (config edit, Keymapp's folder
+/// appearing) has shown its notification already, so it is only logged then.
+fn startupWarning(restarted: bool, summary: []const u8, body: []const u8) void {
+    if (restarted) {
+        std.debug.print("{s}: {s}\n", .{ summary, body });
+    } else {
+        instance.warn(summary, body);
+    }
 }
 
 fn has(arguments: []const [:0]const u8, flag: []const u8) bool {
@@ -154,7 +153,7 @@ fn fail(problem: *const Problem) noreturn {
 /// After `err`: exits with the problem's message when there is one, else
 /// returns `err` (a failure with nothing to tell the user).
 fn failOr(problem: *const Problem, err: anyerror) anyerror {
-    if (problem.message().len > 0) fail(problem);
+    if (problem.found() != null) fail(problem);
     return err;
 }
 
@@ -268,46 +267,32 @@ fn importCharacter(io: std.Io, arena: std.mem.Allocator, environ: *const std.pro
 fn checkPhysical(io: std.Io, gpa: std.mem.Allocator) !void {
     const until = time.Instant.now(io).add(.ms(20_000));
     var keys: usize = 0;
-    var fd: ?c_int = null;
-    var board: Board = .moonlander;
-    var reporting = false;
+    var link: physical.Link = .{};
+    defer link.close();
     while (time.Instant.now(io).ns < until.ns) {
-        if (fd == null) {
-            var scratch = std.heap.ArenaAllocator.init(gpa);
-            defer scratch.deinit();
-            if (physical.devicePath(io, scratch.allocator())) |device| {
-                fd = physical.connect(device.path);
-                board = device.board;
+        link.open(io, gpa);
+        var poll_fd: c.struct_pollfd = .{ .fd = link.fd orelse -1, .events = c.POLLIN, .revents = 0 };
+        const remaining = until.since(time.Instant.now(io)).ns / time.ns_per_ms;
+        _ = c.poll(&poll_fd, 1, @intCast(@min(remaining, if (link.fd == null) 1000 else remaining)));
+        while (true) {
+            const report, const first = switch (link.read()) {
+                .empty => break,
+                .gone => |was_reporting| {
+                    if (was_reporting) std.debug.print("PhysicalConnected(false)\n", .{});
+                    break;
+                },
+                .report => |got| got,
+            };
+            if (first) std.debug.print("PhysicalConnected(true)\n", .{});
+            switch (report) {
+                .layer => |layer| std.debug.print("PhysicalLayer({d})\n", .{layer}),
+                .key => |key| {
+                    keys += 1;
+                    std.debug.print("PhysicalKey({d}, {})\n", .{ key.index, key.pressed });
+                },
             }
         }
-        var poll_fd: c.struct_pollfd = .{ .fd = fd orelse -1, .events = c.POLLIN, .revents = 0 };
-        const remaining = until.since(time.Instant.now(io)).ns / time.ns_per_ms;
-        _ = c.poll(&poll_fd, 1, @intCast(@min(remaining, if (fd == null) 1000 else remaining)));
-        const handle = fd orelse continue;
-        var packet: [64]u8 = undefined;
-        const length = c.read(handle, &packet, packet.len);
-        if (length < 0 and std.c._errno().* == c.EAGAIN) continue;
-        if (length <= 0) {
-            _ = c.close(handle);
-            fd = null;
-            if (reporting) std.debug.print("PhysicalConnected(false)\n", .{});
-            reporting = false;
-            continue;
-        }
-        const report = physical.decode(board, packet[0..@intCast(length)]) orelse continue;
-        if (!reporting) {
-            reporting = true;
-            std.debug.print("PhysicalConnected(true)\n", .{});
-        }
-        switch (report) {
-            .layer => |layer| std.debug.print("PhysicalLayer({d})\n", .{layer}),
-            .key => |key| {
-                keys += 1;
-                std.debug.print("PhysicalKey({d}, {})\n", .{ key.index, key.pressed });
-            },
-        }
     }
-    if (fd) |handle| _ = c.close(handle);
     if (keys == 0) {
         std.debug.print("Error: no physical key reports received; press a key during the 20-second check\n", .{});
         std.process.exit(1);

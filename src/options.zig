@@ -194,14 +194,10 @@ pub const Options = struct {
         } else if (eql(u8, key, "theme")) {
             options.theme = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "key_colors")) {
-            if (eql(u8, value, "theme")) {
-                options.oryx_colors = false;
-            } else if (eql(u8, value, "oryx")) {
-                options.oryx_colors = true;
-            } else {
+            options.oryx_colors = theme_mod.parseKeyColors(value) orelse {
                 problem.set("expected theme or oryx, got {s}", .{value});
                 return error.Invalid;
-            }
+            };
         } else if (eql(u8, key, "arcade_fighter")) {
             options.fighter = try config.parseBool(value, problem);
         } else if (eql(u8, key, "arcade_character")) {
@@ -241,13 +237,8 @@ pub const Options = struct {
     pub fn characterDir(options: *const Options, io: Io, environ: *const std.process.Environ.Map) ![]const u8 {
         const character = options.character;
         if (std.mem.indexOfScalar(u8, character, '/') != null) return character;
-        var candidates: [2]?[]u8 = .{ null, null };
-        if (try config.dataDir(options.arena, environ)) |dir| candidates[0] = try std.fs.path.join(options.arena, &.{ dir, "sprites", character });
-        if (config.executableDir(io, options.arena)) |dir| candidates[1] = try std.fs.path.join(options.arena, &.{ dir, "sprites", character });
-        for (candidates) |candidate| {
-            if (candidate) |path| if (config.isDir(io, path)) return path;
-        }
-        return candidates[0] orelse candidates[1] orelse character;
+        const sub_path = try std.fs.path.join(options.arena, &.{ "sprites", character });
+        return try config.xdgOrBeside(io, options.arena, try config.dataDir(options.arena, environ), sub_path, .directory) orelse character;
     }
 
     /// Reads the config and then `arguments` (without the program name).
@@ -487,4 +478,25 @@ test "flags override the config file" {
     try std.testing.expectEqual(Style.neon, options.style);
     try std.testing.expectError(error.Invalid, Options.parse(arena, io, &environ, &.{ "--config", path, "--colour", "red" }, &problem));
     try std.testing.expectEqualStrings("invalid --colour; use --help: unknown setting `colour`", problem.message());
+}
+
+test "--help and the example config list every style, in order" {
+    const io = std.testing.io;
+    var state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    // --help: "classic|outline|…" across two lines, then "(default classic)".
+    const start = std.mem.indexOf(u8, help, "  style STYLE").? + "  style STYLE".len;
+    const end = std.mem.indexOfPos(u8, help, start, "(default").?;
+    var from_help: std.ArrayList(u8) = .empty;
+    var words = std.mem.tokenizeAny(u8, help[start..end], "| \n");
+    while (words.next()) |word| try from_help.print(arena, "{s}{s}", .{ if (from_help.items.len > 0) ", " else "", word });
+    try std.testing.expectEqualStrings(Style.names, from_help.items);
+    // config.example.toml: the comment on the `style =` line. Tests run from
+    // the repository's root.
+    const example = try Io.Dir.cwd().readFileAlloc(io, "config.example.toml", arena, .limited(1 << 16));
+    const line_start = std.mem.indexOf(u8, example, "# style =").?;
+    const line = example[line_start..std.mem.indexOfScalarPos(u8, example, line_start, '\n').?];
+    const comment = line[std.mem.lastIndexOf(u8, line, "# ").? + 2 ..];
+    try std.testing.expectEqualStrings(Style.names, comment);
 }

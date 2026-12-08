@@ -7,7 +7,6 @@ const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 const c = @import("c");
-const Board = @import("board.zig").Board;
 const config = @import("config.zig");
 const fighter_mod = @import("fighter.zig");
 const Fighter = fighter_mod.Fighter;
@@ -44,6 +43,9 @@ pub const restarted_variable = "TWIKEY_RESTARTED";
 /// What to do when Keymapp has no cached layout yet.
 pub const open_keymapp = "Twikey takes the key labels from Keymapp's cache. Open Keymapp once with " ++
     "your keyboard connected; the overlay picks the layout up by itself.";
+
+/// The warning for a symbol picture that won't load.
+pub const symbols_not_loaded = "Symbol picture not loaded";
 
 /// What to do when the keyboard is connected but its input devices can't be read.
 pub const input_group = "Reading the keyboard needs the input group: run " ++
@@ -117,9 +119,7 @@ pub const App = struct {
     // ~50 ms (it starts polling the keyboard), so the first connection waits
     // until the first frame is out.
     hidraw_after_first_frame: bool = true,
-    hidraw_fd: ?c_int = null,
-    hidraw_board: Board = .moonlander,
-    hidraw_reporting: bool = false,
+    hidraw: physical.Link = .{},
 
     // Auto-hide and the frame animations (show/hide fade, tap afterglow).
     /// 1.0 = fully shown, 0.0 = hidden; `shown` animates toward `target`.
@@ -179,7 +179,7 @@ pub const App = struct {
         if (app.history) |*keys| keys.deinit();
         for (app.sources.items) |source| _ = c.close(source.device.fd);
         app.sources.deinit(app.gpa);
-        if (app.hidraw_fd) |fd| _ = c.close(fd);
+        app.hidraw.close();
         if (app.inotify_fd >= 0) _ = c.close(app.inotify_fd);
         app.layout.deinit();
         app.theme_arena.deinit();
@@ -194,8 +194,7 @@ pub const App = struct {
         var fighter_problem: Problem = .{};
         app.fighter = loadFighter(app.gpa, app.io, app.environ, app.options, &app.theme, &fighter_problem) catch blk: {
             // A bad setting or character folder only costs the fighter.
-            std.debug.print("No fighter: {s}\n", .{fighter_problem.message()});
-            instance.notify("Fighter not loaded", fighter_problem.message());
+            instance.warn("Fighter not loaded", fighter_problem.message());
             break :blk null;
         };
 
@@ -229,7 +228,7 @@ pub const App = struct {
             fds[count] = .{ .fd = app.inotify_fd, .events = c.POLLIN, .revents = 0 };
             count += 1;
             const hidraw_at = count;
-            fds[count] = .{ .fd = app.hidraw_fd orelse -1, .events = c.POLLIN, .revents = 0 };
+            fds[count] = .{ .fd = app.hidraw.fd orelse -1, .events = c.POLLIN, .revents = 0 };
             count += 1;
             const sources_at = count;
             for (app.sources.items[0..@min(app.sources.items.len, fds.len - count)]) |source| {
@@ -327,8 +326,7 @@ pub const App = struct {
         }
         app.refreshVisibility();
         app.animateFighter();
-        const history_animating = if (app.history) |*keys| keys.animating(now) else false;
-        if (app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now)) app.startTicking();
+        if (app.animating(now)) app.startTicking();
         app.scheduleHistoryFade();
     }
 
@@ -356,29 +354,24 @@ pub const App = struct {
     }
 
     fn readHidraw(app: *App, batch: *Batch) void {
-        const fd = app.hidraw_fd orelse return;
-        var packet: [64]u8 = undefined;
         while (true) {
-            const length = c.read(fd, &packet, packet.len);
-            if (length < 0 and (std.c._errno().* == c.EAGAIN or std.c._errno().* == c.EINTR)) return;
-            if (length <= 0) {
-                // Unplugged or flashing; /dev tells us when it is back.
-                _ = c.close(fd);
-                app.hidraw_fd = null;
-                if (app.hidraw_reporting) {
-                    app.hidraw_reporting = false;
-                    batch.any = true;
-                    batch.changed = true;
-                    app.applyConnected(false);
-                }
-                return;
-            }
-            const report = physical.decode(app.hidraw_board, packet[0..@intCast(length)]) orelse continue;
+            const report, const first = switch (app.hidraw.read()) {
+                .empty => return,
+                .gone => |was_reporting| {
+                    // Unplugged or flashing; /dev tells us when it is back.
+                    if (was_reporting) {
+                        batch.any = true;
+                        batch.changed = true;
+                        app.applyConnected(false);
+                    }
+                    return;
+                },
+                .report => |got| got,
+            };
             batch.any = true;
             // Connected once reports arrive; until then key codes drive the
             // highlights, so a keyboard that never reports still lights up.
-            if (!app.hidraw_reporting) {
-                app.hidraw_reporting = true;
+            if (first) {
                 batch.reconnected = true;
                 if (app.options.trace_events) std.debug.print("oryx: PhysicalConnected(true)\n", .{});
                 batch.changed = true;
@@ -440,7 +433,7 @@ pub const App = struct {
         const fought = state_changed and app.fight(code, pressed);
         // Without physical reports, a ripple starts from the first key on
         // the layer that sends the code.
-        if (first_press and !app.physical_connected) {
+        if (first_press and !app.physical_connected and app.options.style.ripples()) {
             for (app.layout.layer(app.active_layer).keys, 0..) |*key, index| {
                 if (key.codes.contains(code)) {
                     app.startRipple(index);
@@ -512,19 +505,12 @@ pub const App = struct {
     /// Pops the lever up while any arrow is held; starts its fade once none
     /// are.
     fn updateLever(app: *App) void {
-        if (app.arrowsHeld()) {
+        if (render.anyArrowHeld(&app.held)) {
             if (app.lever_shown == null) app.lever_shown = Instant.now(app.io);
             app.lever_released = null;
         } else if (app.lever_released == null) {
             app.lever_released = Instant.now(app.io);
         }
-    }
-
-    fn arrowsHeld(app: *const App) bool {
-        for ([_]u16{ c.KEY_LEFT, c.KEY_RIGHT, c.KEY_UP, c.KEY_DOWN, c.KEY_H, c.KEY_L, c.KEY_K, c.KEY_J }) |code| {
-            if (app.held.isDown(code)) return true;
-        }
-        return false;
     }
 
     /// How far the lever has popped up: 0.0 hidden to 1.0 shown.
@@ -549,6 +535,13 @@ pub const App = struct {
         for (app.released.keys) |at| if (at != null) return true;
         for (app.released.codes) |at| if (at != null) return true;
         return false;
+    }
+
+    /// Whether anything needs frames at `now`: an afterglow, the lever, the
+    /// key history, a ripple.
+    fn animating(app: *const App, now: Instant) bool {
+        const history_animating = if (app.history) |*keys| keys.animating(now) else false;
+        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now);
     }
 
     // Windows and monitors.
@@ -675,32 +668,21 @@ pub const App = struct {
             app.shown = if (app.target > app.shown) @min(app.shown + step, app.target) else @max(app.shown - step, app.target);
         }
         const linger = seconds(app.options.tap_linger);
-        for (&app.released.keys) |*at| {
-            if (at.*) |when| if (now.since(when).ns >= linger.ns) {
-                at.* = null;
-            };
-        }
-        for (&app.released.codes) |*at| {
-            if (at.*) |when| if (now.since(when).ns >= linger.ns) {
-                at.* = null;
-            };
-        }
+        expire(&app.released.keys, now, linger);
+        expire(&app.released.codes, now, linger);
         if (app.lever_released != null and app.leverAmount(now) == 0.0) {
             app.lever_shown = null;
             app.lever_released = null;
         }
-        const history_animating = if (app.history) |*keys| blk: {
-            keys.prune(now);
-            break :blk keys.animating(now);
-        } else false;
+        if (app.history) |*keys| keys.prune(now);
         for (&app.ripples) |*slot| {
             if (slot.*) |ripple| if (now.since(ripple.at).ns >= render.ripple_life.ns) {
                 slot.* = null;
             };
         }
-        const glowing = app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now);
+        const still_animating = app.animating(now);
         app.redrawAll();
-        if (!glowing and app.shown == app.target) app.ticking = false;
+        if (!still_animating and app.shown == app.target) app.ticking = false;
     }
 
     fn visible(app: *const App) bool {
@@ -816,15 +798,10 @@ pub const App = struct {
     }
 
     fn connectHidraw(app: *App) void {
-        if (app.hidraw_fd != null) return;
+        if (app.hidraw.fd != null) return;
         // Opening it blocks for ~50 ms; send any frame drawn meanwhile first.
         _ = c.wl_display_flush(app.display.display);
-        var scratch = std.heap.ArenaAllocator.init(app.gpa);
-        defer scratch.deinit();
-        const device = physical.devicePath(app.io, scratch.allocator()) orelse return;
-        app.hidraw_fd = physical.connect(device.path) orelse return;
-        app.hidraw_board = device.board;
-        app.hidraw_reporting = false;
+        app.hidraw.open(app.io, app.gpa);
     }
 
     // File watching.
@@ -874,14 +851,13 @@ pub const App = struct {
         while (true) {
             const length = c.read(app.inotify_fd, &buffer, buffer.len);
             if (length <= 0) return;
+            const settled = Instant.now(app.io).add(settle);
             var offset: usize = 0;
             while (offset < @as(usize, @intCast(length))) {
                 const event: *const c.struct_inotify_event = @ptrCast(@alignCast(&buffer[offset]));
                 const name_bytes = buffer[offset + @sizeOf(c.struct_inotify_event) ..][0..event.len];
                 const name = std.mem.sliceTo(name_bytes, 0);
                 offset += @sizeOf(c.struct_inotify_event) + event.len;
-                const now = Instant.now(app.io);
-                const settled = now.add(settle);
                 const later = struct {
                     fn set(watch: *Watch, at: Instant) void {
                         if (watch.due == null) watch.due = at;
@@ -897,7 +873,7 @@ pub const App = struct {
                 if (event.wd == app.symbols_watch.wd) later(&app.symbols_watch, settled);
                 if (event.wd == app.config_watch.wd and std.mem.eql(u8, name, "symbols")) later(&app.symbols_watch, settled);
                 if (event.wd == app.input_watch.wd and std.mem.startsWith(u8, name, "event")) later(&app.input_watch, settled);
-                if (event.wd == app.dev_watch.wd and std.mem.startsWith(u8, name, "hidraw") and app.hidraw_fd == null) later(&app.dev_watch, settled);
+                if (event.wd == app.dev_watch.wd and std.mem.startsWith(u8, name, "hidraw") and app.hidraw.fd == null) later(&app.dev_watch, settled);
             }
         }
     }
@@ -944,10 +920,7 @@ pub const App = struct {
         defer scratch.deinit();
         var problem: Problem = .{};
         symbols.loadCustom(scratch.allocator(), symbolDirs(app.io, scratch.allocator(), app.environ), &problem);
-        if (problem.message().len > 0) {
-            std.debug.print("Symbol picture not loaded: {s}\n", .{problem.message()});
-            instance.notify("Symbol picture not loaded", problem.message());
-        }
+        if (problem.found()) |message| instance.warn(symbols_not_loaded, message);
         std.debug.print("Reloaded symbol pictures\n", .{});
         app.generation += 1;
         app.redrawAll();
@@ -958,8 +931,7 @@ pub const App = struct {
         var theme_problem: Problem = .{};
         const new = loadTheme(app.io, arena.allocator(), app.environ, app.options, &theme_problem) catch {
             arena.deinit();
-            std.debug.print("Keeping current theme; reload failed: {s}\n", .{theme_problem.message()});
-            instance.notify("Theme error, keeping current colours", theme_problem.message());
+            instance.warn("Theme error, keeping current colours", theme_problem.message());
             return;
         };
         // Any file in the theme's folder lands here; most leave it as is.
@@ -994,8 +966,7 @@ pub const App = struct {
         var problem: Problem = .{};
         const arguments = argumentSlices(scratch.allocator(), app.arguments) catch return;
         _ = Options.parse(scratch.allocator(), app.io, app.environ, arguments, &problem) catch {
-            std.debug.print("Keeping current settings; config error: {s}\n", .{problem.message()});
-            instance.notify("Config error, keeping current settings", problem.message());
+            instance.warn("Config error, keeping current settings", problem.message());
             return;
         };
         std.debug.print("Config changed; restarting with the new settings\n", .{});
@@ -1007,11 +978,20 @@ pub const App = struct {
     /// start claims it again. Only returns on failure.
     fn restart(app: *App) void {
         restartProcess(app.gpa, app.io, app.environ, app.arguments) catch |err| {
-            std.debug.print("Restart failed: {t}\n", .{err});
-            instance.notify("Restart failed", @errorName(err));
+            instance.warn("Restart failed", @errorName(err));
         };
     }
 };
+
+/// Clears the release times in `times` that are `linger` or more before
+/// `now`.
+fn expire(times: []?Instant, now: Instant, linger: Duration) void {
+    for (times) |*at| {
+        if (at.*) |when| if (now.since(when).ns >= linger.ns) {
+            at.* = null;
+        };
+    }
+}
 
 /// The command line as plain slices, the form `Options.parse` takes.
 pub fn argumentSlices(arena: Allocator, arguments: []const [:0]const u8) ![]const []const u8 {

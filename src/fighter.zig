@@ -191,12 +191,11 @@ pub const Fighter = struct {
             break :blk value.?;
         } else 1.0;
         var chosen_palette = palette;
-        var recolour = colourMap(arena, &settings.map, palette, theme, problem) catch blk: {
+        const recolour = colourMap(arena, &settings.map, palette, theme, problem) catch blk: {
             std.debug.print("{s}: {s}; using its default colours\n", .{ directory, problem.message() });
             chosen_palette = "default";
             break :blk ColourMap.init(arena);
         };
-        _ = &recolour;
 
         var moves: Moves = .initFill(null);
         errdefer for (moves.values) |strip| if (strip) |loaded| c.cairo_surface_destroy(loaded.surface);

@@ -69,10 +69,10 @@ fn usbId(io: Io, arena: Allocator, usb: []const u8, device: []const u8, file: []
     return std.fmt.parseInt(u16, text, 16) catch null;
 }
 
-pub const Device = struct { path: []const u8, board: Board };
+const Device = struct { path: []const u8, board: Board };
 
 /// The raw-HID interface of a connected ZSA keyboard, and which board it is.
-pub fn devicePath(io: Io, arena: Allocator) ?Device {
+fn devicePath(io: Io, arena: Allocator) ?Device {
     return devicePathIn(io, arena, "/sys");
 }
 
@@ -113,7 +113,7 @@ fn hidBoard(line: []const u8) ?Board {
 /// Opens the raw-HID interface and asks the keyboard to report, returning a
 /// non-blocking descriptor. Without write access it only listens, and
 /// reports start once Keymapp connects.
-pub fn connect(path: []const u8) ?c_int {
+fn connect(path: []const u8) ?c_int {
     var buffer: [256]u8 = undefined;
     const path_z = std.fmt.bufPrintSentinel(&buffer, "{s}", .{path}, 0) catch return null;
     const fd = c.open(path_z, c.O_RDWR | c.O_NONBLOCK | c.O_CLOEXEC);
@@ -126,6 +126,58 @@ pub fn connect(path: []const u8) ?c_int {
     const read_only = c.open(path_z, c.O_RDONLY | c.O_NONBLOCK | c.O_CLOEXEC);
     return if (read_only >= 0) read_only else null;
 }
+
+/// The keyboard's raw-HID interface, while it is open.
+pub const Link = struct {
+    fd: ?c_int = null,
+    board: Board = .moonlander,
+    /// Whether reports have arrived since it opened.
+    reporting: bool = false,
+
+    /// Opens the connected keyboard's interface and asks it to report,
+    /// unless it is open already or there is none.
+    pub fn open(link: *Link, io: Io, gpa: Allocator) void {
+        if (link.fd != null) return;
+        var scratch = std.heap.ArenaAllocator.init(gpa);
+        defer scratch.deinit();
+        const device = devicePath(io, scratch.allocator()) orelse return;
+        link.* = .{ .fd = connect(device.path) orelse return, .board = device.board };
+    }
+
+    pub fn close(link: *Link) void {
+        if (link.fd) |fd| _ = c.close(fd);
+        link.* = .{};
+    }
+
+    pub const Read = union(enum) {
+        /// Nothing (more) queued.
+        empty,
+        /// Unplugged or flashing: the interface is closed now. Whether it
+        /// had been reporting.
+        gone: bool,
+        /// A report, and whether it is the first since the interface opened.
+        report: struct { Report, bool },
+    };
+
+    /// The next report queued (the descriptor is non-blocking).
+    pub fn read(link: *Link) Read {
+        const fd = link.fd orelse return .empty;
+        var packet: [64]u8 = undefined;
+        while (true) {
+            const length = c.read(fd, &packet, packet.len);
+            if (length < 0 and (std.c._errno().* == c.EAGAIN or std.c._errno().* == c.EINTR)) return .empty;
+            if (length <= 0) {
+                const was_reporting = link.reporting;
+                link.close();
+                return .{ .gone = was_reporting };
+            }
+            const report = decode(link.board, packet[0..@intCast(length)]) orelse continue;
+            const first = !link.reporting;
+            link.reporting = true;
+            return .{ .report = .{ report, first } };
+        }
+    }
+};
 
 /// For `--diagnose`: the raw-HID interface and how far it can be opened.
 pub fn rawHidSummary(io: Io, arena: Allocator, writer: *std.Io.Writer) !void {

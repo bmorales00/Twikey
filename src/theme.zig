@@ -58,6 +58,16 @@ pub const Theme = struct {
         return true;
     }
 
+    /// The colour called `name` ("background", "red", …: the field's name),
+    /// as theme files name them.
+    pub fn colorNamed(theme: *Theme, name: []const u8) ?*Color {
+        const info = @typeInfo(Theme).@"struct";
+        inline for (info.field_names, info.field_types) |field_name, field_type| {
+            if (field_type == Color and std.mem.eql(u8, field_name, name)) return &@field(theme, field_name);
+        }
+        return null;
+    }
+
     /// The theme colour standing in for an Oryx key colour (`glow`): the
     /// nearest hue, or the colour itself with `oryx_colors`; `dim` for none.
     pub fn accentForGlow(theme: Theme, glow: ?Color) Color {
@@ -216,14 +226,10 @@ fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
         const key, const quoted = setting(raw) orelse continue;
         const value = config.unquote(quoted);
         if (std.mem.eql(u8, key, "key_colors")) {
-            if (std.mem.eql(u8, value, "oryx")) {
-                theme.oryx_colors = true;
-            } else if (std.mem.eql(u8, value, "theme")) {
-                theme.oryx_colors = false;
-            } else {
+            theme.oryx_colors = parseKeyColors(value) orelse {
                 problem.set("line {d}: key_colors is oryx or theme, not `{s}`", .{ number, value });
                 return error.Theme;
-            }
+            };
         } else if (std.mem.eql(u8, key, "palette")) {
             // `palette = N=#rrggbb`: terminal colour N.
             const equals = std.mem.indexOfScalar(u8, value, '=') orelse continue;
@@ -233,7 +239,7 @@ fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
                 problem.set("line {d}: palette {d} needs a colour like #rrggbb", .{ number, index });
                 return error.Theme;
             };
-        } else if (namedSlot(&theme, key)) |slot| {
+        } else if (theme.colorNamed(key)) |slot| {
             slot.* = parseColor(value) orelse {
                 problem.set("line {d}: {s} needs a colour like #rrggbb, not `{s}`", .{ number, key, value });
                 return error.Theme;
@@ -243,18 +249,11 @@ fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
     return theme;
 }
 
-fn namedSlot(theme: *Theme, key: []const u8) ?*Color {
-    const eql = std.mem.eql;
-    if (eql(u8, key, "background")) return &theme.background;
-    if (eql(u8, key, "foreground")) return &theme.foreground;
-    if (eql(u8, key, "black")) return &theme.black;
-    if (eql(u8, key, "dim")) return &theme.dim;
-    if (eql(u8, key, "red")) return &theme.red;
-    if (eql(u8, key, "green")) return &theme.green;
-    if (eql(u8, key, "yellow")) return &theme.yellow;
-    if (eql(u8, key, "blue")) return &theme.blue;
-    if (eql(u8, key, "magenta")) return &theme.magenta;
-    if (eql(u8, key, "cyan")) return &theme.cyan;
+/// A `key_colors` value: `oryx` (true: Oryx key colours as they are) or
+/// `theme` (false: the closest theme colour).
+pub fn parseKeyColors(value: []const u8) ?bool {
+    if (std.mem.eql(u8, value, "oryx")) return true;
+    if (std.mem.eql(u8, value, "theme")) return false;
     return null;
 }
 

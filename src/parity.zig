@@ -117,24 +117,9 @@ fn makeTheme(scenario: Value) !Theme {
     var theme: Theme = .{};
     const colors = get(scenario, "theme_colors");
     if (colors == .object) {
-        const color = struct {
-            fn of(object: Value, name: []const u8) theme_mod.Color {
-                return hex(object.object.get(name).?.string);
-            }
-        }.of;
-        theme = .{
-            .name = "parity",
-            .background = color(colors, "background"),
-            .foreground = color(colors, "foreground"),
-            .black = color(colors, "black"),
-            .dim = color(colors, "dim"),
-            .red = color(colors, "red"),
-            .green = color(colors, "green"),
-            .yellow = color(colors, "yellow"),
-            .blue = color(colors, "blue"),
-            .magenta = color(colors, "magenta"),
-            .cyan = color(colors, "cyan"),
-        };
+        theme.name = "parity";
+        var entries = colors.object.iterator();
+        while (entries.next()) |entry| theme.colorNamed(entry.key_ptr.*).?.* = hex(entry.value_ptr.string);
     }
     theme.panel_opacity = try std.fmt.parseFloat(f64, get(scenario, "panel_opacity").string);
     theme.oryx_colors = get(scenario, "oryx_colors").bool;
@@ -215,7 +200,7 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
             const glow = get(typed, "glow");
             try keys.push(get(typed, "label").string, if (glow == .string) hex(glow.string) else null, at(origin, get(typed, "at").integer));
         }
-        position = if (std.mem.eql(u8, get(history_spec, "position").string, "top")) .top else .bottom;
+        position = std.meta.stringToEnum(history_mod.Position, get(history_spec, "position").string).?;
         now = at(origin, get(history_spec, "draw_at").integer);
         history = keys;
     }
@@ -239,8 +224,7 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
 
     const size_spec = get(scenario, "size").array.items;
     const size = [2]i32{ @intCast(size_spec[0].integer), @intCast(size_spec[1].integer) };
-    const view_name = get(scenario, "view").string;
-    const view: render.View = if (std.mem.eql(u8, view_name, "left")) .left else if (std.mem.eql(u8, view_name, "right")) .right else .full;
+    const view = std.meta.stringToEnum(render.View, get(scenario, "view").string).?;
     var cache: ?render.BoardCache = null;
     defer if (cache) |*built| built.deinit();
     const frame: render.Frame = .{

@@ -50,25 +50,35 @@ pub fn executablePath(io: Io, arena: Allocator) ![]const u8 {
 }
 
 pub fn isFile(io: Io, path: []const u8) bool {
-    const stat = Io.Dir.cwd().statFile(io, path, .{}) catch return false;
-    return stat.kind == .file;
+    return isKind(io, path, .file);
 }
 
 pub fn isDir(io: Io, path: []const u8) bool {
+    return isKind(io, path, .directory);
+}
+
+fn isKind(io: Io, path: []const u8, kind: Io.File.Kind) bool {
     const stat = Io.Dir.cwd().statFile(io, path, .{}) catch return false;
-    return stat.kind == .directory;
+    return stat.kind == kind;
+}
+
+/// `sub_path` in `dir` (one of Twikey's XDG folders), else beside the
+/// executable (a checkout's), whichever exists as a `kind`. With neither,
+/// the first, where one belongs.
+pub fn xdgOrBeside(io: Io, arena: Allocator, dir: ?[]const u8, sub_path: []const u8, kind: Io.File.Kind) !?[]u8 {
+    var candidates: [2]?[]u8 = .{ null, null };
+    if (dir) |xdg| candidates[0] = try std.fs.path.join(arena, &.{ xdg, sub_path });
+    if (executableDir(io, arena)) |beside| candidates[1] = try std.fs.path.join(arena, &.{ beside, sub_path });
+    for (candidates) |candidate| {
+        if (candidate) |path| if (isKind(io, path, kind)) return path;
+    }
+    return candidates[0] orelse candidates[1];
 }
 
 /// The config file: `config.toml` in `configDir()`, else the one beside the
 /// executable (a checkout's). With neither, the first, where one belongs.
 pub fn defaultPath(io: Io, arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
-    var candidates: [2]?[]u8 = .{ null, null };
-    if (try configDir(arena, environ)) |dir| candidates[0] = try std.fs.path.join(arena, &.{ dir, "config.toml" });
-    if (executableDir(io, arena)) |dir| candidates[1] = try std.fs.path.join(arena, &.{ dir, "config.toml" });
-    for (candidates) |candidate| {
-        if (candidate) |path| if (isFile(io, path)) return path;
-    }
-    return candidates[0] orelse candidates[1];
+    return xdgOrBeside(io, arena, try configDir(arena, environ), "config.toml", .file);
 }
 
 /// Reads `path` and calls `settings.set(key, value, problem)` for each

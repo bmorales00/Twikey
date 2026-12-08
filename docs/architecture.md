@@ -48,9 +48,9 @@ Start with the small, self-contained ones.
 | `board.zig` | What differs between Moonlander, Voyager and Ergodox EZ: USB ids, key matrix, key positions. |
 | `layout.zig` | The keyboard layout from Keymapp's SQLite cache: per layer, each key's labels, codes and colour. Data only, no drawing. |
 | `history.zig` | The key history row's model: entries, slide-in, fade. |
-| `physical.zig` | Raw HID: finding the keyboard, Oryx's connect command, decoding reports. |
+| `physical.zig` | Raw HID: finding the keyboard, Oryx's connect command, reading and decoding reports (`Link`, shared by the overlay and `--check-physical`). |
 | `input.zig` | evdev: finding the keyboard's input devices and reading `input_event` structs. |
-| `instance.zig` | One overlay at a time (a lock file with the PID), the log file, notifications. |
+| `instance.zig` | One overlay at a time (a lock file with the PID), the log file, warnings (`warn`: logged and shown as a notification). |
 | `autostart.zig` | `--autostart on/off`: the login entry in `~/.config/autostart`. |
 | `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI; the monitors (`wl_output`). |
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
