@@ -96,5 +96,8 @@ pub fn build(b: *std.Build) void {
     b.step("parity-tool", "Install the parity renderer (for tools/screenshots.py)").dependOn(&b.addInstallArtifact(parity, .{}).step);
 
     const tests = b.addTest(.{ .root_module = exe.root_module });
-    b.step("test", "Run the tests").dependOn(&b.addRunArtifact(tests).step);
+    const run_tests = b.addRunArtifact(tests);
+    // Read by the tests, so a change to it runs them again.
+    run_tests.addFileInput(b.path("config.example.toml"));
+    b.step("test", "Run the tests").dependOn(&run_tests.step);
 }
