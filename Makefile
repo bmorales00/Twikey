@@ -15,6 +15,9 @@ SHAREDIR = $(DESTDIR)$(PREFIX)/share
 # can add flags: make install ZIG_BUILD="zig build -Doptimize=ReleaseFast …".
 ZIG_BUILD = zig build -Doptimize=ReleaseFast
 
+# The default symbol pictures, installed beside the binary's share folder.
+SYMBOLS = $(wildcard symbols/*.png) symbols/README.md
+
 release:
 	$(ZIG_BUILD)
 	install -m 755 zig-out/bin/twikey twikey
@@ -52,9 +55,7 @@ dist:
 	strip zig-out/dist/$(DIST)/twikey
 	install -m644 twikey.svg twikey.desktop.in config.example.toml README.md CHANGELOG.md LICENSE zig-out/dist/$(DIST)/
 	install -m644 src/themes/NOTICE zig-out/dist/$(DIST)/NOTICE-themes
-	for file in symbols/*.png symbols/README.md; do \
-		[ -e "$$file" ] && install -Dm644 "$$file" "zig-out/dist/$(DIST)/symbols/$${file##*/}"; \
-	done; true
+	install -Dm644 -t zig-out/dist/$(DIST)/symbols $(SYMBOLS)
 	tar -C zig-out/dist -czf zig-out/dist/$(DIST).tar.gz $(DIST)
 	cd zig-out/dist && sha256sum $(DIST).tar.gz > $(DIST).tar.gz.sha256
 
@@ -83,17 +84,13 @@ install:
 	install -Dm644 twikey.svg "$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg"
 	install -d "$(SHAREDIR)/applications"
 	sed 's|@BIN@|$(PREFIX)/bin/twikey|g' twikey.desktop.in > "$(SHAREDIR)/applications/twikey.desktop"
-	for file in symbols/*.png symbols/README.md; do \
-		[ -e "$$file" ] && install -Dm644 "$$file" "$(SHAREDIR)/twikey/symbols/$${file##*/}"; \
-	done; true
+	install -Dm644 -t "$(SHAREDIR)/twikey/symbols" $(SYMBOLS)
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 uninstall:
 	rm -f "$(BINDIR)/twikey" "$(SHAREDIR)/applications/twikey.desktop" \
 		"$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg"
-	for file in symbols/*.png symbols/README.md; do \
-		rm -f "$(SHAREDIR)/twikey/symbols/$${file##*/}"; \
-	done
+	rm -f $(addprefix "$(SHAREDIR)/twikey/symbols/",$(notdir $(SYMBOLS)))
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 # Re-cut every character's strips from its sheet, using sheets/*/cuts.json.
