@@ -66,14 +66,6 @@ gradient backdrop. Re-run it after changing how a style or theme looks.
    checksum and the version's CHANGELOG entry. A tag with a `-`
    (`v1.0.0-rc.1`) is published as a pre-release, which the install
    script's "latest" skips (`TWIKEY_VERSION=v1.0.0-rc.1` installs it).
-4. AUR (not published yet; `packaging/aur/` holds ready PKGBUILDs:
-   `twikey` builds from source, `twikey-bin` installs the release tarball).
-   To publish or update them: set
-   `pkgver` (and `pkgrel=1`), run `updpkgsums` for the real checksums, then
-   `makepkg --printsrcinfo > .SRCINFO`, and push each folder to its AUR
-   repository (`ssh://aur@aur.archlinux.org/twikey.git`,
-   `…/twikey-bin.git`). AUR versions can't contain `-`, so release
-   candidates aren't published there.
 
 ## How it works
 
