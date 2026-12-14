@@ -14,6 +14,10 @@ All notable changes to Twikey. The format follows
   the layer's number in it, instead of `MO L1`; keys that toggle or switch
   layers keep their kind (`TG`, `TO`, `OSL`, `DF`) in front. `key_symbols =
   false` keeps the words.
+- Symbols for the keypad's arithmetic keys: + − × ÷ (`plus.png`,
+  `minus.png`, `multiply.png`, `divide.png` replace them). With
+  `key_symbols = false` they, and the keypad's dot, read `+ - * / .`
+  instead of `Kp Plus` and the like.
 - The install script and `make install` put an example config in
   `share/twikey/config.example.toml`, for reading; Twikey still needs no
   config file.

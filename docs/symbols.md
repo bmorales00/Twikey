@@ -11,6 +11,9 @@ Layer keys show a stack of two rhombuses with the layer's number in the top
 one. A key you hold for the layer (`MO`) shows just the icon; keys that
 toggle or switch layers keep their kind in front (`TG`, `TO`, `OSL`, `DF`).
 
+The keypad's arithmetic keys show + − × ÷; the plain `-` and `/` keys keep
+their characters, as they type hyphens and paths too.
+
 Ctrl, Alt and Esc stay as words: their symbols (⌃ ⌥ ⎋) are Mac conventions
 few Linux users would recognise.
 
@@ -32,6 +35,7 @@ after it:
 | `left.png`, `right.png`, `up.png`, `down.png` | the arrows |
 | `volume_up.png`, `volume_down.png`, `mute.png` | volume |
 | `play_pause.png`, `stop.png`, `next.png`, `previous.png` | media |
+| `plus.png`, `minus.png`, `multiply.png`, `divide.png` | the keypad's + − × ÷ |
 
 The layer icon has no picture of its own: its number is part of it.
 

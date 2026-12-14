@@ -8814,6 +8814,51 @@
   }
  },
  {
+  "name": "moonlander-symbols-keypad",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "crt": false,
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 3,
+  "show_header": true,
+  "status": "PHYSICAL · Num 3",
+  "physical": [
+   44,
+   51
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "symbols": true,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
   "name": "moonlander-symbols-history",
   "layout": "moonlander",
   "theme": "dark",

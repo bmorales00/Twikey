@@ -169,6 +169,9 @@ add(scenario("moonlander-fighter-split-right", "moonlander", style="arcade", vie
 for board in KEYS:
     add(scenario(f"{board}-symbols", board, symbols=True))
 add(scenario("moonlander-symbols-retro", "moonlander", style="retro", symbols=True))
+# The keypad's + − × ÷ on the personal layout's Num layer, + and − held.
+add(scenario("moonlander-symbols-keypad", "moonlander", layer=3, symbols=True,
+             status="PHYSICAL · Num 3", physical=[44, 51]))
 add(scenario("moonlander-symbols-history", "moonlander", symbols=True, history={
     "position": "top", "linger_ms": 3000, "draw_at": 0,
     "typed": [{"label": label, "glow": None, "at": at} for label, at in

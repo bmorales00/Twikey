@@ -560,7 +560,8 @@ const qmk_labels = [_]struct { []const u8, []const u8 }{
     .{ "KC_ASTR", "*" },             .{ "KC_LEFT", "Left" },           .{ "KC_RIGHT", "Right" },
     .{ "KC_UP", "Up" },              .{ "KC_DOWN", "Down" },           .{ "KC_PAGE_UP", "PgUp" },
     .{ "KC_PGDN", "PgDn" },          .{ "KC_INSERT", "Ins" },          .{ "KC_HOME", "Home" },
-    .{ "KC_END", "End" },
+    .{ "KC_END", "End" },            .{ "KC_KP_PLUS", "+" },           .{ "KC_KP_MINUS", "-" },
+    .{ "KC_KP_ASTERISK", "*" },      .{ "KC_KP_SLASH", "/" },          .{ "KC_KP_DOT", "." },
     .{ "KC_TRANSPARENT", "▽" },
     .{ "KC_NO", "" },                .{ "QK_BOOT", "Reset" },
 };

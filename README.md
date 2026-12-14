@@ -96,9 +96,9 @@ notification naming the line. Every setting also works as a flag
 - **Look:** `style`, `crt`, `theme`, `key_colors`, `opacity`,
   `background_opacity`, `show_header`, `tap_linger`.
 - **Symbols** (`key_symbols`, on by default): Space, Enter, Backspace, Shift,
-  Meta, the arrows and media keys as icons instead of words, and layer keys
-  as a stack of layers with the layer's number. Any of them can
-  be replaced with a picture of your own
+  Meta, the arrows, media keys and the keypad's + − × ÷ as icons instead of
+  words, and layer keys as a stack of layers with the layer's number. Any of
+  them can be replaced with a picture of your own
   ([`docs/symbols.md`](docs/symbols.md)).
 - **Key history** (`key_history = true`): a row of the keys you type, with
   modifiers (`Ctrl+S`) and repeats (`Backspace ×3`). It shows passwords too,
