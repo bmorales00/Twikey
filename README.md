@@ -76,8 +76,11 @@ compositor's config instead (`exec-once`, `exec`).
 
 ## Settings
 
-Settings live in `~/.config/twikey/config.toml` as `key = value` lines; start
-from [`config.example.toml`](config.example.toml). Saving the file updates the
+Twikey needs no config file: its defaults are built in, and neither the
+install nor the first start creates one. To change something, create
+`~/.config/twikey/config.toml` with `key = value` lines, only for the
+settings you want different; [`config.example.toml`](config.example.toml)
+shows the common ones at their defaults. Saving the file updates the
 running overlay, and a mistake keeps the current settings, with a
 notification naming the line. Every setting also works as a flag
 (`--hide-delay 2`), and `twikey --help` lists them all.

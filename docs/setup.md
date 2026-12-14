@@ -62,7 +62,8 @@ keys sending the same code you pressed, and it doesn't see layer changes.
 twikey --diagnose
 ```
 
-prints the keyboard and its firmware, the config file, the layout it picked
+prints the keyboard and its firmware, the config file (or "none, using
+defaults": no file is needed), the layout it picked
 and why, the theme, how many keyboard interfaces it can read, raw-HID access,
 your monitors and whether autostart is on. Then:
 
