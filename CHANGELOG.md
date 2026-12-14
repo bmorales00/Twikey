@@ -6,6 +6,11 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The keypad's + - * / keys show their characters, as Keymapp does, instead
+  of icons.
+
 ### Fixed
 
 - Layouts cached by current Keymapp (in `~/.cache/io.zsa.keymapp/layouts/`)

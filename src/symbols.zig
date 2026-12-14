@@ -38,11 +38,6 @@ pub const Symbol = enum {
     stop,
     next,
     previous,
-    /// The keypad's arithmetic keys.
-    plus,
-    minus,
-    multiply,
-    divide,
     /// A key that switches layers: two stacked rhombuses, as Keymapp draws
     /// them. Its label carries the character and then the layer's number
     /// ("⧉3"). Alone on a key it's drawn big with the number in it
@@ -71,11 +66,6 @@ pub const Symbol = enum {
             .stop => "⏹",
             .next => "⏭",
             .previous => "⏮",
-            // Not "×": the key history writes repeats as "×3".
-            .plus => "＋",
-            .minus => "−",
-            .multiply => "✕",
-            .divide => "÷",
             .layer => "⧉",
         };
     }
@@ -161,9 +151,7 @@ pub fn fromCode(code: []const u8) ?Symbol {
         .{ "KC_MPLY", .play_pause },   .{ "KC_MEDIA_STOP", .stop },
         .{ "KC_MSTP", .stop },         .{ "KC_MEDIA_NEXT_TRACK", .next },
         .{ "KC_MNXT", .next },         .{ "KC_MEDIA_PREV_TRACK", .previous },
-        .{ "KC_MPRV", .previous },     .{ "KC_KP_PLUS", .plus },
-        .{ "KC_KP_MINUS", .minus },    .{ "KC_KP_ASTERISK", .multiply },
-        .{ "KC_KP_SLASH", .divide },
+        .{ "KC_MPRV", .previous },
     };
     for (table) |entry| {
         if (std.mem.eql(u8, entry[0], code)) return entry[1];
@@ -329,23 +317,6 @@ fn drawWithNumber(cr: *c.cairo_t, symbol: Symbol, size: f64, number: ?[]const u8
             filled(cr, &.{ point(flip, w, 0.05, 0.06), point(flip, w, 0.68, 0.5), point(flip, w, 0.05, 0.94) });
             filled(cr, &.{ point(flip, w, 0.68, 0.06), point(flip, w, 1.31, 0.5), point(flip, w, 0.68, 0.94) });
             filled(cr, &.{ point(flip, w, 1.36, 0.06), point(flip, w, 1.54, 0.06), point(flip, w, 1.54, 0.94), point(flip, w, 1.36, 0.94) });
-        },
-        .plus => {
-            stroke(cr, &.{ .{ w / 2.0 - 0.36, 0.5 }, .{ w / 2.0 + 0.36, 0.5 } });
-            stroke(cr, &.{ .{ w / 2.0, 0.14 }, .{ w / 2.0, 0.86 } });
-        },
-        .minus => stroke(cr, &.{ .{ w / 2.0 - 0.36, 0.5 }, .{ w / 2.0 + 0.36, 0.5 } }),
-        .multiply => {
-            stroke(cr, &.{ .{ w / 2.0 - 0.3, 0.2 }, .{ w / 2.0 + 0.3, 0.8 } });
-            stroke(cr, &.{ .{ w / 2.0 + 0.3, 0.2 }, .{ w / 2.0 - 0.3, 0.8 } });
-        },
-        .divide => {
-            stroke(cr, &.{ .{ w / 2.0 - 0.36, 0.5 }, .{ w / 2.0 + 0.36, 0.5 } });
-            for ([_]f64{ 0.17, 0.83 }) |y| {
-                c.cairo_new_sub_path(cr);
-                c.cairo_arc(cr, w / 2.0, y, 0.09, 0.0, 2.0 * std.math.pi);
-            }
-            c.cairo_fill(cr);
         },
         .layer => layers(cr, w, number orelse ""),
     }
