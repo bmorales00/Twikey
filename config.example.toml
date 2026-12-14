@@ -9,6 +9,7 @@
 # monitor = "DP-1"             # or part of its description; twikey --diagnose lists them
 # split = false                # each half against its own screen edge
 # style = "classic"            # classic, outline, flat, labels, neon, neon2, terminal, blueprint, keycap, dots, arcade, retro, ghost, ghost2, glass, chiclet, aurora, soft
+# filter = "none"             # none, crt, glow, halftone, manga, foil, glitch
 # theme = "keyboard"           # your Oryx key colours; nord, dracula, gruvbox, ghostty, or your own in ~/.config/twikey/themes/
 # background_opacity = 0.25    # the panel behind the keys, 0 to 1
 # auto_hide = false            # hide on the base layer when idle

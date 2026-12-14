@@ -54,7 +54,8 @@ Start with the small, self-contained ones.
 | `autostart.zig` | `--autostart on/off`: the login entry in `~/.config/autostart`. |
 | `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI; the monitors (`wl_output`). |
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
-| `render.zig` | One frame: the cached board, lit keys, header, history, lever, CRT filter. |
+| `render.zig` | One frame: the cached board, lit keys, header, history, lever, and the filter over it all (CRT drawn here). |
+| `filter.zig` | The filters that work on pixels: glow, halftone, manga, foil, glitch. |
 | `keyface.zig` | One key drawn in each of the 18 styles. |
 | `symbols.zig` | Symbols for keys like ⌫ and ⏎: vector icons, or pictures of your own turned into one-colour shapes. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |
@@ -106,8 +107,13 @@ test block so none is skipped).
 wasteful, so the board is drawn twice per layer, once unlit and once fully
 lit, into a `BoardCache`. A frame paints the unlit board and copies each lit
 key's rectangle over from the lit one. Keys fading out after release are
-blended between the two. The CRT filter works the same way: the filtered
-board is cached, and only areas that change are filtered again.
+blended between the two. Filters work the same way: the filtered board is
+cached, and only areas that change are filtered again, each with room for
+how far the filter reaches (`Filter.reach`). That is why every filter in
+`filter.zig` depends only on the picture and absolute pixel positions: a box
+filtered on its own must match the same pixels filtered with the whole
+board (a test checks it). A glitch burst moves rows across the board, so
+while one plays the whole board is filtered each frame.
 
 `keyface.drawKeyFace` is where a style's look lives. To change how a style
 looks, start there.

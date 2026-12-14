@@ -19,6 +19,7 @@ const Options = @import("options.zig").Options;
 const physical = @import("physical.zig");
 const Problem = @import("problem.zig").Problem;
 const render = @import("render.zig");
+const filter = @import("filter.zig");
 const symbols = @import("symbols.zig");
 const theme_mod = @import("theme.zig");
 const Theme = theme_mod.Theme;
@@ -106,6 +107,10 @@ pub const App = struct {
     released: render.Released = .{},
     /// Ripples from recent presses, for ghost2 and neon2; null slots are free.
     ripples: [16]?render.Ripple = @splat(null),
+    /// The latest key press and how many there have been, for the glitch
+    /// filter's burst.
+    last_press: ?Instant = null,
+    presses: u64 = 0,
     active_layer: i32,
     /// Arcade lever: whether it is drawn at all, when it popped up, and when
     /// the last arrow was let go.
@@ -410,7 +415,10 @@ pub const App = struct {
             app.released.keys[index] = null;
             const was = app.physical_keys.isSet(index);
             app.physical_keys.set(index);
-            if (!was) app.startRipple(index);
+            if (!was) {
+                app.startRipple(index);
+                app.notePress();
+            }
             return !was;
         }
         const released = app.physical_keys.isSet(index);
@@ -437,6 +445,7 @@ pub const App = struct {
             }
         }
         const fought = state_changed and app.fight(code, pressed);
+        if (first_press and !app.physical_connected) app.notePress();
         // Without physical reports, a ripple starts from the first key on
         // the layer that sends the code.
         if (first_press and !app.physical_connected and app.options.style.ripples()) {
@@ -469,6 +478,20 @@ pub const App = struct {
             if (taken.at.ns < app.ripples[slot].?.at.ns) slot = candidate;
         }
         app.ripples[slot] = .{ .key = index, .at = Instant.now(app.io) };
+    }
+
+    /// A key went down (once per key, from physical reports when there are
+    /// any): the glitch filter starts a burst.
+    fn notePress(app: *App) void {
+        app.last_press = Instant.now(app.io);
+        app.presses +%= 1;
+    }
+
+    /// The glitch filter's burst at `now`.
+    fn burst(app: *const App, now: Instant) filter.Burst {
+        if (app.options.filter != .glitch) return .{};
+        const at = app.last_press orelse return .{};
+        return filter.burstAt(now.since(at).secs(), app.presses);
     }
 
     fn releaseCode(app: *App, code: u16) void {
@@ -544,10 +567,10 @@ pub const App = struct {
     }
 
     /// Whether anything needs frames at `now`: an afterglow, the lever, the
-    /// key history, a ripple.
+    /// key history, a ripple, a glitch burst.
     fn animating(app: *const App, now: Instant) bool {
         const history_animating = if (app.history) |*keys| keys.animating(now) else false;
-        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now);
+        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now) or app.burst(now).amount > 0.0;
     }
 
     // Windows and monitors.
@@ -775,7 +798,8 @@ pub const App = struct {
             .status = status,
             .theme = &app.theme,
             .show_header = app.options.show_header,
-            .crt = app.options.crt,
+            .filter = app.options.filter,
+            .burst = app.burst(now),
             .lever = app.leverAmount(now),
             .cache = &app.caches[index],
             .generation = app.generation,

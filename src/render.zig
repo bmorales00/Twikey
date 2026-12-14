@@ -21,6 +21,8 @@ const time = @import("time.zig");
 const Instant = time.Instant;
 const Duration = time.Duration;
 const Fighter = @import("fighter.zig").Fighter;
+const filter_mod = @import("filter.zig");
+const Filter = filter_mod.Filter;
 const keyface = @import("keyface.zig");
 const Style = keyface.Style;
 const KeyShape = keyface.KeyShape;
@@ -226,8 +228,10 @@ pub const Frame = struct {
     status: []const u8,
     theme: *const Theme,
     show_header: bool,
-    /// Draw through the CRT filter (scanlines, bloom, colour fringing, vignette).
-    crt: bool,
+    /// The filter over the finished picture.
+    filter: Filter,
+    /// The glitch filter's burst from the latest press.
+    burst: filter_mod.Burst = .{},
     /// How far the arcade lever has popped up: 0.0 hidden to 1.0 shown.
     lever: f64,
     /// The idle board from earlier frames, rebuilt when the layer, size or
@@ -250,7 +254,8 @@ pub const BoardCache = struct {
     surface: *c.cairo_surface_t,
     /// Every key lit, to copy lit keys from.
     lit: *c.cairo_surface_t,
-    /// The idle board through the CRT filter, when it is on.
+    /// The idle board through the filter, when it keeps one
+    /// (`Filter.cached`).
     filtered: ?*c.cairo_surface_t,
     /// The CRT vignette, rendered once: as a gradient it costs more per pixel
     /// than the rest of the filter together. Already placed in canvas units.
@@ -351,27 +356,39 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     };
     const cached = frame.cache.* orelse {
         // No memory for the cache: draw everything, every frame.
-        if (frame.crt) c.cairo_push_group(cr);
+        if (frame.filter != .none) c.cairo_push_group(cr);
         drawBoard(cr, frame, region, .{ .lit = lit });
         changing.draw(cr, null);
-        if (frame.crt) {
+        if (frame.filter != .none) {
             const board = c.cairo_pop_group(cr);
             defer c.cairo_pattern_destroy(board);
-            crtFilter(cr, board.?, frame.theme, region, scale, null);
+            applyFilter(cr, frame, board.?, region, scale, null);
         }
         c.cairo_restore(cr);
         return;
     };
-    const filtered = if (frame.crt) cached.filtered else null;
+    if (frame.filter == .glitch and frame.burst.amount > 0.0) {
+        // A glitch burst moves rows across the whole board: filter it all.
+        c.cairo_push_group(cr);
+        paintCached(cr, cached.surface, place);
+        changing.draw(cr, cached.lit);
+        const board = c.cairo_pop_group(cr);
+        defer c.cairo_pattern_destroy(board);
+        applyFilter(cr, frame, board.?, region, scale, null);
+        c.cairo_restore(cr);
+        return;
+    }
+    const filtered = if (frame.filter.cached()) cached.filtered else null;
     if (filtered == null) {
         paintCached(cr, cached.surface, place);
         changing.draw(cr, cached.lit);
         c.cairo_restore(cr);
         return;
     }
-    // CRT: the filtered idle board is right wherever nothing changes, so only
-    // the boxes around changing things are filtered afresh. Each is redrawn
-    // with a margin so the glow at its edge matches the cached board.
+    // Filtered: the filtered idle board is right wherever nothing changes, so
+    // only the boxes around changing things are filtered afresh. Each is
+    // redrawn with a margin so the filter's reach at its edge matches the
+    // cached board.
     paintCached(cr, filtered.?, place);
     var changed_store: [160]Rect = undefined;
     var changed: std.ArrayList(Rect) = .initBuffer(&changed_store);
@@ -397,9 +414,9 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
             changed.appendAssumeCapacity(.{ .x = at[0] - reach, .y = at[1] - reach, .width = reach * 2.0, .height = reach * 2.0 });
         };
     }
-    // Enough screen pixels to cover the bloom's reach. Each area is drawn
+    // Enough screen pixels to cover the filter's reach. Each area is drawn
     // with two margins and filtered within one, so its edge matches the cache.
-    const margin = 12.0 / scale;
+    const margin = frame.filter.reach() / scale;
     var merged_store: [160]Rect = undefined;
     for (mergeOverlapping(changed.items, margin * 2.0, &merged_store)) |area| {
         c.cairo_save(cr);
@@ -415,7 +432,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
         c.cairo_set_operator(cr, c.CAIRO_OPERATOR_CLEAR);
         c.cairo_paint(cr);
         c.cairo_set_operator(cr, c.CAIRO_OPERATOR_OVER);
-        crtFilter(cr, board.?, frame.theme, region, scale, cached.vignette);
+        applyFilter(cr, frame, board.?, region, scale, cached.vignette);
         c.cairo_restore(cr);
     }
     c.cairo_restore(cr);
@@ -687,14 +704,15 @@ fn buildCache(cr: *c.cairo_t, key: CacheKey, place: Place, region: Rect, frame: 
         defer c.cairo_destroy(board);
         drawBoard(board, frame, region, .{ .all = 1.0 });
     }
-    // With CRT on, also keep the vignette and the idle board as filtered. The
-    // vignette is drawn at the frame's transform like the boards, and its
-    // pattern maps canvas units back onto it the way `paintCached` does.
+    // With a filter on, also keep the idle board as filtered, and for CRT the
+    // vignette. The vignette is drawn at the frame's transform like the
+    // boards, and its pattern maps canvas units back onto it the way
+    // `paintCached` does.
     var vignette: ?*c.cairo_pattern_t = null;
     var filtered: ?*c.cairo_surface_t = null;
-    if (frame.crt) {
+    if (frame.filter.cached()) {
         const crt = region;
-        if (canvas.image()) |image| {
+        if (frame.filter == .crt) if (canvas.image()) |image| {
             const board = canvas.context(image);
             const gradient = vignetteGradient(frame.theme, crt);
             c.cairo_set_source(board, gradient);
@@ -707,13 +725,13 @@ fn buildCache(cr: *c.cairo_t, key: CacheKey, place: Place, region: Rect, frame: 
             c.cairo_matrix_init(&matrix, place.scale, 0.0, 0.0, place.scale, place.x, place.y);
             c.cairo_pattern_set_matrix(pattern, &matrix);
             vignette = pattern;
-        }
+        };
         if (canvas.image()) |image| {
             const board = canvas.context(image);
             c.cairo_push_group(board);
             paintCached(board, surface, place);
             const group = c.cairo_pop_group(board).?;
-            crtFilter(board, group, frame.theme, crt, place.scale, vignette);
+            applyFilter(board, frame, group, crt, place.scale, vignette);
             c.cairo_pattern_destroy(group);
             c.cairo_destroy(board);
             filtered = image;
@@ -790,6 +808,94 @@ fn keyBox(cr: *c.cairo_t, shape: KeyShape) void {
     c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
     c.cairo_rotate(cr, shape.angle);
     c.cairo_rectangle(cr, -shape.width / 2.0 - 2.0, -shape.height / 2.0 - 2.0, shape.width + 4.0, shape.height + 4.0);
+    c.cairo_restore(cr);
+}
+
+/// Paints `board` (a frame drawn into a group) through the frame's filter,
+/// within the current clip. `vignette` is CRT's cached one.
+fn applyFilter(cr: *c.cairo_t, frame: *const Frame, board: *c.cairo_pattern_t, region: Rect, scale: f64, vignette: ?*c.cairo_pattern_t) void {
+    switch (frame.filter) {
+        .none => {
+            c.cairo_set_source(cr, board);
+            c.cairo_paint(cr);
+        },
+        .crt => crtFilter(cr, board, frame.theme, region, scale, vignette),
+        else => pixelFilter(cr, frame, board, region),
+    }
+}
+
+/// The filters that work on pixels (filter.zig): `board` is drawn into an
+/// image covering the clip plus the filter's reach (the whole region for a
+/// glitch, whose rows move across it), filtered, and painted back.
+fn pixelFilter(cr: *c.cairo_t, frame: *const Frame, board: *c.cairo_pattern_t, region: Rect) void {
+    // Device pixels, as the filters work in: the image is made at the
+    // transform from user space to device space, device scale included.
+    var scale_x: f64 = 1.0;
+    var scale_y: f64 = 1.0;
+    c.cairo_surface_get_device_scale(c.cairo_get_group_target(cr), &scale_x, &scale_y);
+    const corners = struct {
+        fn of(context: *c.cairo_t, x0: f64, y0: f64, x1: f64, y1: f64, sx: f64, sy: f64) [4]f64 {
+            var ax = x0;
+            var ay = y0;
+            var bx = x1;
+            var by = y1;
+            c.cairo_user_to_device(context, &ax, &ay);
+            c.cairo_user_to_device(context, &bx, &by);
+            // cairo_user_to_device leaves out the device scale.
+            return .{ @min(ax, bx) * sx, @min(ay, by) * sy, @max(ax, bx) * sx, @max(ay, by) * sy };
+        }
+    }.of;
+    const whole = corners(cr, region.x, region.y, region.x + region.width, region.y + region.height, scale_x, scale_y);
+    var clip: [4]f64 = whole;
+    if (frame.filter != .glitch) {
+        var x0: f64 = undefined;
+        var y0: f64 = undefined;
+        var x1: f64 = undefined;
+        var y1: f64 = undefined;
+        c.cairo_clip_extents(cr, &x0, &y0, &x1, &y1);
+        const reach = frame.filter.reach();
+        const box = corners(cr, x0, y0, x1, y1, scale_x, scale_y);
+        clip = .{ box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach };
+    }
+    const left = @floor(@max(clip[0], whole[0]));
+    const top = @floor(@max(clip[1], whole[1]));
+    const right = @ceil(@min(clip[2], whole[2]));
+    const bottom = @ceil(@min(clip[3], whole[3]));
+    if (right <= left or bottom <= top) return;
+    const width: c_int = @intFromFloat(right - left);
+    const height: c_int = @intFromFloat(bottom - top);
+    const image = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, width, height);
+    defer c.cairo_surface_destroy(image);
+    if (c.cairo_surface_status(image) != c.CAIRO_STATUS_SUCCESS) return;
+    {
+        const draw = c.cairo_create(image).?;
+        defer c.cairo_destroy(draw);
+        c.cairo_translate(draw, -left, -top);
+        c.cairo_scale(draw, scale_x, scale_y);
+        var matrix: c.cairo_matrix_t = undefined;
+        c.cairo_get_matrix(cr, &matrix);
+        c.cairo_transform(draw, &matrix);
+        c.cairo_set_source(draw, board);
+        c.cairo_paint(draw);
+    }
+    c.cairo_surface_flush(image);
+    const stride: usize = @intCast(@divExact(c.cairo_image_surface_get_stride(image), 4));
+    const data: [*]u32 = @ptrCast(@alignCast(c.cairo_image_surface_get_data(image)));
+    filter_mod.apply(std.heap.c_allocator, frame.filter, .{
+        .data = data[0 .. stride * @as(usize, @intCast(height))],
+        .width = @intCast(width),
+        .height = @intCast(height),
+        .stride = stride,
+        .x = left,
+        .y = top,
+        .board = .{ whole[0], whole[1], whole[2] - whole[0], whole[3] - whole[1] },
+    }, frame.burst);
+    c.cairo_surface_mark_dirty(image);
+    c.cairo_save(cr);
+    c.cairo_identity_matrix(cr);
+    c.cairo_scale(cr, 1.0 / scale_x, 1.0 / scale_y);
+    c.cairo_set_source_surface(cr, image, left, top);
+    c.cairo_paint(cr);
     c.cairo_restore(cr);
 }
 

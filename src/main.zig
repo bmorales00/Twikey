@@ -306,6 +306,7 @@ test {
     _ = @import("board.zig");
     _ = @import("config.zig");
     _ = @import("fighter.zig");
+    _ = @import("filter.zig");
     _ = @import("history.zig");
     _ = @import("importer.zig");
     _ = @import("input.zig");

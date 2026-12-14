@@ -6,6 +6,18 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `filter`: an effect over the whole picture, with any style. Besides `crt`
+  there are `glow` (a soft halo), `halftone` (comic-print dots with sharp
+  labels), `manga` (black ink and screentone on white paper), `foil`
+  (holographic rainbow metal) and `glitch` (a short burst of glitches on each
+  key press).
+
+### Changed
+
+- The CRT filter is now `filter = "crt"`. `crt = true` still works.
+
 ## [1.0.1] - 2026-12-13
 
 ### Changed

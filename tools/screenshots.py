@@ -25,6 +25,7 @@ OUT = ROOT / "docs/images"
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
           "dots", "arcade", "retro", "ghost", "ghost2", "glass", "chiclet", "aurora", "soft"]
 THEMES = ["keyboard", "nord", "dracula", "gruvbox"]
+FILTERS = ["crt", "glow", "halftone", "manga", "foil", "glitch"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).
 DEFAULTS = {"background": "#101010", "foreground": "#cccccc", "black": "#000000", "dim": "#444444",
             "red": "#d70000", "green": "#789978", "yellow": "#abab77", "blue": "#7788aa",
@@ -62,23 +63,26 @@ def scenarios():
     base = json.loads((ROOT / "parity/scenarios.json").read_text())[0]
     frames = []
 
-    def frame(name, style, theme_name, crt=False):
+    def frame(name, style, theme_name, filter="none"):
         colours, oryx = theme(theme_name)
         scenario = copy.deepcopy(base)
-        scenario.update(name=name, layout="moonlander-stock", style=style, crt=crt, theme_colors=colours,
+        scenario.update(name=name, layout="moonlander-stock", style=style, filter=filter, theme_colors=colours,
                         oryx_colors=oryx, status="PHYSICAL · Layer 0", lever="1.0" if style == "arcade" else "0.0",
                         symbols=True)
         if style in ("ghost2", "neon2"):
             # Caught mid-ripple: rings spreading from two of the held keys.
             held = scenario["physical"]
             scenario["ripples"] = [{"key": held[0], "ago": 160}, {"key": held[1], "ago": 330}]
+        if filter == "glitch":
+            scenario["burst"] = ["0.8", 5]  # caught just after a press
         frames.append(scenario)
 
     for style in STYLES:
         frame(style, style, "keyboard")
     for theme_name in THEMES:
         frame(f"theme-{theme_name}", "classic", theme_name)
-    frame("crt", "classic", "keyboard", crt=True)
+    for name in FILTERS:
+        frame(f"filter-{name}", "classic", "keyboard", filter=name)
     return frames
 
 
@@ -121,10 +125,8 @@ def main():
         for index, theme_name in enumerate(THEMES):
             strip.paste(shot(f"theme-{theme_name}", (480, 240)), (480 * index, 0))
         save(strip, OUT / "themes.png")
-        pair = Image.new("RGB", (1200, 300))
-        pair.paste(shot("classic", (600, 300)), (0, 0))
-        pair.paste(shot("crt", (600, 300)), (600, 0))
-        save(pair, OUT / "crt.png")
+        for name in FILTERS:
+            save(shot(f"filter-{name}", (720, 360)), OUT / f"filter-{name}.png")
     print(f"wrote {OUT.relative_to(ROOT)}/")
 
 

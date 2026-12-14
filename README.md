@@ -22,8 +22,9 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **18 styles**, a CRT filter, themes, symbols for keys like ⌫ and ⏎, split
-  mode, auto-hide and a key history row.
+- **18 styles**, 6 filters (CRT, glow, halftone, manga, foil and glitch),
+  themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
+  history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
 
 The Voyager and Ergodox EZ support is built from ZSA's firmware data and
@@ -93,7 +94,7 @@ notification naming the line. Every setting also works as a flag
 - **Split mode** (`split = true`): each half against its own screen edge.
 - **Auto-hide** (`auto_hide = true`): hidden on the base layer, shown on other
   layers and briefly after typing, with a `fade`.
-- **Look:** `style`, `crt`, `theme`, `key_colors`, `opacity`,
+- **Look:** `style`, `filter`, `theme`, `key_colors`, `opacity`,
   `background_opacity`, `show_header`, `tap_linger`.
 - **Symbols** (`key_symbols`, on by default): Space, Enter, Backspace, Shift,
   Meta, the arrows and media keys as icons instead of words, and layer keys
@@ -120,9 +121,16 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
 
-`crt = true` adds an old-monitor look over any style:
+## Filters
 
-![classic without and with the CRT filter](docs/images/crt.png)
+`filter = "…"` adds an effect over the whole picture, with any style (shown
+over `classic`):
+
+| | |
+|---|---|
+| ![crt](docs/images/filter-crt.png)<br>**`crt`**: scanlines, bloom and colour fringing | ![glow](docs/images/filter-glow.png)<br>**`glow`**: a soft halo of light |
+| ![halftone](docs/images/filter-halftone.png)<br>**`halftone`**: comic-print dots, with sharp labels | ![manga](docs/images/filter-manga.png)<br>**`manga`**: black ink and screentone on white paper |
+| ![foil](docs/images/filter-foil.png)<br>**`foil`**: holographic rainbow metal | ![glitch](docs/images/filter-glitch.png)<br>**`glitch`**: a short burst of glitches on each key press |
 
 ## Themes
 

@@ -12,6 +12,7 @@ const Board = @import("board.zig").Board;
 const history_mod = @import("history.zig");
 const layout_mod = @import("layout.zig");
 const render = @import("render.zig");
+const Filter = @import("filter.zig").Filter;
 const theme_mod = @import("theme.zig");
 const Theme = theme_mod.Theme;
 const time = @import("time.zig");
@@ -243,7 +244,12 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
         .status = get(scenario, "status").string,
         .theme = &theme,
         .show_header = get(scenario, "show_header").bool,
-        .crt = get(scenario, "crt").bool,
+        .filter = std.meta.stringToEnum(Filter, get(scenario, "filter").string).?,
+        // A glitch burst: [amount, seed].
+        .burst = if (scenario.object.get("burst")) |spec| .{
+            .amount = try std.fmt.parseFloat(f64, spec.array.items[0].string),
+            .seed = @intCast(spec.array.items[1].integer),
+        } else .{},
         .lever = try std.fmt.parseFloat(f64, get(scenario, "lever").string),
         .cache = &cache,
         .generation = 0,

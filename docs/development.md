@@ -28,7 +28,7 @@ At runtime it needs only the `wayland`, `cairo` and `sqlite` libraries.
 - `make check`: formatting (`zig fmt --check`) and the tests.
 - `make check-install`: installs into a scratch folder as a package would and
   checks every file lands, then uninstalls.
-- `make parity`: renders 191 scenarios (every board, style, theme, CRT, split
+- `make parity`: renders 210 scenarios (every board, style, theme, filter, split
   halves, key history, lever and fighter frames) and compares them pixel by
   pixel with stored references; see [`../parity/README.md`](../parity/README.md).
   The references aren't in git (they include game sprites and a personal
@@ -121,8 +121,9 @@ or a replug). `LIVE · 4 HID` means only key codes are coming in.
   kernel's slow closing of the input devices.
 - **Drawn once, copied per frame.** The keyboard is drawn once per layer,
   unlit and fully lit; each frame paints the unlit board and copies lit keys
-  over from the lit one. With `crt` on, only the areas that change are
-  filtered afresh. A frame costs about 0.12 ms (0.25–0.45 ms with `crt`).
+  over from the lit one. With a `filter` on, only the areas that change are
+  filtered afresh. A frame costs about 0.12 ms (0.25–0.45 ms with `crt`; the
+  pixel filters take a few milliseconds per changed key).
 - **Transparency rules mirror Oryx's.** A blank key on a higher layer falls
   through to the base layer, `KC_NO` disables a key, and a macro stored with
   a `KC_TRANSPARENT` code is still a macro.

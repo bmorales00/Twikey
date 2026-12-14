@@ -48,7 +48,7 @@ def scenario(name, board, **overrides):
         "panel_opacity": "0.25",
         "oryx_colors": False,
         "style": "classic",
-        "crt": False,
+        "filter": "none",
         "view": "full",
         "size": [1200, 600],
         "layer": 0,
@@ -75,7 +75,19 @@ add = scenarios.append
 for board in KEYS:
     for style in STYLES:
         for crt in (False, True):
-            add(scenario(f"{board}-{style}{'-crt' if crt else ''}", board, style=style, crt=crt))
+            add(scenario(f"{board}-{style}{'-crt' if crt else ''}", board, style=style,
+                         filter="crt" if crt else "none"))
+
+# The other filters, over a filled style and the see-through ghost, and a
+# split half; glitch at its press and settling.
+for name in ("glow", "halftone", "manga", "foil"):
+    for style in ("classic", "ghost", "neon"):
+        add(scenario(f"moonlander-{style}-{name}", "moonlander", style=style, filter=name))
+    add(scenario(f"moonlander-classic-{name}-left", "moonlander", filter=name, view="left", size=[600, 600]))
+for amount, seed in (("1.0", 1), ("0.4", 2)):
+    add(scenario(f"moonlander-classic-glitch-{amount.replace('.', '')}", "moonlander", filter="glitch",
+                 burst=[amount, seed]))
+add(scenario("moonlander-classic-glitch-idle", "moonlander", filter="glitch"))
 
 # Split halves, square windows.
 for board in KEYS:
@@ -88,7 +100,7 @@ for layer in (1, 2, 3):
     add(scenario(f"moonlander-layer{layer}", "moonlander", layer=layer,
                  status=f"PHYSICAL · Layer {layer}"))
 add(scenario("voyager-layer1", "voyager", layer=1, style="glass"))
-add(scenario("ergodox-ez-layer2-crt", "ergodox-ez", layer=2, crt=True))
+add(scenario("ergodox-ez-layer2-crt", "ergodox-ez", layer=2, filter="crt"))
 
 # No header.
 for board in KEYS:
@@ -129,7 +141,7 @@ for when, ms in (("settled", 0), ("sliding", 30), ("fading", 2900)):
                  history={"position": "top", "linger_ms": 3000, "typed": typed, "draw_at": ms}))
 add(scenario("voyager-history-bottom", "voyager", style="ghost",
              history={"position": "bottom", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
-add(scenario("ergodox-ez-history-bottom-crt", "ergodox-ez", crt=True,
+add(scenario("ergodox-ez-history-bottom-crt", "ergodox-ez", filter="crt",
              history={"position": "bottom", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
 add(scenario("moonlander-history-split", "moonlander", view="left", size=[600, 600],
              history={"position": "top", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
@@ -159,7 +171,7 @@ add(scenario("moonlander-fighter-hit", "moonlander", style="arcade",
              fighter=fighter([{"at": 5000, "call": "hit"}], 5150)))
 add(scenario("voyager-fighter-attack", "voyager", style="arcade",
              fighter=fighter(taps, 1750)))
-add(scenario("ergodox-ez-fighter-idle-crt", "ergodox-ez", style="arcade", crt=True,
+add(scenario("ergodox-ez-fighter-idle-crt", "ergodox-ez", style="arcade", filter="crt",
              fighter=fighter([], 450)))
 add(scenario("moonlander-fighter-split-right", "moonlander", style="arcade", view="right",
              size=[600, 600], fighter=fighter([], 350)))

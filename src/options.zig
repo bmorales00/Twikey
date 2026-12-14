@@ -7,6 +7,7 @@ const config = @import("config.zig");
 const history = @import("history.zig");
 const theme_mod = @import("theme.zig");
 const Style = @import("keyface.zig").Style;
+const Filter = @import("filter.zig").Filter;
 const Problem = @import("problem.zig").Problem;
 
 /// Set in build.zig.zon.
@@ -31,8 +32,12 @@ pub const help =
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft (default classic)
-    \\  crt BOOL                CRT filter over any style: scanlines, bloom, colour fringing,
-    \\                          vignette (default false)
+    \\  filter FILTER           none|crt|glow|halftone|manga|foil|glitch (default none): an effect
+    \\                          over the whole picture, with any style. crt: scanlines, bloom,
+    \\                          colour fringing; glow: a soft halo; halftone: comic-print dots;
+    \\                          manga: black ink and screentone on white paper; foil: holographic
+    \\                          rainbow metal; glitch: a short burst of glitches on each key press
+    \\  crt BOOL                The older form of filter = "crt" (default false)
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
     \\                          gruvbox; ghostty to follow Ghostty's theme; or a file of your own
     \\                          in ~/.config/twikey/themes/ (default keyboard)
@@ -122,7 +127,7 @@ pub const Options = struct {
     key_symbols: bool = true,
     split: bool = false,
     style: Style = .classic,
-    crt: bool = false,
+    filter: Filter = .none,
     theme: []const u8 = theme_mod.default_name,
     /// Draw Oryx key colours as they are, instead of the closest theme
     /// colour; null leaves it to the theme.
@@ -197,8 +202,18 @@ pub const Options = struct {
                 problem.set("expected one of {s}", .{Style.names});
                 return error.Invalid;
             };
+        } else if (eql(u8, key, "filter")) {
+            options.filter = std.meta.stringToEnum(Filter, value) orelse {
+                problem.set("expected one of {s}", .{Filter.names});
+                return error.Invalid;
+            };
         } else if (eql(u8, key, "crt")) {
-            options.crt = try config.parseBool(value, problem);
+            // Kept from 1.0, before `filter`: on picks CRT, off drops only CRT.
+            if (try config.parseBool(value, problem)) {
+                options.filter = .crt;
+            } else if (options.filter == .crt) {
+                options.filter = .none;
+            }
         } else if (eql(u8, key, "theme")) {
             options.theme = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "key_colors")) {
@@ -411,15 +426,16 @@ test "every setting --help lists is accepted" {
     const arena = state.allocator();
     // A typical value for each; a setting added to --help needs one here.
     const samples = [_][2][]const u8{
-        .{ "width", "800" },            .{ "height", "400" },             .{ "margin", "10" },
-        .{ "monitor", "DP-1" },         .{ "position", "top-left" },      .{ "split", "true" },
-        .{ "style", "neon" },           .{ "crt", "true" },               .{ "theme", "nord" },
-        .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },            .{ "background_opacity", "0.5" },
-        .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" }, .{ "hide_delay", "2" },
-        .{ "fade", "0" },               .{ "key_symbols", "false" },      .{ "tap_linger", "0.3" },
-        .{ "show_header", "false" },    .{ "key_history", "true" },       .{ "key_history_position", "bottom" },
-        .{ "key_history_linger", "5" }, .{ "layer", "1" },                .{ "layout_db", "/tmp/keymapp.sqlite3" },
-        .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },   .{ "arcade_palette", "ken:2, theme" },
+        .{ "width", "800" },                      .{ "height", "400" },           .{ "margin", "10" },
+        .{ "monitor", "DP-1" },                   .{ "position", "top-left" },    .{ "split", "true" },
+        .{ "style", "neon" },                     .{ "crt", "true" },             .{ "filter", "manga" },
+        .{ "theme", "nord" },                     .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },
+        .{ "background_opacity", "0.5" },         .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" },
+        .{ "hide_delay", "2" },                   .{ "fade", "0" },               .{ "key_symbols", "false" },
+        .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },    .{ "key_history", "true" },
+        .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" }, .{ "layer", "1" },
+        .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },
+        .{ "arcade_palette", "ken:2, theme" },
     };
     const listed = try helpSettings(arena);
     try std.testing.expect(listed.len >= samples.len);
@@ -488,23 +504,39 @@ test "flags override the config file" {
     try std.testing.expectEqualStrings("invalid --colour; use --help: unknown setting `colour`", problem.message());
 }
 
-test "--help and the example config list every style, in order" {
+test "--help and the example config list every style and filter, in order" {
     const io = std.testing.io;
     var state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer state.deinit();
     const arena = state.allocator();
-    // --help: "classic|outline|…" across two lines, then "(default classic)".
-    const start = std.mem.indexOf(u8, help, "  style STYLE").? + "  style STYLE".len;
-    const end = std.mem.indexOfPos(u8, help, start, "(default").?;
-    var from_help: std.ArrayList(u8) = .empty;
-    var words = std.mem.tokenizeAny(u8, help[start..end], "| \n");
-    while (words.next()) |word| try from_help.print(arena, "{s}{s}", .{ if (from_help.items.len > 0) ", " else "", word });
-    try std.testing.expectEqualStrings(Style.names, from_help.items);
-    // config.example.toml: the comment on the `style =` line. Tests run from
-    // the repository's root.
+    // Tests run from the repository's root.
     const example = try Io.Dir.cwd().readFileAlloc(io, "config.example.toml", arena, .limited(1 << 16));
-    const line_start = std.mem.indexOf(u8, example, "# style =").?;
-    const line = example[line_start..std.mem.indexOfScalarPos(u8, example, line_start, '\n').?];
-    const comment = line[std.mem.lastIndexOf(u8, line, "# ").? + 2 ..];
-    try std.testing.expectEqualStrings(Style.names, comment);
+    for ([_][2][]const u8{ .{ "style STYLE", Style.names }, .{ "filter FILTER", Filter.names } }) |setting| {
+        // --help: "classic|outline|…", maybe across lines, then "(default …".
+        const start = std.mem.indexOf(u8, help, setting[0]).? + setting[0].len;
+        const end = std.mem.indexOfPos(u8, help, start, "(default").?;
+        var from_help: std.ArrayList(u8) = .empty;
+        var words = std.mem.tokenizeAny(u8, help[start..end], "| \n");
+        while (words.next()) |word| try from_help.print(arena, "{s}{s}", .{ if (from_help.items.len > 0) ", " else "", word });
+        try std.testing.expectEqualStrings(setting[1], from_help.items);
+        // config.example.toml: the comment on the setting's line.
+        const name = setting[0][0..std.mem.indexOfScalar(u8, setting[0], ' ').?];
+        const line_start = std.mem.indexOf(u8, example, try std.fmt.allocPrint(arena, "# {s} =", .{name})).?;
+        const line = example[line_start..std.mem.indexOfScalarPos(u8, example, line_start, '\n').?];
+        const comment = line[std.mem.lastIndexOf(u8, line, "# ").? + 2 ..];
+        try std.testing.expectEqualStrings(setting[1], comment);
+    }
+}
+
+test "crt = true is the older form of filter = \"crt\"" {
+    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "" };
+    var problem: Problem = .{};
+    try options.set("crt", "true", &problem);
+    try std.testing.expectEqual(Filter.crt, options.filter);
+    try options.set("crt", "false", &problem);
+    try std.testing.expectEqual(Filter.none, options.filter);
+    // Off leaves another filter alone, wherever the line is.
+    try options.set("filter", "manga", &problem);
+    try options.set("crt", "false", &problem);
+    try std.testing.expectEqual(Filter.manga, options.filter);
 }
