@@ -6,23 +6,7 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- The `neon2` style: neon, fainter until a key is pressed, with ghost2's
-  ripple of light spreading from each press.
-- Layer keys show a layer icon (two stacked rhombuses, as in Keymapp) with
-  the layer's number in it, instead of `MO L1`; keys that toggle or switch
-  layers keep their kind (`TG`, `TO`, `OSL`, `DF`) in front. `key_symbols =
-  false` keeps the words.
-- Symbols for the keypad's arithmetic keys: + − × ÷ (`plus.png`,
-  `minus.png`, `multiply.png`, `divide.png` replace them). With
-  `key_symbols = false` they, and the keypad's dot, read `+ - * / .`
-  instead of `Kp Plus` and the like.
-- The install script and `make install` put an example config in
-  `share/twikey/config.example.toml`, for reading; Twikey still needs no
-  config file.
-
-## [1.0.0] - not yet released
+## [1.0.0] - 2026-12-13
 
 The first public release; release candidates: 1.0.0-rc.1.
 
@@ -33,10 +17,10 @@ The first public release; release candidates: 1.0.0-rc.1.
   picking the exact revision the keyboard runs.
 - Physical key positions and the active layer from Oryx's raw-HID reports,
   with key codes from evdev as the fallback.
-- 17 styles and a CRT filter, including `ghost2`, where a ripple of light
-  spreads from each press; themes (`keyboard` with your Oryx key colours,
-  Nord, Dracula, Gruvbox, Ghostty's, or your own files, which can be terminal
-  themes as they are).
+- 18 styles and a CRT filter, including `ghost2` and `neon2`, where a ripple
+  of light spreads from each press; themes (`keyboard` with your Oryx key
+  colours, Nord, Dracula, Gruvbox, Ghostty's, or your own files, which can be
+  terminal themes as they are).
 - Split mode, auto-hide with fades, tap afterglow, a key history row, modifier
   chips and a layer indicator.
 - `monitor` to pick a monitor; the overlay follows monitors as they come and
@@ -47,10 +31,12 @@ The first public release; release candidates: 1.0.0-rc.1.
   mistakes.
 - An optional arcade fighter played by typing, with `--import-character` to
   make characters from loose frames and Python tools for sprite sheets.
-- Symbols for keys like Space, Enter, Backspace, Shift, Meta, the arrows and
-  media keys (`key_symbols`, on by default), on the keyboard and in the key
-  history; any can be replaced by a PNG of your own in
-  `~/.config/twikey/symbols/`, drawn in the label's colour.
+- Symbols for keys like Space, Enter, Backspace, Shift, Meta, the arrows,
+  media keys and the keypad's + − × ÷ (`key_symbols`, on by default), on the
+  keyboard and in the key history; any can be replaced by a PNG of your own
+  in `~/.config/twikey/symbols/`, drawn in the label's colour. Layer keys
+  show a layer icon with the layer's number.
 - `--diagnose` and `--check-physical` for setup checks.
 - Prebuilt x86-64 binaries on each release, and an install script
-  (`install.sh`).
+  (`install.sh`). No config file is needed; an example is installed in
+  `share/twikey/config.example.toml`.
