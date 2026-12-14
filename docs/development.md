@@ -72,8 +72,8 @@ gradient backdrop. Re-run it after changing how a style or theme looks.
 ```text
 ZSA keyboard ─┬─ evdev ×4 (/dev/input/event*) ── key codes ─────────────┐
               └─ raw HID (/dev/hidraw*) ──────── key positions + layer ─┤
-Keymapp SQLite cache ── layout (read-only) ── inotify ──────────────────┤
-theme file ──────────── colours ──────────── inotify ──────────────────┤
+Keymapp's cache ─────── layout (read-only) ── inotify ──────────────────┤
+theme file ──────────── colours ───────────── inotify ──────────────────┤
 config.toml ─────────── settings ──────────── inotify ──────────────────┤
                                                                          ▼
           one thread: poll() → apply the event → draw if something changed
@@ -155,7 +155,7 @@ or a replug). `LIVE · 4 HID` means only key codes are coming in.
 | `wlr-layer-shell` protocol | Makes the surface an overlay: above other windows, anchored to screen edges, no keyboard focus | The standard protocol for panels and overlays; its XML is vendored in `protocols/` |
 | `viewporter` and `fractional-scale` protocols | Sharp drawing at fractional scales (1.25, 1.5…) | From the system's `wayland-protocols` |
 | `cairo` | All drawing, and reading and writing PNGs | Mature 2D vector drawing in software |
-| `sqlite3` | Read-only access to Keymapp's `keymapp.sqlite3` | The library SQLite itself ships |
+| `sqlite3` | Read-only access to older Keymapp's `keymapp.sqlite3` (current Keymapp caches JSON files) | The library SQLite itself ships |
 | Zig's standard library | JSON (the Oryx layout), files, the event loop's system calls | Nothing else needed |
 
 `wayland-scanner` turns each protocol's XML into C code at build time. evdev

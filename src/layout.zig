@@ -8,6 +8,7 @@ const Allocator = std.mem.Allocator;
 const Value = std.json.Value;
 const c = @import("c");
 const Board = @import("board.zig").Board;
+const config = @import("config.zig");
 const theme = @import("theme.zig");
 const symbols = @import("symbols.zig");
 const Color = theme.Color;
@@ -93,10 +94,11 @@ pub const Layout = struct {
     /// `firmware` (Oryx's `layout/revision` id), else the newest revision of
     /// that layout, else the newest of all (firmware not from Oryx, or a
     /// revision Keymapp never downloaded).
-    pub fn load(gpa: Allocator, io: Io, database: []const u8, board: ?Board, firmware: ?[]const u8, with_symbols: bool, problem: *Problem) !Layout {
-        const stat = Io.Dir.cwd().statFile(io, database, .{}) catch null;
-        if (stat == null or stat.?.kind != .file) {
-            problem.set("no Keymapp cache at {s}", .{database});
+    pub fn load(gpa: Allocator, io: Io, cache: Cache, board: ?Board, firmware: ?[]const u8, with_symbols: bool, problem: *Problem) !Layout {
+        const has_folder = config.isDir(io, cache.folder);
+        const has_database = config.isFile(io, cache.database);
+        if (!has_folder and !has_database) {
+            problem.set("no Keymapp cache in {s}", .{cache.folder});
             return error.NoCache;
         }
         // JSON trees live here until the chosen one has been copied out.
@@ -104,42 +106,20 @@ pub const Layout = struct {
         defer scratch.deinit();
         const arena = scratch.allocator();
 
-        const path = try arena.dupeSentinel(u8, database, 0);
-        var db: ?*c.sqlite3 = null;
-        defer _ = c.sqlite3_close(db);
-        if (c.sqlite3_open_v2(path, &db, c.SQLITE_OPEN_READONLY, null) != c.SQLITE_OK) {
-            problem.set("cannot open Keymapp database {s}: {s}", .{ database, std.mem.span(c.sqlite3_errmsg(db)) });
-            return error.Database;
-        }
-
-        // The flashed revision by its id alone: parsing every cached revision
+        // The flashed revision by its ids alone: parsing every cached revision
         // costs more than the rest of startup's reading together.
-        if (firmware) |id| {
-            if (std.mem.indexOfScalar(u8, id, '/')) |slash| {
-                const revision = id[slash + 1 ..];
-                var statement: ?*c.sqlite3_stmt = null;
-                defer _ = c.sqlite3_finalize(statement);
-                if (c.sqlite3_prepare_v2(db, "SELECT data FROM revision WHERE revisionId = ?1", -1, &statement, null) == c.SQLITE_OK and
-                    c.sqlite3_bind_text(statement, 1, revision.ptr, @intCast(revision.len), null) == c.SQLITE_OK and
-                    c.sqlite3_step(statement) == c.SQLITE_ROW)
-                {
-                    if (usable(arena, columnBytes(statement), board)) |layout| {
-                        return fromOryx(gpa, layout, firmware, with_symbols, problem);
-                    }
-                }
-            }
-        }
+        if (firmware) |id| if (std.mem.indexOfScalar(u8, id, '/')) |slash| {
+            const flashed = if (has_folder) cachedFile(io, arena, cache.folder, id[0..slash], id[slash + 1 ..], board) else null;
+            const found = flashed orelse if (has_database) databaseRevision(arena, cache.database, id[slash + 1 ..], board) else null;
+            if (found) |layout| return fromOryx(gpa, layout, firmware, with_symbols, problem);
+        };
 
         var candidates: std.ArrayList(Value) = .empty;
-        var statement: ?*c.sqlite3_stmt = null;
-        defer _ = c.sqlite3_finalize(statement);
-        if (c.sqlite3_prepare_v2(db, "SELECT data FROM revision", -1, &statement, null) != c.SQLITE_OK) {
-            problem.set("cannot read Keymapp database {s}: {s}", .{ database, std.mem.span(c.sqlite3_errmsg(db)) });
-            return error.Database;
-        }
-        while (c.sqlite3_step(statement) == c.SQLITE_ROW) {
-            if (usable(arena, columnBytes(statement), board)) |layout| try candidates.append(arena, layout);
-        }
+        if (has_folder) try cachedFiles(io, arena, cache.folder, board, &candidates);
+        if (has_database) databaseRevisions(arena, cache.database, board, &candidates, problem) catch |err| {
+            // Older Keymapp's cache only matters when there is no newer one.
+            if (!has_folder) return err;
+        };
         const layout = pickRevision(candidates.items, firmware) orelse {
             problem.set("Keymapp has no cached {s} layout", .{if (board) |known| known.name() else "ZSA keyboard"});
             return error.NoLayout;
@@ -353,15 +333,89 @@ fn columnBytes(statement: ?*c.sqlite3_stmt) []const u8 {
     return if (data) |bytes| bytes[0..len] else "";
 }
 
-/// The `layout` in a cached revision, if it is one of a supported board (the
+/// Where Keymapp caches layouts: newer Keymapp keeps one JSON file per
+/// revision in `folder` (`<layout>-<revision>.json`), older Keymapp a SQLite
+/// `database`. Either or both may be there.
+pub const Cache = struct { folder: []const u8, database: []const u8 };
+
+/// `layout` (Oryx's layout object), if it is one of a supported board (the
 /// connected one, if any) with layers.
-fn usable(arena: Allocator, bytes: []const u8, board: ?Board) ?Value {
-    const data = std.json.parseFromSliceLeaky(Value, arena, bytes, .{}) catch return null;
-    const layout = field(data, "layout") orelse return null;
+fn usable(layout: ?Value, board: ?Board) ?Value {
     const cached = Board.fromGeometry(string(field(layout, "geometry")) orelse "") orelse return null;
     if (board) |wanted| if (wanted != cached) return null;
     if (array(field(field(layout, "revision"), "layers")) == null) return null;
     return layout;
+}
+
+/// The layout in a JSON cache file, if usable.
+fn parseFile(io: Io, arena: Allocator, path: []const u8, board: ?Board) ?Value {
+    const bytes = Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(16 << 20)) catch return null;
+    return usable(std.json.parseFromSliceLeaky(Value, arena, bytes, .{}) catch return null, board);
+}
+
+/// The revision `revision` of layout `layout_id` from newer Keymapp's cache
+/// `folder`, if it is there and usable.
+fn cachedFile(io: Io, arena: Allocator, folder: []const u8, layout_id: []const u8, revision: []const u8, board: ?Board) ?Value {
+    const name = std.fmt.allocPrint(arena, "{s}-{s}.json", .{ layout_id, revision }) catch return null;
+    return parseFile(io, arena, std.fs.path.join(arena, &.{ folder, name }) catch return null, board);
+}
+
+/// Every usable layout in newer Keymapp's cache `folder`, added to `candidates`.
+fn cachedFiles(io: Io, arena: Allocator, folder: []const u8, board: ?Board, candidates: *std.ArrayList(Value)) !void {
+    var dir = Io.Dir.cwd().openDir(io, folder, .{ .iterate = true }) catch return;
+    defer dir.close(io);
+    var entries = dir.iterate();
+    while (entries.next(io) catch null) |entry| {
+        if (!std.mem.endsWith(u8, entry.name, ".json")) continue;
+        const path = try std.fs.path.join(arena, &.{ folder, entry.name });
+        if (parseFile(io, arena, path, board)) |layout| try candidates.append(arena, layout);
+    }
+}
+
+/// The layout in a row of older Keymapp's database, if usable.
+fn parseRow(arena: Allocator, statement: ?*c.sqlite3_stmt, board: ?Board) ?Value {
+    const data = std.json.parseFromSliceLeaky(Value, arena, columnBytes(statement), .{}) catch return null;
+    return usable(field(data, "layout"), board);
+}
+
+/// Opens older Keymapp's database read-only.
+fn openDatabase(arena: Allocator, database: []const u8, problem: *Problem) !?*c.sqlite3 {
+    var db: ?*c.sqlite3 = null;
+    if (c.sqlite3_open_v2(try arena.dupeSentinel(u8, database, 0), &db, c.SQLITE_OPEN_READONLY, null) != c.SQLITE_OK) {
+        problem.set("cannot open Keymapp database {s}: {s}", .{ database, std.mem.span(c.sqlite3_errmsg(db)) });
+        _ = c.sqlite3_close(db);
+        return error.Database;
+    }
+    return db;
+}
+
+/// Revision `revision` from older Keymapp's database, if it is there and
+/// usable.
+fn databaseRevision(arena: Allocator, database: []const u8, revision: []const u8, board: ?Board) ?Value {
+    var problem: Problem = .{};
+    const db = openDatabase(arena, database, &problem) catch return null;
+    defer _ = c.sqlite3_close(db);
+    var statement: ?*c.sqlite3_stmt = null;
+    defer _ = c.sqlite3_finalize(statement);
+    if (c.sqlite3_prepare_v2(db, "SELECT data FROM revision WHERE revisionId = ?1", -1, &statement, null) != c.SQLITE_OK or
+        c.sqlite3_bind_text(statement, 1, revision.ptr, @intCast(revision.len), null) != c.SQLITE_OK or
+        c.sqlite3_step(statement) != c.SQLITE_ROW) return null;
+    return parseRow(arena, statement, board);
+}
+
+/// Every usable layout in older Keymapp's database, added to `candidates`.
+fn databaseRevisions(arena: Allocator, database: []const u8, board: ?Board, candidates: *std.ArrayList(Value), problem: *Problem) !void {
+    const db = try openDatabase(arena, database, problem);
+    defer _ = c.sqlite3_close(db);
+    var statement: ?*c.sqlite3_stmt = null;
+    defer _ = c.sqlite3_finalize(statement);
+    if (c.sqlite3_prepare_v2(db, "SELECT data FROM revision", -1, &statement, null) != c.SQLITE_OK) {
+        problem.set("cannot read Keymapp database {s}: {s}", .{ database, std.mem.span(c.sqlite3_errmsg(db)) });
+        return error.Database;
+    }
+    while (c.sqlite3_step(statement) == c.SQLITE_ROW) {
+        if (parseRow(arena, statement, board)) |layout| try candidates.append(arena, layout);
+    }
 }
 
 /// The revision `firmware` names, else the newest of its layout, else the
@@ -934,4 +988,32 @@ test "the placeholder has every key of its board blank" {
             try std.testing.expectEqual(0, layout.key(3, index).codes.len);
         }
     }
+}
+
+test "newer Keymapp's cache folder: the flashed revision, else the newest" {
+    const io = std.testing.io;
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    // Two revisions of layout `lay`, each a Moonlander layer of blank keys.
+    var keys: std.ArrayList(u8) = .empty;
+    for (0..Board.moonlander.keyCount()) |index| try keys.appendSlice(arena, if (index == 0) "{}" else ",{}");
+    for ([_][2][]const u8{ .{ "old", "2026-01-01" }, .{ "new", "2026-02-01" } }) |revision| {
+        const json = try std.fmt.allocPrint(arena,
+            \\{{"title": "{s}", "hashId": "lay", "geometry": "moonlander", "revision": {{"hashId": "{s}",
+            \\"createdAt": "{s}", "layers": [{{"position": 0, "title": "Main", "keys": [{s}]}}]}}}}
+        , .{ revision[0], revision[0], revision[1], keys.items });
+        try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(arena, "lay-{s}.json", .{revision[0]}), .data = json });
+    }
+    const cache: Cache = .{ .folder = try tmp.dir.realPathFileAlloc(io, ".", arena), .database = "/nonexistent/keymapp.sqlite3" };
+    var problem: Problem = .{};
+    for ([_][2]?[]const u8{ .{ "lay/old", "old" }, .{ "lay/gone", "new" }, .{ null, "new" } }) |case| {
+        var layout = try Layout.load(std.testing.allocator, io, cache, .moonlander, case[0], false, &problem);
+        defer layout.deinit();
+        try std.testing.expectEqualStrings(case[1].?, layout.revision);
+    }
+    const missing: Cache = .{ .folder = "/nonexistent/layouts", .database = "/nonexistent/keymapp.sqlite3" };
+    try std.testing.expectError(error.NoCache, Layout.load(std.testing.allocator, io, missing, null, null, false, &problem));
 }

@@ -16,7 +16,8 @@ compositor lacks it, Twikey says so when it starts.
 ## Your layout, from Keymapp
 
 Twikey doesn't talk to Oryx: it reads the layout Keymapp keeps in its local
-cache (`~/.config/.keymapp/keymapp.sqlite3`), read-only. Install
+cache, read-only: `~/.cache/io.zsa.keymapp/layouts/` from current Keymapp,
+or `~/.config/.keymapp/keymapp.sqlite3` from older versions. Install
 [Keymapp](https://www.zsa.io/keymapp) and open it once with the keyboard
 connected, so it caches your layout. After that Keymapp doesn't need to run;
 you only need it again to flash a new layout, which is also when it caches

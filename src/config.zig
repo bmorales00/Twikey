@@ -20,6 +20,12 @@ pub fn dataDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8
     return xdgDir(arena, environ.get("XDG_DATA_HOME"), environ.get("HOME"), ".local/share", "twikey");
 }
 
+/// `$XDG_CACHE_HOME/io.zsa.keymapp/layouts`, by default
+/// `~/.cache/io.zsa.keymapp/layouts`: where newer Keymapp caches layouts.
+pub fn keymappCacheDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {
+    return xdgDir(arena, environ.get("XDG_CACHE_HOME"), environ.get("HOME"), ".cache", "io.zsa.keymapp/layouts");
+}
+
 /// `$XDG_CONFIG_HOME/autostart`, by default `~/.config/autostart`: what to
 /// start at login.
 pub fn autostartDir(arena: Allocator, environ: *const std.process.Environ.Map) !?[]u8 {

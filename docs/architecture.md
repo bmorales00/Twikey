@@ -7,7 +7,7 @@ parts of Zig that matter here are explained where they come up.
 
 Twikey is one Zig program (`src/`, about 8,000 lines) with three C libraries:
 `libwayland-client` to talk to the compositor, Cairo to draw, and SQLite to
-read Keymapp's cache. It runs on **one thread**: everything happens in
+read older Keymapp's cache. It runs on **one thread**: everything happens in
 `App.loop` in `src/app.zig`, which sleeps in `poll()` until something
 happens, handles it, and sleeps again.
 
@@ -46,7 +46,7 @@ Start with the small, self-contained ones.
 | `config.zig` | The `key = value` reader and the XDG folders. |
 | `theme.zig` | Themes: the built-in ones (`src/themes/`, compiled in with `@embedFile`), your own files, or Ghostty's; finding one by name and reading it. |
 | `board.zig` | What differs between Moonlander, Voyager and Ergodox EZ: USB ids, key matrix, key positions. |
-| `layout.zig` | The keyboard layout from Keymapp's SQLite cache: per layer, each key's labels, codes and colour. Data only, no drawing. |
+| `layout.zig` | The keyboard layout from Keymapp's cache (JSON files from current Keymapp, SQLite from older versions): per layer, each key's labels, codes and colour. Data only, no drawing. |
 | `history.zig` | The key history row's model: entries, slide-in, fade. |
 | `physical.zig` | Raw HID: finding the keyboard, Oryx's connect command, reading and decoding reports (`Link`, shared by the overlay and `--check-physical`). |
 | `input.zig` | evdev: finding the keyboard's input devices and reading `input_event` structs. |

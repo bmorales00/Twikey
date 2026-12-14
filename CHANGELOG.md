@@ -6,6 +6,12 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Layouts cached by current Keymapp (in `~/.cache/io.zsa.keymapp/layouts/`)
+  are read. Before, only older Keymapp's database was, so a layout flashed
+  with a newer Keymapp never showed up.
+
 ## [1.0.0] - 2026-12-13
 
 The first public release; release candidates: 1.0.0-rc.1.

@@ -55,7 +55,8 @@ pub const help =
     \\  key_history_linger SECONDS
     \\                          How long the row stays after the last key (default 3)
     \\  layer N                 Initial layer before the keyboard reports one
-    \\  layout_db PATH          Keymapp SQLite database
+    \\  layout_db PATH          Older Keymapp's SQLite cache (newer Keymapp's, in
+    \\                          ~/.cache/io.zsa.keymapp, is found by itself)
     \\
     \\Arcade style only (style = arcade; in split mode the lever is on the left
     \\half, the fighter on the right):
@@ -101,7 +102,10 @@ pub const Options = struct {
     /// The `monitor` setting; empty lets the compositor pick.
     monitor: []const u8 = "",
     initial_layer: i32 = 0,
+    /// Older Keymapp's SQLite cache.
     layout_db: []const u8,
+    /// Newer Keymapp's cache folder (`config.keymappCacheDir`); not a setting.
+    layout_cache: []const u8 = "",
     opacity: f64 = 1.0,
     background_opacity: f64 = 0.25,
     auto_hide: bool = false,
@@ -135,7 +139,11 @@ pub const Options = struct {
 
     pub fn init(arena: Allocator, environ: *const std.process.Environ.Map) !Options {
         const home = environ.get("HOME") orelse ".";
-        return .{ .arena = arena, .layout_db = try std.fs.path.join(arena, &.{ home, ".config/.keymapp/keymapp.sqlite3" }) };
+        return .{
+            .arena = arena,
+            .layout_db = try std.fs.path.join(arena, &.{ home, ".config/.keymapp/keymapp.sqlite3" }),
+            .layout_cache = try config.keymappCacheDir(arena, environ) orelse try std.fs.path.join(arena, &.{ home, ".cache/io.zsa.keymapp/layouts" }),
+        };
     }
 
     /// Applies one setting; `config.load` calls this for each line.

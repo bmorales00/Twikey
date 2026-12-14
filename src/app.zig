@@ -140,8 +140,14 @@ pub const App = struct {
     inotify_fd: c_int = -1,
     config_watch: Watch = .{},
     config_name: []const u8 = "",
+    /// Keymapp's caches: older Keymapp's database folder, newer Keymapp's
+    /// layouts folder (both reload the layout through `layout_watch`).
     layout_watch: Watch = .{},
-    keymapp_parent_watch: Watch = .{},
+    cache_wd: c_int = -1,
+    /// While newer Keymapp's folder doesn't exist yet: the nearest folder
+    /// above it, and the name of its child to wait for.
+    cache_appear_watch: Watch = .{},
+    cache_appear_name: []const u8 = "",
     /// The folder of the theme in use (Ghostty's config folder for
     /// `ghostty`), so edits to it show up live.
     theme_watch: Watch = .{},
@@ -273,7 +279,7 @@ pub const App = struct {
         var next: ?Instant = null;
         for ([_]?Instant{
             app.visibility_due,    app.fighter_due,      app.history_due,
-            app.config_watch.due,  app.layout_watch.due, app.keymapp_parent_watch.due,
+            app.config_watch.due,  app.layout_watch.due, app.cache_appear_watch.due,
             app.theme_watch.due,   app.input_watch.due,  app.dev_watch.due,
             app.symbols_watch.due,
         }) |due| {
@@ -299,7 +305,7 @@ pub const App = struct {
             }
         }.check;
         if (due(&app.config_watch.due, now)) app.reloadConfig();
-        if (due(&app.keymapp_parent_watch.due, now)) {
+        if (due(&app.cache_appear_watch.due, now)) {
             std.debug.print("Keymapp's folder appeared; restarting to watch it\n", .{});
             app.restart();
         }
@@ -810,15 +816,18 @@ pub const App = struct {
         app.inotify_fd = c.inotify_init1(c.IN_NONBLOCK | c.IN_CLOEXEC);
         if (app.inotify_fd < 0) return;
         const arena = app.arena;
-        // The layout database's folder, so SQLite journal renames are seen
-        // too. A folder that doesn't exist yet (Keymapp never ran) reports
-        // its own creation but nothing inside it, so watch its parent and
-        // restart once it appears: the new process watches the folder itself.
-        if (std.fs.path.dirname(app.options.layout_db)) |directory| {
-            app.layout_watch.wd = app.addWatch(directory);
-            if (!config.isDir(app.io, directory)) {
-                if (std.fs.path.dirname(directory)) |parent| app.keymapp_parent_watch.wd = app.addWatch(parent);
-            }
+        // Older Keymapp's database folder, so SQLite journal renames are
+        // seen too.
+        if (std.fs.path.dirname(app.options.layout_db)) |directory| app.layout_watch.wd = app.addWatch(directory);
+        // Newer Keymapp's layouts folder. One that doesn't exist yet (Keymapp
+        // never ran) reports its own creation but nothing inside it, so
+        // watch the nearest folder above it and restart once the next one
+        // down appears: the new process watches from there.
+        if (config.isDir(app.io, app.options.layout_cache)) {
+            app.cache_wd = app.addWatch(app.options.layout_cache);
+        } else if (nearestFolder(app.io, app.options.layout_cache)) |found| {
+            app.cache_appear_watch.wd = app.addWatch(found[0]);
+            app.cache_appear_name = found[1];
         }
         if (theme_mod.watchDir(app.io, arena, app.environ, app.options.theme)) |directory| app.theme_watch.wd = app.addWatch(directory);
         // Symbol pictures; the folder's appearing shows up in the config folder.
@@ -865,10 +874,8 @@ pub const App = struct {
                 }.set;
                 if (event.wd == app.config_watch.wd and std.mem.eql(u8, name, app.config_name)) later(&app.config_watch, settled);
                 if (event.wd == app.layout_watch.wd and std.mem.startsWith(u8, name, std.fs.path.basename(app.options.layout_db))) later(&app.layout_watch, settled);
-                if (event.wd == app.keymapp_parent_watch.wd) {
-                    const keymapp_dir = std.fs.path.dirname(app.options.layout_db) orelse "";
-                    if (std.mem.eql(u8, name, std.fs.path.basename(keymapp_dir))) later(&app.keymapp_parent_watch, settled);
-                }
+                if (event.wd == app.cache_wd and std.mem.endsWith(u8, name, ".json")) later(&app.layout_watch, settled);
+                if (event.wd == app.cache_appear_watch.wd and std.mem.eql(u8, name, app.cache_appear_name)) later(&app.cache_appear_watch, settled);
                 if (event.wd == app.theme_watch.wd) later(&app.theme_watch, settled);
                 if (event.wd == app.symbols_watch.wd) later(&app.symbols_watch, settled);
                 if (event.wd == app.config_watch.wd and std.mem.eql(u8, name, "symbols")) later(&app.symbols_watch, settled);
@@ -983,6 +990,17 @@ pub const App = struct {
     }
 };
 
+/// The nearest folder above `path` that exists, and the name of its child on
+/// the way down to `path`.
+fn nearestFolder(io: Io, path: []const u8) ?[2][]const u8 {
+    var child = path;
+    while (std.fs.path.dirname(child)) |parent| {
+        if (config.isDir(io, parent)) return .{ parent, std.fs.path.basename(child) };
+        child = parent;
+    }
+    return null;
+}
+
 /// Clears the release times in `times` that are `linger` or more before
 /// `now`.
 fn expire(times: []?Instant, now: Instant, linger: Duration) void {
@@ -1035,7 +1053,7 @@ pub fn seconds(value: f64) Duration {
 
 /// The cached layout for the connected keyboard (see `Layout.load`).
 pub fn loadLayout(gpa: Allocator, io: Io, options: *const Options, keyboard: ?physical.Keyboard, problem: *Problem) !Layout {
-    return Layout.load(gpa, io, options.layout_db, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, options.key_symbols, problem);
+    return Layout.load(gpa, io, .{ .folder = options.layout_cache, .database = options.layout_db }, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, options.key_symbols, problem);
 }
 
 /// The layout's title, board and revision, and whether the keyboard runs it.
