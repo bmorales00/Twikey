@@ -14,6 +14,9 @@ All notable changes to Twikey. The format follows
   the layer's number in it, instead of `MO L1`; keys that toggle or switch
   layers keep their kind (`TG`, `TO`, `OSL`, `DF`) in front. `key_symbols =
   false` keeps the words.
+- The install script and `make install` put an example config in
+  `share/twikey/config.example.toml`, for reading; Twikey still needs no
+  config file.
 
 ## [1.0.0] - not yet released
 

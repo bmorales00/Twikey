@@ -1,7 +1,7 @@
-# Twikey settings. Copy this file to ~/.config/twikey/config.toml and remove
-# the # in front of anything you want to change; the values shown are the
-# defaults. Saving applies it to the running overlay. `twikey --help` lists
-# every setting.
+# Twikey settings. Twikey needs no config file; to change something, copy
+# this file to ~/.config/twikey/config.toml and remove the # in front of what
+# you want to change. The values shown are the defaults. Saving applies it to
+# the running overlay. `twikey --help` lists every setting.
 
 # width = 780
 # height = 390                 # the keyboard is about 2:1

@@ -36,6 +36,7 @@ check-install:
 	test -x $(INSTALL_CHECK)/usr/bin/twikey
 	test -f $(INSTALL_CHECK)/usr/share/icons/hicolor/scalable/apps/twikey.svg
 	test -f $(INSTALL_CHECK)/usr/share/twikey/symbols/README.md
+	test -f $(INSTALL_CHECK)/usr/share/twikey/config.example.toml
 	grep -qx 'Exec=/usr/bin/twikey --toggle' $(INSTALL_CHECK)/usr/share/applications/twikey.desktop
 	$(INSTALL_CHECK)/usr/bin/twikey --version
 	$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
@@ -76,8 +77,9 @@ launcher:
 	sed 's|@BIN@|$(CURDIR)/twikey|g' twikey.desktop.in > "$(DATA)/applications/twikey.desktop"
 	-update-desktop-database "$(DATA)/applications"
 
-# The binary, launcher entry, icon and default symbol pictures, under PREFIX.
-# The binary finds the pictures at ../share/twikey/symbols beside it.
+# The binary, launcher entry, icon, default symbol pictures and the example
+# config, under PREFIX. The binary finds the pictures at
+# ../share/twikey/symbols beside it; the example is only for reading.
 install:
 	$(ZIG_BUILD)
 	install -Dm755 zig-out/bin/twikey "$(BINDIR)/twikey"
@@ -85,11 +87,13 @@ install:
 	install -d "$(SHAREDIR)/applications"
 	sed 's|@BIN@|$(PREFIX)/bin/twikey|g' twikey.desktop.in > "$(SHAREDIR)/applications/twikey.desktop"
 	install -Dm644 -t "$(SHAREDIR)/twikey/symbols" $(SYMBOLS)
+	install -Dm644 config.example.toml "$(SHAREDIR)/twikey/config.example.toml"
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 uninstall:
 	rm -f "$(BINDIR)/twikey" "$(SHAREDIR)/applications/twikey.desktop" \
-		"$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg"
+		"$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg" \
+		"$(SHAREDIR)/twikey/config.example.toml"
 	rm -f $(addprefix "$(SHAREDIR)/twikey/symbols/",$(notdir $(SYMBOLS)))
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 

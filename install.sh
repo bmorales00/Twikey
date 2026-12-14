@@ -4,8 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/bmorales00/Twikey/master/install.sh | sh
 #
 # It downloads the release tarball from GitHub, checks it against its
-# published SHA-256, and installs the binary, the app-launcher entry and the
-# icon. Run it again to update; pass --uninstall to remove it all.
+# published SHA-256, and installs the binary, the app-launcher entry, the
+# icon, default symbol pictures and an example config (for reading; Twikey
+# needs no config file). Run it again to update; pass --uninstall to remove it all.
 #
 #   TWIKEY_VERSION=v1.0.0   install that release instead of the latest
 #   PREFIX=/some/where      install there instead of ~/.local
@@ -20,12 +21,13 @@ entry="$data/applications/twikey.desktop"
 icon="$data/icons/hicolor/scalable/apps/twikey.svg"
 # Default symbol pictures, where the binary looks: ../share/twikey/symbols.
 pictures="$prefix/share/twikey/symbols"
+example="$prefix/share/twikey/config.example.toml"
 
 say() { printf '%s\n' "$*"; }
 fail() { say "twikey install: $*" >&2; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
-    rm -f "$binary" "$entry" "$icon" "$pictures"/*.png "$pictures/README.md"
+    rm -f "$binary" "$entry" "$icon" "$pictures"/*.png "$pictures/README.md" "$example"
     command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true
     say "Twikey removed. Your settings in ~/.config/twikey are left as they are."
     exit 0
@@ -65,6 +67,7 @@ install -Dm644 "$unpacked/twikey.svg" "$icon"
 for file in "$unpacked"/symbols/*; do
     [ -e "$file" ] && install -Dm644 "$file" "$pictures/${file##*/}"
 done
+install -Dm644 "$unpacked/config.example.toml" "$example"
 mkdir -p "$(dirname "$entry")"
 sed "s|@BIN@|$binary|g" "$unpacked/twikey.desktop.in" > "$entry"
 command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true
