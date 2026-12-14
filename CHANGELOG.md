@@ -6,6 +6,8 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
 ### Changed
 
 - The keypad's + - * / keys show their characters, as Keymapp does, instead
