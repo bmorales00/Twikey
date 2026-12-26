@@ -85,6 +85,24 @@ pub const Style = enum {
     }
 };
 
+/// The `ghost` setting: whether keys show only while pressed, in any style.
+pub const Ghost = enum {
+    off,
+    /// Nothing until pressed; no panel either.
+    on,
+    /// Like on, and each press sends a ripple across the keys around it.
+    ripple,
+
+    pub const names = "off, on, ripple";
+
+    /// Also takes true and false, as the other switches do.
+    pub fn parse(value: []const u8) ?Ghost {
+        if (std.mem.eql(u8, value, "true")) return .on;
+        if (std.mem.eql(u8, value, "false")) return .off;
+        return std.meta.stringToEnum(Ghost, value);
+    }
+};
+
 /// A key placed on the canvas: centre-relative box (top-left corner, size)
 /// before rotating by `angle` about its centre.
 pub const KeyShape = struct {

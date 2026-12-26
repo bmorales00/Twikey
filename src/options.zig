@@ -7,6 +7,7 @@ const config = @import("config.zig");
 const history = @import("history.zig");
 const theme_mod = @import("theme.zig");
 const Style = @import("keyface.zig").Style;
+const Ghost = @import("keyface.zig").Ghost;
 const Filter = @import("filter.zig").Filter;
 const Problem = @import("problem.zig").Problem;
 
@@ -39,6 +40,9 @@ pub const help =
     \\                          manga: black ink and screentone on white paper; foil: holographic
     \\                          rainbow metal; glitch: a short burst of glitches on each key press
     \\  crt BOOL                The older form of filter = "crt" (default false)
+    \\  ghost GHOST             off|on|ripple (default off): keys show only while pressed, in any
+    \\                          style, and the panel is hidden; ripple also sends a ripple of light
+    \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
     \\                          gruvbox, grimoire; ghostty to follow Ghostty's theme; or a file of your own
     \\                          in ~/.config/twikey/themes/ (default keyboard)
@@ -130,6 +134,7 @@ pub const Options = struct {
     split: bool = false,
     style: Style = .classic,
     filter: Filter = .none,
+    ghost: Ghost = .off,
     theme: []const u8 = theme_mod.default_name,
     /// Draw Oryx key colours as they are, instead of the closest theme
     /// colour; null leaves it to the theme.
@@ -202,6 +207,11 @@ pub const Options = struct {
         } else if (eql(u8, key, "style")) {
             options.style = Style.parse(value) orelse {
                 problem.set("expected one of {s}", .{Style.names});
+                return error.Invalid;
+            };
+        } else if (eql(u8, key, "ghost")) {
+            options.ghost = Ghost.parse(value) orelse {
+                problem.set("expected one of {s}", .{Ghost.names});
                 return error.Invalid;
             };
         } else if (eql(u8, key, "filter")) {
@@ -325,6 +335,11 @@ pub const Options = struct {
         return options;
     }
 
+    /// Whether presses send ripples across the keys.
+    pub fn ripples(options: *const Options) bool {
+        return options.style.ripples() or options.ghost == .ripple;
+    }
+
     fn validate(options: *const Options, problem: *Problem) !void {
         if (options.width < 320 or options.height < 160) {
             problem.set("minimum size is 320x160", .{});
@@ -437,7 +452,7 @@ test "every setting --help lists is accepted" {
         .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },    .{ "key_history", "true" },
         .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" }, .{ "layer", "1" },
         .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },
-        .{ "arcade_palette", "ken:2, theme" },
+        .{ "arcade_palette", "ken:2, theme" },    .{ "ghost", "ripple" },
     };
     const listed = try helpSettings(arena);
     try std.testing.expect(listed.len >= samples.len);
@@ -513,7 +528,7 @@ test "--help and the example config list every style and filter, in order" {
     const arena = state.allocator();
     // Tests run from the repository's root.
     const example = try Io.Dir.cwd().readFileAlloc(io, "config.example.toml", arena, .limited(1 << 16));
-    for ([_][2][]const u8{ .{ "style STYLE", Style.names }, .{ "filter FILTER", Filter.names } }) |setting| {
+    for ([_][2][]const u8{ .{ "style STYLE", Style.names }, .{ "filter FILTER", Filter.names }, .{ "ghost GHOST", Ghost.names } }) |setting| {
         // --help: "classic|outline|…", maybe across lines, then "(default …".
         const start = std.mem.indexOf(u8, help, setting[0]).? + setting[0].len;
         const end = std.mem.indexOfPos(u8, help, start, "(default").?;

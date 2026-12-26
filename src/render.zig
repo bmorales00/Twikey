@@ -230,6 +230,8 @@ pub const Frame = struct {
     show_header: bool,
     /// The filter over the finished picture.
     filter: Filter,
+    /// Whether keys show only while pressed.
+    ghost: keyface.Ghost = .off,
     /// The glitch filter's burst from the latest press.
     burst: filter_mod.Burst = .{},
     /// Grimoire only: how long ago the layer was entered, while its name is
@@ -326,7 +328,12 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     for (all_shapes) |shape| {
         const visual = layout.key(frame.layer, shape.index);
         var intensity = highlights.intensity(shape.index, visual.codes.slice());
-        if (frame.style.ripples()) intensity = @max(intensity, rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
+        if (frame.style.ripples() or frame.ghost == .ripple) {
+            // A ripple through solid key faces is much louder than through
+            // the soft glow of the styles made for it.
+            const loudness: f64 = if (frame.style.ripples() or frame.style == .ghost) 1.0 else 0.6;
+            intensity = @max(intensity, loudness * rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
+        }
         if (intensity > 0.0) {
             lit_store[lit_count] = .{ .shape = shape, .intensity = intensity };
             lit_count += 1;
@@ -461,7 +468,7 @@ const Changing = struct {
         if (lit_board) |board| {
             for (changing.lit) |entry| {
                 if (frame.style == .grimoire and entry.intensity < 1.0) {
-                    keyface.drawDyingEmber(cr, entry.shape, frame.layout.key(frame.layer, entry.shape.index), entry.intensity, frame.theme);
+                    drawEmber(cr, entry.shape, frame.layout.key(frame.layer, entry.shape.index), entry.intensity, frame.theme, frame.ghost);
                 } else {
                     paintLitKey(cr, board, changing.place, entry.shape, entry.intensity);
                 }
@@ -779,7 +786,9 @@ const Lighting = union(enum) {
 /// The panel, the keys lit by `lighting`, and the layer dot.
 fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighting) void {
     const theme = frame.theme;
-    if (frame.style == .grimoire) {
+    if (frame.ghost != .off) {
+        // Nothing but what is pressed: no panel.
+    } else if (frame.style == .grimoire) {
         drawPage(cr, frame, region);
     } else {
         roundedRectangle(cr, region.x + 8.0, region.y + 8.0, region.width - 16.0, region.height - 16.0, 24.0);
@@ -787,7 +796,7 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
         c.cairo_fill(cr);
     }
     for (shapes(frame.layout.board)) |shape| {
-        drawKey(cr, shape, frame.layout.key(frame.layer, shape.index), lighting.of(shape.index), theme, frame.style);
+        drawKey(cr, shape, frame.layout.key(frame.layer, shape.index), lighting.of(shape.index), theme, frame.style, frame.ghost);
     }
     if (layerColor(frame.layout, frame.layer, theme)) |color| {
         // In split mode each half shows the dot near its inner edge.
@@ -1430,10 +1439,24 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
     }
 }
 
+/// A released grimoire key's dying ember. In ghost mode there is no unlit key
+/// under it, so its slot is drawn too, and all of it fades away at the end.
+fn drawEmber(cr: *c.cairo_t, shape: KeyShape, key: *const Key, heat: f64, theme: *const Theme, ghost: keyface.Ghost) void {
+    if (ghost == .off) return keyface.drawDyingEmber(cr, shape, key, heat, theme);
+    c.cairo_save(cr);
+    clipAround(cr, shape);
+    c.cairo_push_group(cr);
+    keyface.drawKeyFace(cr, shape, key, false, theme, .grimoire);
+    keyface.drawDyingEmber(cr, shape, key, heat, theme);
+    c.cairo_pop_group_to_source(cr);
+    c.cairo_paint_with_alpha(cr, @min(heat * 2.0, 1.0));
+    c.cairo_restore(cr);
+}
+
 /// A key on the board: unlit, with its lit face over it at `intensity`.
-fn drawKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, intensity: f64, theme: *const Theme, style: Style) void {
-    if (intensity < 1.0) keyface.drawKeyFace(cr, shape, key, false, theme, style);
-    if (style == .grimoire and intensity > 0.0 and intensity < 1.0) return keyface.drawDyingEmber(cr, shape, key, intensity, theme);
+fn drawKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, intensity: f64, theme: *const Theme, style: Style, ghost: keyface.Ghost) void {
+    if (intensity < 1.0 and ghost == .off) keyface.drawKeyFace(cr, shape, key, false, theme, style);
+    if (style == .grimoire and intensity > 0.0 and intensity < 1.0) return drawEmber(cr, shape, key, intensity, theme, ghost);
     if (intensity > 0.0) drawFaceAt(cr, shape, key, true, intensity, theme, style);
 }
 
@@ -1443,6 +1466,48 @@ fn clipAround(cr: *c.cairo_t, shape: KeyShape) void {
     const bounds = shapeBounds(shape);
     c.cairo_rectangle(cr, bounds.x, bounds.y, bounds.width, bounds.height);
     c.cairo_clip(cr);
+}
+
+test "in ghost mode an idle board is empty in every style, and a press isn't" {
+    var layout = try Layout.placeholder(std.testing.allocator, .moonlander);
+    defer layout.deinit();
+    const theme: Theme = .{};
+    const held: Held = .{};
+    const released: Released = .{};
+    for (std.enums.values(Style)) |style| {
+        for ([_]bool{ false, true }) |press| {
+            var keys: KeySet = .empty;
+            if (press) keys.set(9);
+            var cache: ?BoardCache = null;
+            defer if (cache) |*built| built.deinit();
+            const frame: Frame = .{
+                .view = .full,
+                .style = style,
+                .layout = &layout,
+                .layer = 0,
+                .highlights = .{ .output_codes = &held, .physical_keys = &keys, .released = &released, .linger = .ms(150), .now = .{ .ns = 0 } },
+                .status = "",
+                .theme = &theme,
+                .show_header = false,
+                .filter = .none,
+                .ghost = .on,
+                .lever = 0.0,
+                .cache = &cache,
+                .generation = 0,
+                .fighter = null,
+                .history = null,
+            };
+            const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, 400, 200).?;
+            defer c.cairo_surface_destroy(surface);
+            const cr = c.cairo_create(surface).?;
+            render(cr, .{ 400, 200 }, &frame);
+            c.cairo_destroy(cr);
+            c.cairo_surface_flush(surface);
+            const size: usize = @intCast(c.cairo_image_surface_get_stride(surface) * 200);
+            const empty = std.mem.allEqual(u8, c.cairo_image_surface_get_data(surface)[0..size], 0);
+            try std.testing.expectEqual(!press, empty);
+        }
+    }
 }
 
 test "a layer's name covers no key on any board, split or not" {

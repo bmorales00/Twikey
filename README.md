@@ -94,6 +94,8 @@ notification naming the line. Every setting also works as a flag
 - **Split mode** (`split = true`): each half against its own screen edge.
 - **Auto-hide** (`auto_hide = true`): hidden on the base layer, shown on other
   layers and briefly after typing, with a `fade`.
+- **Ghost mode** (`ghost = "on"`): in any style, keys show only while pressed,
+  without the panel. `"ripple"` adds a ripple of light around each press.
 - **Look:** `style`, `filter`, `theme`, `key_colors`, `opacity`,
   `background_opacity`, `show_header`, `tap_linger`.
 - **Symbols** (`key_symbols`, on by default): Space, Enter, Backspace, Shift,

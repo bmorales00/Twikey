@@ -451,7 +451,7 @@ pub const App = struct {
         if (first_press and !app.physical_connected) app.notePress();
         // Without physical reports, a ripple starts from the first key on
         // the layer that sends the code.
-        if (first_press and !app.physical_connected and app.options.style.ripples()) {
+        if (first_press and !app.physical_connected and app.options.ripples()) {
             for (app.layout.layer(app.active_layer).keys, 0..) |*key, index| {
                 if (key.codes.contains(code)) {
                     app.startRipple(index);
@@ -471,7 +471,7 @@ pub const App = struct {
     /// A ripple from key `index`, with the ghost2 and neon2 styles: in a
     /// free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
-        if (!app.options.style.ripples()) return;
+        if (!app.options.ripples()) return;
         var slot: usize = 0;
         for (app.ripples, 0..) |ripple, candidate| {
             const taken = ripple orelse {
@@ -816,6 +816,7 @@ pub const App = struct {
             .theme = &app.theme,
             .show_header = app.options.show_header,
             .filter = app.options.filter,
+            .ghost = app.options.ghost,
             .burst = app.burst(now),
             .area = app.areaAge(now),
             .lever = app.leverAmount(now),

@@ -17,6 +17,8 @@ All notable changes to Twikey. The format follows
   pressed keys that burn like embers; and a `grimoire` theme in its colours.
   Its font, Almendra (SIL Open Font License), is built in. Released keys die
   down like embers, and entering a layer shows its name.
+- `ghost`: keys show only while pressed, in any style (`on`), with a ripple
+  of light around each press if you like (`ripple`).
 
 ### Changed
 
