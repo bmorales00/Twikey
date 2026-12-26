@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **18 styles**, 6 filters (CRT, glow, halftone, manga, foil and glitch),
+- **19 styles**, 6 filters (CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.

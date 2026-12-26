@@ -13,6 +13,8 @@ All notable changes to Twikey. The format follows
   labels), `manga` (black ink and screentone on white paper), `foil`
   (holographic rainbow metal) and `glitch` (a short burst of glitches on each
   key press).
+- `style = "grimoire"`: a dark-fantasy spellbook, with crooked gold frames and
+  pressed keys that burn like embers; and a `grimoire` theme in its colours.
 
 ### Changed
 

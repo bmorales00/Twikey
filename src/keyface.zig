@@ -1,4 +1,4 @@
-//! One key drawn in one of the 18 styles: its face, then its labels.
+//! One key drawn in one of the 19 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -57,6 +57,9 @@ pub const Style = enum {
     aurora,
     /// Neumorphism: keys softly raised from the surface; pressed ones sink.
     soft,
+    /// A spellbook page: thin, slightly crooked double gold frames around
+    /// midnight keys; a pressed key burns like an ember, dithered at its edge.
+    grimoire,
 
     /// "classic, outline, …", for messages.
     pub const names = blk: {
@@ -243,7 +246,7 @@ pub fn fontSize(text: []const u8, sizes: [3]f64) f64 {
 /// The font family a style's labels use.
 pub fn labelFamily(style: Style) [:0]const u8 {
     return switch (style) {
-        .terminal, .blueprint, .retro => "monospace",
+        .terminal, .blueprint, .retro, .grimoire => "monospace",
         else => "sans-serif",
     };
 }
@@ -486,6 +489,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             }
             c.cairo_stroke(cr);
         },
+        .grimoire => drawGrimoire(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .soft => drawSoft(cr, shape, pressed, mapped, faded, theme),
         .glass => {
             c.cairo_new_path(cr);
@@ -718,6 +722,139 @@ fn drawSoft(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, faded:
     }
 }
 
+/// A box whose corners sit up to a unit off square, the same way every time
+/// for the same `seed`, as if ruled by hand.
+pub fn crookedBox(cr: *c.cairo_t, x: f64, y: f64, width: f64, height: f64, seed: usize) void {
+    c.cairo_new_sub_path(cr);
+    const corners = [4][2]f64{ .{ x, y }, .{ x + width, y }, .{ x + width, y + height }, .{ x, y + height } };
+    for (corners, 0..) |corner, index| {
+        const bits = (seed *% 2654435761 +% index *% 40503) >> 7;
+        const dx = @as(f64, @floatFromInt(bits % 5)) * 0.5 - 1.0;
+        const dy = @as(f64, @floatFromInt(bits / 5 % 5)) * 0.5 - 1.0;
+        c.cairo_line_to(cr, corner[0] + dx, corner[1] + dy);
+    }
+    c.cairo_close_path(cr);
+}
+
+/// A small filled diamond, the ornament on grimoire's frames.
+pub fn diamond(cr: *c.cairo_t, x: f64, y: f64, radius: f64) void {
+    c.cairo_move_to(cr, x, y - radius);
+    c.cairo_line_to(cr, x + radius, y);
+    c.cairo_line_to(cr, x, y + radius);
+    c.cairo_line_to(cr, x - radius, y);
+    c.cairo_close_path(cr);
+    c.cairo_fill(cr);
+}
+
+/// Ordered dithering: how much ink a cell needs before it is filled.
+const bayer = [4][4]f64{ .{ 0, 8, 2, 10 }, .{ 12, 4, 14, 6 }, .{ 3, 11, 1, 9 }, .{ 15, 7, 13, 5 } };
+
+/// Fills the inside of a key with dithered cells: `ink` says how much, 0 to
+/// 1, at a spot given as (across, down) from the centre, each -1 to 1.
+fn ditherInside(cr: *c.cairo_t, shape: KeyShape, color: Color, comptime ink: fn (f64, f64) f64) void {
+    const cell: f64 = 1.6;
+    const inset: f64 = 3.0;
+    const columns: usize = @intFromFloat((shape.width - inset * 2.0) / cell);
+    const rows: usize = @intFromFloat((shape.height - inset * 2.0) / cell);
+    // Centred, so the pattern sits evenly inside the frame.
+    const left = (shape.width - @as(f64, @floatFromInt(columns)) * cell) / 2.0;
+    const top = (shape.height - @as(f64, @floatFromInt(rows)) * cell) / 2.0;
+    for (0..rows) |row| {
+        const y = top + @as(f64, @floatFromInt(row)) * cell;
+        for (0..columns) |column| {
+            const x = left + @as(f64, @floatFromInt(column)) * cell;
+            const amount = ink((x + cell / 2.0) / shape.width * 2.0 - 1.0, (y + cell / 2.0) / shape.height * 2.0 - 1.0);
+            if (amount * 16.0 > bayer[row % 4][column % 4] + 0.5) c.cairo_rectangle(cr, x, y, cell, cell);
+        }
+    }
+    setColor(cr, color, 1.0);
+    c.cairo_fill(cr);
+}
+
+/// The ember: solid in the middle, breaking up towards the corners.
+fn emberInk(x: f64, y: f64) f64 {
+    return (1.3 - std.math.hypot(x, y)) / 0.5;
+}
+
+/// The hotter heart of the ember.
+fn coreInk(x: f64, y: f64) f64 {
+    return (0.72 - std.math.hypot(x, y)) / 0.5;
+}
+
+/// Dusk gathering at the foot of an unpressed key.
+fn duskInk(_: f64, y: f64) f64 {
+    return (y - 0.25) * 0.75;
+}
+
+fn luma(color: Color) f64 {
+    return 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
+}
+
+/// `color`, moved towards the foreground as far as a label in the background
+/// colour needs to read on it (a grey theme's accents are close to both).
+fn legible(color: Color, theme: *const Theme) Color {
+    const contrast = @abs(luma(color) - luma(theme.background));
+    const most = @max(@abs(luma(theme.foreground) - luma(theme.background)), 0.01);
+    return mix(color, theme.foreground, std.math.clamp((0.42 - contrast) / most, 0.0, 1.0));
+}
+
+/// A spellbook slot: a double gold frame, a bar in the key's Oryx colour
+/// along the bottom, and an ember inside when pressed.
+fn drawGrimoire(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme) void {
+    const width = shape.width;
+    const height = shape.height;
+    c.cairo_new_path(cr);
+    c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
+    c.cairo_set_line_join(cr, c.CAIRO_LINE_JOIN_MITER);
+    crookedBox(cr, 1.0, 1.0, width - 2.0, height - 2.0, shape.index);
+    setColor(cr, if (mapped) theme.black else theme.dim, if (mapped) byState(mapped, faded, 0.0, 0.5, 0.85) else 0.35);
+    c.cairo_fill(cr);
+    if (pressed) {
+        const ember = legible(if (has_glow) accent else theme.cyan, theme);
+        ditherInside(cr, shape, ember, emberInk);
+        ditherInside(cr, shape, mix(ember, theme.foreground, 0.4), coreInk);
+    } else if (mapped and !faded) {
+        ditherInside(cr, shape, mix(theme.black, theme.dim, 0.55), duskInk);
+    }
+    // The frame: a bright line and a fainter one inside it.
+    const strength = if (pressed) 1.0 else byState(mapped, faded, 0.22, 0.35, 0.9);
+    const gold = if (pressed) mix(theme.yellow, theme.foreground, 0.6) else theme.yellow;
+    c.cairo_set_line_width(cr, 1.2);
+    crookedBox(cr, 1.0, 1.0, width - 2.0, height - 2.0, shape.index);
+    setColor(cr, gold, strength);
+    c.cairo_stroke(cr);
+    if (!mapped) {
+        diamond(cr, width / 2.0, height / 2.0, 1.8);
+        return;
+    }
+    if (!pressed) {
+        c.cairo_set_line_width(cr, 0.8);
+        crookedBox(cr, 3.6, 3.6, width - 7.2, height - 7.2, shape.index);
+        setColor(cr, gold, strength * 0.4);
+        c.cairo_stroke(cr);
+        if (has_glow) {
+            c.cairo_rectangle(cr, 5.0, height - 4.8, width - 10.0, 1.8);
+            setColor(cr, accent, 0.95);
+            c.cairo_fill(cr);
+        }
+    }
+    // Studs over the corners.
+    setColor(cr, gold, strength);
+    for ([_][2]f64{ .{ 0.0, 0.0 }, .{ width - 3.0, 0.0 }, .{ 0.0, height - 3.0 }, .{ width - 3.0, height - 3.0 } }) |at| {
+        c.cairo_rectangle(cr, at[0], at[1], 3.0, 3.0);
+    }
+    c.cairo_fill(cr);
+}
+
+/// Draws text from here on without smoothing, which makes it look like a
+/// bitmap font.
+pub fn pixelText(cr: *c.cairo_t) void {
+    const options = c.cairo_font_options_create();
+    defer c.cairo_font_options_destroy(options);
+    c.cairo_font_options_set_antialias(options, c.CAIRO_ANTIALIAS_NONE);
+    c.cairo_set_font_options(cr, options);
+}
+
 fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme, style: Style) void {
     const text_alpha: f64 = if (faded) 0.38 else 0.94;
     const family = labelFamily(style);
@@ -725,14 +862,12 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     var sub_buffer: [256]u8 = undefined;
     var label = key.label;
     var sub_label = key.sub_label;
-    if (style == .retro) {
-        // No smoothing makes the text look like a bitmap font.
-        const options = c.cairo_font_options_create();
-        defer c.cairo_font_options_destroy(options);
-        c.cairo_font_options_set_antialias(options, c.CAIRO_ANTIALIAS_NONE);
-        c.cairo_set_font_options(cr, options);
-        label = upper(&label_buffer, label);
-        sub_label = upper(&sub_buffer, sub_label);
+    if (style == .retro or style == .grimoire) {
+        pixelText(cr);
+        if (style == .retro) {
+            label = upper(&label_buffer, label);
+            sub_label = upper(&sub_buffer, sub_label);
+        }
     }
     const has_sub = sub_label.len > 0;
     const text_color = switch (style) {
@@ -777,7 +912,8 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         if (pressed) {
             setColor(cr, pressed_text, 0.8);
         } else {
-            setColor(cr, text_color, text_alpha * 0.6);
+            const gilded = style == .grimoire;
+            setColor(cr, if (gilded) theme.yellow else text_color, text_alpha * @as(f64, if (gilded) 0.9 else 0.6));
         }
         showText(cr, sub_label);
     }

@@ -31,7 +31,8 @@ pub const help =
     \\  split BOOL              Left half at the left screen edge, right half at the right;
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
-    \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft (default classic)
+    \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft|
+    \\                          grimoire (default classic)
     \\  filter FILTER           none|crt|glow|halftone|manga|foil|glitch (default none): an effect
     \\                          over the whole picture, with any style. crt: scanlines, bloom,
     \\                          colour fringing; glow: a soft halo; halftone: comic-print dots;
@@ -39,7 +40,7 @@ pub const help =
     \\                          rainbow metal; glitch: a short burst of glitches on each key press
     \\  crt BOOL                The older form of filter = "crt" (default false)
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
-    \\                          gruvbox; ghostty to follow Ghostty's theme; or a file of your own
+    \\                          gruvbox, grimoire; ghostty to follow Ghostty's theme; or a file of your own
     \\                          in ~/.config/twikey/themes/ (default keyboard)
     \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
     \\                          exactly as set in Oryx (default: as the theme says)
