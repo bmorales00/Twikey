@@ -12,6 +12,9 @@ pub const Filter = enum {
     none,
     /// Scanlines, bloom, colour fringing and a vignette (render.zig).
     crt,
+    /// The screen of a modern game that plays old: fine scanlines, a slight
+    /// bulge, and red and blue drifting apart towards the edges.
+    @"crt-ingame",
     /// A soft halo of light around everything drawn.
     glow,
     /// Comic-print dots in flat areas; outlines and labels stay sharp.
@@ -37,6 +40,7 @@ pub const Filter = enum {
         return switch (filter) {
             .none, .glitch => 0.0,
             .crt => 12.0,
+            .@"crt-ingame" => bulge_most + drift_most + 3.0 * @as(f64, ingame_blur) + 2.0,
             .glow => 3.0 * @as(f64, glow_wide) + 2.0,
             .halftone => 3.0 * @as(f64, halftone_blur) + halftone_cell + 4.0,
             .manga => 3.0 * @as(f64, manga_blur) + 4.0,
@@ -89,6 +93,7 @@ pub fn apply(gpa: std.mem.Allocator, filter: Filter, pixels: Pixels, burst: Burs
     defer image.deinit();
     (switch (filter) {
         .none, .crt => {},
+        .@"crt-ingame" => crtInGame(&image),
         .glow => glow(&image),
         .halftone => halftone(&image),
         .manga => manga(&image),
@@ -426,6 +431,83 @@ fn manga(image: *Image) !void {
 // Foil: silver with rainbow bands running diagonally across the board,
 // shifting with brightness as foil catches the light, a sheen and sparkle.
 
+/// How far, in device pixels, the bulge moves a corner at most, and how far
+/// red and blue drift from green there; and the radius of the light bleed.
+const bulge_most = 8.0;
+const drift_most = 1.4;
+const ingame_blur = 2;
+
+/// Curves the picture like a slightly bulging screen, splits its red and
+/// blue towards the edges, bleeds a little light, and lays fine scanlines
+/// over it. Green carries most of a letter's brightness and stays put, so
+/// labels stay sharp.
+fn crtInGame(image: *Image) !void {
+    const gpa = image.gpa;
+    const source = try gpa.dupe(Rgba, image.px);
+    defer gpa.free(source);
+    const light = try gpa.dupe(Rgba, image.px);
+    defer gpa.free(light);
+    try blur(Rgba, gpa, light, image.width, image.height, ingame_blur, 3);
+
+    const half_width = image.board[2] / 2.0;
+    const half_height = image.board[3] / 2.0;
+    const middle_x = image.board[0] + half_width;
+    const middle_y = image.board[1] + half_height;
+    // At a corner `out` is 2, so this is the corner's shift along the longer
+    // side, kept small on big overlays.
+    const bulge = @min(0.011, bulge_most / (2.0 * std.math.hypot(half_width, half_height)));
+    // Lines three pixels apart: one dark, one half so.
+    const lines = [3]f32{ 1.18, 1.04, 0.8 };
+    for (0..image.height) |row| {
+        for (0..image.width) |column| {
+            const xy = image.at(column, row);
+            // From the middle, -1 to 1 each way.
+            const across = (xy[0] - middle_x) / half_width;
+            const down = (xy[1] - middle_y) / half_height;
+            const out = across * across + down * down;
+            // Whole pixels, so letters and thin lines step instead of blurring.
+            const x = @as(i32, @intCast(column)) + @as(i32, @intFromFloat(@round(across * half_width * bulge * out)));
+            const y = @as(i32, @intCast(row)) + @as(i32, @intFromFloat(@round(down * half_height * bulge * out)));
+            const drift = drift_most / 2.0 * out / @max(@sqrt(out), 0.001);
+            const drift_x = drift * across / @sqrt(2.0);
+            const drift_y = drift * down / @sqrt(2.0);
+            const green = sampleAt(image, source, x, y, 0.0, 0.0);
+            const red = sampleAt(image, source, x, y, drift_x, drift_y);
+            const blue = sampleAt(image, source, x, y, -drift_x, -drift_y);
+            const bleed = sampleAt(image, light, x, y, 0.0, 0.0);
+            const line = lines[@as(usize, @intFromFloat(@floor(xy[1]))) % 3];
+            const shade = line * (1.0 - 0.09 * out);
+            const split: Rgba = .{ red[0], green[1], blue[2], green[3] };
+            var result: Rgba = undefined;
+            inline for (0..4) |channel| {
+                const lit = 1.0 - (1.0 - split[channel]) * (1.0 - 0.16 * bleed[channel]);
+                result[channel] = clamp01(if (channel == 3) lit else lit * shade);
+            }
+            // Premultiplied: a fringe past the shape's edge needs some alpha.
+            result[3] = @max(result[3], @max(result[0], @max(result[1], result[2])));
+            image.px[row * image.width + column] = result;
+        }
+    }
+}
+
+/// `plane` at (`dx`, `dy`) from a pixel, blending the four pixels around that
+/// point; nothing outside.
+fn sampleAt(image: *const Image, plane: []const Rgba, x: i32, y: i32, dx: f32, dy: f32) Rgba {
+    const left = x + @as(i32, @intFromFloat(@floor(dx)));
+    const top = y + @as(i32, @intFromFloat(@floor(dy)));
+    const fx = dx - @floor(dx);
+    const fy = dy - @floor(dy);
+    var sum: Rgba = @splat(0.0);
+    for ([_]f32{ (1.0 - fx) * (1.0 - fy), fx * (1.0 - fy), (1.0 - fx) * fy, fx * fy }, 0..) |weight, corner| {
+        if (weight <= 0.0) continue;
+        const px = left + @as(i32, @intCast(corner % 2));
+        const py = top + @as(i32, @intCast(corner / 2));
+        if (px < 0 or py < 0 or px >= image.width or py >= image.height) continue;
+        sum += plane[@as(usize, @intCast(py)) * image.width + @as(usize, @intCast(px))] * @as(Rgba, @splat(weight));
+    }
+    return sum;
+}
+
 fn foil(image: *Image) !void {
     const span = image.board[2] + image.board[3];
     for (0..image.height) |row| {
@@ -557,7 +639,7 @@ test "every filter keeps transparent pixels transparent, except glow's halo" {
     var data: [16 * 16]u32 = @splat(0);
     // One opaque white pixel in the middle.
     data[8 * 16 + 8] = 0xffffffff;
-    for ([_]Filter{ .halftone, .manga, .foil }) |filter| {
+    for ([_]Filter{ .@"crt-ingame", .halftone, .manga, .foil }) |filter| {
         var copy = data;
         apply(gpa, filter, .{ .data = &copy, .width = 16, .height = 16, .stride = 16, .x = 0, .y = 0, .board = .{ 0, 0, 16, 16 } }, .{});
         try std.testing.expectEqual(@as(u32, 0), copy[0] >> 24);
@@ -578,7 +660,7 @@ test "a filtered box matches the same pixels filtered as part of the whole" {
         const inside = (x / 16) % 2 == (y / 16) % 2 and x % 16 > 2 and y % 16 > 2;
         value.* = if (!inside) 0 else if (x % 16 == 3 or y % 16 == 3) 0xffc0c0c0 else if (x % 16 == 9 and y % 16 == 9) 0xffffffff else 0xc0202830;
     }
-    for ([_]Filter{ .glow, .halftone, .manga, .foil }) |filter| {
+    for ([_]Filter{ .@"crt-ingame", .glow, .halftone, .manga, .foil }) |filter| {
         var all = whole;
         apply(gpa, filter, .{ .data = &all, .width = size, .height = size, .stride = size, .x = 0, .y = 0, .board = .{ 0, 0, size, size } }, .{});
         // A box with `reach` to spare around its middle 8 × 8.

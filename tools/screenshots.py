@@ -25,7 +25,7 @@ OUT = ROOT / "docs/images"
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
           "dots", "arcade", "retro", "ghost", "ghost2", "glass", "chiclet", "aurora", "soft", "grimoire"]
 THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire"]
-FILTERS = ["crt", "glow", "halftone", "manga", "foil", "glitch"]
+FILTERS = ["crt", "crt-ingame", "glow", "halftone", "manga", "foil", "glitch"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).
 DEFAULTS = {"background": "#101010", "foreground": "#cccccc", "black": "#000000", "dim": "#444444",
             "red": "#d70000", "green": "#789978", "yellow": "#abab77", "blue": "#7788aa",

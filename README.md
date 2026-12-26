@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **19 styles**, 6 filters (CRT, glow, halftone, manga, foil and glitch),
+- **19 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
@@ -131,9 +131,10 @@ over `classic`):
 
 | | |
 |---|---|
-| ![crt](docs/images/filter-crt.png)<br>**`crt`**: scanlines, bloom and colour fringing | ![glow](docs/images/filter-glow.png)<br>**`glow`**: a soft halo of light |
-| ![halftone](docs/images/filter-halftone.png)<br>**`halftone`**: comic-print dots, with sharp labels | ![manga](docs/images/filter-manga.png)<br>**`manga`**: black ink and screentone on white paper |
-| ![foil](docs/images/filter-foil.png)<br>**`foil`**: holographic rainbow metal | ![glitch](docs/images/filter-glitch.png)<br>**`glitch`**: a short burst of glitches on each key press |
+| ![crt](docs/images/filter-crt.png)<br>**`crt`**: scanlines, bloom and colour fringing | ![crt-ingame](docs/images/filter-crt-ingame.png)<br>**`crt-ingame`**: a modern game's old screen: fine scanlines, a slight bulge, colours splitting towards the edges |
+| ![glow](docs/images/filter-glow.png)<br>**`glow`**: a soft halo of light | ![halftone](docs/images/filter-halftone.png)<br>**`halftone`**: comic-print dots, with sharp labels |
+| ![manga](docs/images/filter-manga.png)<br>**`manga`**: black ink and screentone on white paper | ![foil](docs/images/filter-foil.png)<br>**`foil`**: holographic rainbow metal |
+| ![glitch](docs/images/filter-glitch.png)<br>**`glitch`**: a short burst of glitches on each key press |  |
 
 ## Themes
 

@@ -9,7 +9,8 @@ All notable changes to Twikey. The format follows
 ### Added
 
 - `filter`: an effect over the whole picture, with any style. Besides `crt`
-  there are `glow` (a soft halo), `halftone` (comic-print dots with sharp
+  there are `crt-ingame` (a modern game's old screen: fine scanlines, a
+  slight bulge, colours splitting towards the edges), `glow` (a soft halo), `halftone` (comic-print dots with sharp
   labels), `manga` (black ink and screentone on white paper), `foil`
   (holographic rainbow metal) and `glitch` (a short burst of glitches on each
   key press).

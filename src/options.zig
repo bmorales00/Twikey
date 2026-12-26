@@ -34,9 +34,12 @@ pub const help =
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft|
     \\                          grimoire (default classic)
-    \\  filter FILTER           none|crt|glow|halftone|manga|foil|glitch (default none): an effect
-    \\                          over the whole picture, with any style. crt: scanlines, bloom,
-    \\                          colour fringing; glow: a soft halo; halftone: comic-print dots;
+    \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
+    \\                          (default none): an effect over the whole picture, with any
+    \\                          style. crt: scanlines, bloom,
+    \\                          colour fringing; crt-ingame: a modern game's old screen, with fine
+    \\                          scanlines, a slight bulge and colours splitting towards the
+    \\                          edges; glow: a soft halo; halftone: comic-print dots;
     \\                          manga: black ink and screentone on white paper; foil: holographic
     \\                          rainbow metal; glitch: a short burst of glitches on each key press
     \\  crt BOOL                The older form of filter = "crt" (default false)
