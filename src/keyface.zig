@@ -824,7 +824,7 @@ pub fn drawDyingEmber(cr: *c.cairo_t, shape: KeyShape, key: *const Key, heat: f6
     ditherInside(cr, shape, mix(ember, theme.foreground, 0.4 * heat), coreInk, heat * heat);
     // The bright frame dims back to gold.
     crookedBox(cr, 1.0, 1.0, shape.width - 2.0, shape.height - 2.0, shape.index);
-    c.cairo_set_line_width(cr, 1.2);
+    thinLine(cr, 1.2);
     setColor(cr, mix(theme.yellow, theme.foreground, 0.6), heat);
     c.cairo_stroke(cr);
     const mapped = key.label.len > 0 or key.codes.len > 0;
@@ -932,7 +932,7 @@ fn drawGrimoire(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, fa
     // The frame: a bright line and a fainter one inside it.
     const strength = if (pressed) 1.0 else byState(mapped, faded, 0.22, 0.35, 0.9);
     const gold = if (pressed) mix(theme.yellow, theme.foreground, 0.6) else theme.yellow;
-    c.cairo_set_line_width(cr, 1.2);
+    thinLine(cr, 1.2);
     crookedBox(cr, 1.0, 1.0, width - 2.0, height - 2.0, shape.index);
     setColor(cr, gold, strength);
     c.cairo_stroke(cr);
@@ -941,7 +941,7 @@ fn drawGrimoire(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, fa
         return;
     }
     if (!pressed) {
-        c.cairo_set_line_width(cr, 0.8);
+        thinLine(cr, 0.8);
         crookedBox(cr, 3.6, 3.6, width - 7.2, height - 7.2, shape.index);
         setColor(cr, gold, strength * 0.4);
         c.cairo_stroke(cr);
@@ -957,6 +957,22 @@ fn drawGrimoire(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, fa
         c.cairo_rectangle(cr, at[0], at[1], 3.0, 3.0);
     }
     c.cairo_fill(cr);
+}
+
+/// How many screen pixels `length` canvas units come to.
+pub fn screenPixels(cr: *c.cairo_t, length: f64) f64 {
+    var matrix: c.cairo_matrix_t = undefined;
+    c.cairo_get_matrix(cr, &matrix);
+    var scale_x: f64 = 1.0;
+    var scale_y: f64 = 1.0;
+    c.cairo_surface_get_device_scale(c.cairo_get_group_target(cr), &scale_x, &scale_y);
+    return length * std.math.hypot(matrix.xx, matrix.yx) * scale_x;
+}
+
+/// Sets the line width, but never under a screen pixel: without smoothing, a
+/// thinner line has gaps.
+pub fn thinLine(cr: *c.cairo_t, width: f64) void {
+    c.cairo_set_line_width(cr, @max(width, 1.05 / screenPixels(cr, 1.0)));
 }
 
 /// Draws text from here on without smoothing, which makes it look like a
@@ -975,7 +991,8 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     var label = key.label;
     var sub_label = key.sub_label;
     if (style == .retro or style == .grimoire) {
-        pixelText(cr);
+        // Grimoire's letters are too fine to draw without smoothing when small.
+        if (style == .retro or screenPixels(cr, 13.0) >= 16.0) pixelText(cr);
         if (style == .retro) {
             label = upper(&label_buffer, label);
             sub_label = upper(&sub_buffer, sub_label);

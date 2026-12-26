@@ -618,7 +618,7 @@ fn headerFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text:
 fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held: *const Held, theme: *const Theme, style: Style) void {
     c.cairo_save(cr);
     defer c.cairo_restore(cr);
-    if (style == .grimoire) keyface.pixelText(cr);
+    if (style == .grimoire and keyface.screenPixels(cr, 13.0) >= 16.0) keyface.pixelText(cr);
     // Split: title and modifier chips on the left half, status on the right.
     var title_buffer: [64]u8 = undefined;
     var upper_name: [32]u8 = undefined;
@@ -845,7 +845,7 @@ fn drawPageBorder(cr: *c.cairo_t, region: Rect, header: bool, theme: *const Them
         };
         for (corners[0..4], corners[1..]) |from, to| ruledLine(cr, from, to);
         setColor(cr, theme.yellow, line[2]);
-        c.cairo_set_line_width(cr, line[1]);
+        keyface.thinLine(cr, line[1]);
         // The middle line is the stitches.
         const stitches = [_]f64{ 2.0, 3.0 };
         c.cairo_set_dash(cr, &stitches, if (index == 1) stitches.len else 0, 0.0);
@@ -861,7 +861,7 @@ fn drawPageBorder(cr: *c.cairo_t, region: Rect, header: bool, theme: *const Them
         setColor(cr, theme.black, 1.0);
         c.cairo_fill_preserve(cr);
         setColor(cr, theme.yellow, 1.0);
-        c.cairo_set_line_width(cr, 1.4);
+        keyface.thinLine(cr, 1.4);
         c.cairo_stroke(cr);
         keyface.diamond(cr, at[0], at[1], 3.2);
     }
@@ -877,7 +877,7 @@ fn drawPageBorder(cr: *c.cairo_t, region: Rect, header: bool, theme: *const Them
         const rule = 43.5;
         ruledLine(cr, .{ region.x + 30.0, rule }, .{ right - 30.0, rule });
         setColor(cr, theme.yellow, 0.35);
-        c.cairo_set_line_width(cr, 1.0);
+        keyface.thinLine(cr, 1.0);
         c.cairo_stroke(cr);
         setColor(cr, theme.yellow, 0.9);
         for ([_]f64{ region.x + 30.0, x, right - 30.0 }) |at| keyface.diamond(cr, at, rule, 2.8);
@@ -1203,7 +1203,7 @@ fn drawAreaTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     keyface.showText(cr, name);
 
     c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
-    c.cairo_set_line_width(cr, 1.2);
+    keyface.thinLine(cr, 1.2);
     setColor(cr, theme.yellow, alpha);
     // Quick at first, then settling.
     const reach = (box.width / 2.0 - 6.0) * (1.0 - (1.0 - rise) * (1.0 - rise));
@@ -1221,7 +1221,7 @@ fn drawLayerSetting(cr: *c.cairo_t, x: f64, y: f64, theme: *const Theme) void {
     defer c.cairo_restore(cr);
     c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
     setColor(cr, theme.yellow, 0.9);
-    c.cairo_set_line_width(cr, 1.2);
+    keyface.thinLine(cr, 1.2);
     for ([_]f64{ 13.0, 17.0 }) |reach| {
         c.cairo_move_to(cr, x, y - reach);
         c.cairo_line_to(cr, x + reach, y);
