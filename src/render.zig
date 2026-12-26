@@ -1490,7 +1490,7 @@ test "in ghost mode an idle board is empty in every style, and a press isn't" {
                 .theme = &theme,
                 .show_header = false,
                 .filter = .none,
-                .ghost = .on,
+                .ghost = .original,
                 .lever = 0.0,
                 .cache = &cache,
                 .generation = 0,

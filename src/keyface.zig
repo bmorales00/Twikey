@@ -89,16 +89,15 @@ pub const Style = enum {
 pub const Ghost = enum {
     off,
     /// Nothing until pressed; no panel either.
-    on,
-    /// Like on, and each press sends a ripple across the keys around it.
+    original,
+    /// Like original, and each press sends a ripple across the keys around it.
     ripple,
 
-    pub const names = "off, on, ripple";
+    pub const names = "off, original, ripple";
 
-    /// Also takes true and false, as the other switches do.
+    /// An empty value is off, like leaving the setting out.
     pub fn parse(value: []const u8) ?Ghost {
-        if (std.mem.eql(u8, value, "true")) return .on;
-        if (std.mem.eql(u8, value, "false")) return .off;
+        if (value.len == 0) return .off;
         return std.meta.stringToEnum(Ghost, value);
     }
 };

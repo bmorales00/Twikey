@@ -40,7 +40,7 @@ pub const help =
     \\                          manga: black ink and screentone on white paper; foil: holographic
     \\                          rainbow metal; glitch: a short burst of glitches on each key press
     \\  crt BOOL                The older form of filter = "crt" (default false)
-    \\  ghost GHOST             off|on|ripple (default off): keys show only while pressed, in any
+    \\  ghost GHOST             off|original|ripple (default off): keys show only while pressed, in any
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
@@ -501,6 +501,18 @@ test "the example config is valid with every line uncommented" {
         return error.InvalidExample;
     };
     try std.testing.expect(options.config_path != null);
+}
+
+test "ghost is off unless asked for" {
+    var problem: Problem = .{};
+    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "" };
+    try std.testing.expectEqual(Ghost.off, options.ghost);
+    try options.set("ghost", "original", &problem);
+    try std.testing.expectEqual(Ghost.original, options.ghost);
+    try options.set("ghost", "", &problem);
+    try std.testing.expectEqual(Ghost.off, options.ghost);
+    try std.testing.expectError(error.Invalid, options.set("ghost", "on", &problem));
+    try std.testing.expectEqualStrings("expected one of off, original, ripple", problem.message());
 }
 
 test "flags override the config file" {
