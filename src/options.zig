@@ -50,7 +50,8 @@ pub const help =
     \\  show_on_keypress BOOL   With auto_hide, also show briefly after keypresses (default true)
     \\  hide_delay SECONDS      With auto_hide, how long it lingers (default 1.5)
     \\  fade SECONDS            With auto_hide, fade in/out time; 0 = instant (default 0.12)
-    \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15)
+    \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
+    \\                          embers take four times as long to die)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
     \\  key_symbols BOOL        Keys like Space, Enter and Backspace as symbols (␣ ⏎ ⌫), on the
     \\                          keyboard and in the key history; a PNG in ~/.config/twikey/symbols/

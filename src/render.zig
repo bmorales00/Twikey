@@ -232,6 +232,9 @@ pub const Frame = struct {
     filter: Filter,
     /// The glitch filter's burst from the latest press.
     burst: filter_mod.Burst = .{},
+    /// Grimoire only: how long ago the layer was entered, while its name is
+    /// shown (`area_life`).
+    area: ?Duration = null,
     /// How far the arcade lever has popped up: 0.0 hidden to 1.0 shown.
     lever: f64,
     /// The idle board from earlier frames, rebuilt when the layer, size or
@@ -394,6 +397,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     var changed: std.ArrayList(Rect) = .initBuffer(&changed_store);
     for (lit) |entry| changed.appendAssumeCapacity(shapeBounds(entry.shape));
     if (frame.show_header) changed.appendAssumeCapacity(.{ .x = left, .y = 0.0, .width = region_width, .height = header_height });
+    if (frame.area != null) changed.appendAssumeCapacity(areaBox(frame.view, layout.board));
     for (typed) |entry| {
         const reach: f64 = 6.0;
         changed.appendAssumeCapacity(.{
@@ -455,8 +459,15 @@ const Changing = struct {
             drawHeader(cr, frame.layout.board, frame.view, frame.status, frame.highlights.output_codes, frame.theme, frame.style);
         }
         if (lit_board) |board| {
-            for (changing.lit) |entry| paintLitKey(cr, board, changing.place, entry.shape, entry.intensity);
+            for (changing.lit) |entry| {
+                if (frame.style == .grimoire and entry.intensity < 1.0) {
+                    keyface.drawDyingEmber(cr, entry.shape, frame.layout.key(frame.layer, entry.shape.index), entry.intensity, frame.theme);
+                } else {
+                    paintLitKey(cr, board, changing.place, entry.shape, entry.intensity);
+                }
+            }
         }
+        if (frame.area) |age| drawAreaTitle(cr, frame, age);
         for (changing.typed) |*entry| drawHistoryKey(cr, entry.shape, &entry.key, entry.alpha, frame.theme, frame.style);
         if (changing.arcade) {
             if (frame.fighter) |fighter| if (changing.fighter_at) |at| {
@@ -1120,6 +1131,81 @@ fn drawLayerDot(cr: *c.cairo_t, board: Board, color: Color, x: f64) void {
     c.cairo_fill(cr);
 }
 
+/// How long a layer's name stays up after entering it, fades included.
+pub const area_life = Duration.ms(1900);
+const area_fade_in: f64 = 0.35;
+const area_fade_out: f64 = 0.6;
+
+/// Where the name of an entered layer goes: between the halves below the
+/// layer dot, or in split mode in each half's free bottom outer corner.
+fn areaBox(view: View, board: Board) Rect {
+    const width: f64 = if (view == .full) 150.0 else 200.0;
+    const height: f64 = 64.0;
+    const x: f64 = switch (view) {
+        .full => canvas_width / 2.0,
+        .left => 130.0,
+        .right => canvas_width - 130.0,
+    };
+    var y = canvas_height - 76.0;
+    if (view == .full) {
+        y = layerDotY(board) + 82.0;
+        // The Ergodox EZ's inner columns reach into this gap: go below them.
+        for (shapes(board)) |key| {
+            const between = key.x + key.width > x - width / 2.0 and key.x < x + width / 2.0;
+            if (key.angle == 0.0 and between) y = @max(y, key.y + key.height + 28.0);
+        }
+    }
+    return .{ .x = x - width / 2.0, .y = y - height / 2.0, .width = width, .height = height };
+}
+
+/// Grimoire: an entered layer's name, `age` after entering, as games name an
+/// area on arrival: it fades in between two rules drawing themselves out from
+/// the middle, holds, and fades.
+fn drawAreaTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
+    const seconds = age.secs();
+    const life = area_life.secs();
+    if (seconds >= life) return;
+    const rise = std.math.clamp(seconds / area_fade_in, 0.0, 1.0);
+    const alpha = @min(rise, std.math.clamp((life - seconds) / area_fade_out, 0.0, 1.0));
+    const theme = frame.theme;
+    const box = areaBox(frame.view, frame.layout.board);
+    const x = box.x + box.width / 2.0;
+    const y = box.y + box.height / 2.0;
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    // A band of shadow behind, for reading it over a bare desktop.
+    const shadow = c.cairo_pattern_create_linear(box.x, 0.0, box.x + box.width, 0.0);
+    defer c.cairo_pattern_destroy(shadow);
+    for ([_][2]f64{ .{ 0.0, 0.0 }, .{ 0.25, 0.7 }, .{ 0.75, 0.7 }, .{ 1.0, 0.0 } }) |stop| {
+        c.cairo_pattern_add_color_stop_rgba(shadow, stop[0], theme.black.r, theme.black.g, theme.black.b, stop[1] * alpha);
+    }
+    c.cairo_rectangle(cr, box.x, y - 20.0, box.width, 40.0);
+    c.cairo_set_source(cr, shadow);
+    c.cairo_fill(cr);
+
+    var buffer: [32]u8 = undefined;
+    const title = frame.layout.layerTitle(frame.layer);
+    const name = if (title.len > 0) title else std.fmt.bufPrint(&buffer, "Layer {d}", .{frame.layer}) catch return;
+    keyface.pixelText(cr);
+    keyface.selectFont(cr, .grimoire, c.CAIRO_FONT_WEIGHT_BOLD, name);
+    const extents = keyface.fitText(cr, name, 25.0, box.width - 16.0);
+    c.cairo_move_to(cr, x - extents.width / 2.0 - extents.x_bearing, y - extents.y_bearing - extents.height / 2.0);
+    setColor(cr, theme.foreground, alpha);
+    keyface.showText(cr, name);
+
+    c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
+    c.cairo_set_line_width(cr, 1.2);
+    setColor(cr, theme.yellow, alpha);
+    // Quick at first, then settling.
+    const reach = (box.width / 2.0 - 6.0) * (1.0 - (1.0 - rise) * (1.0 - rise));
+    for ([_]f64{ y - 22.0, y + 22.0 }) |rule| {
+        c.cairo_move_to(cr, x - reach, rule);
+        c.cairo_line_to(cr, x + reach, rule);
+        c.cairo_stroke(cr);
+        for ([_]f64{ x - reach, x, x + reach }) |at| keyface.diamond(cr, at, rule, 2.8);
+    }
+}
+
 /// Grimoire's setting for the layer dot: a gold diamond around it, on a rule.
 fn drawLayerSetting(cr: *c.cairo_t, x: f64, y: f64, theme: *const Theme) void {
     c.cairo_save(cr);
@@ -1347,6 +1433,7 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
 /// A key on the board: unlit, with its lit face over it at `intensity`.
 fn drawKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, intensity: f64, theme: *const Theme, style: Style) void {
     if (intensity < 1.0) keyface.drawKeyFace(cr, shape, key, false, theme, style);
+    if (style == .grimoire and intensity > 0.0 and intensity < 1.0) return keyface.drawDyingEmber(cr, shape, key, intensity, theme);
     if (intensity > 0.0) drawFaceAt(cr, shape, key, true, intensity, theme, style);
 }
 
@@ -1356,6 +1443,26 @@ fn clipAround(cr: *c.cairo_t, shape: KeyShape) void {
     const bounds = shapeBounds(shape);
     c.cairo_rectangle(cr, bounds.x, bounds.y, bounds.width, bounds.height);
     c.cairo_clip(cr);
+}
+
+test "a layer's name covers no key on any board, split or not" {
+    for (Board.all) |board| {
+        for ([_]View{ .full, .left, .right }) |view| {
+            const box = areaBox(view, board);
+            for (shapes(board)) |key| {
+                // Its rules are the widest part: 22 either side of the middle.
+                const middle = box.y + box.height / 2.0;
+                const sin, const cos = sinCos(key.angle);
+                for ([_][2]f64{ .{ -1, -1 }, .{ 1, -1 }, .{ 1, 1 }, .{ -1, 1 }, .{ 0, 0 } }) |corner| {
+                    const dx = corner[0] * key.width / 2.0;
+                    const dy = corner[1] * key.height / 2.0;
+                    const x = key.x + key.width / 2.0 + dx * cos - dy * sin;
+                    const y = key.y + key.height / 2.0 + dx * sin + dy * cos;
+                    try std.testing.expect(x < box.x or x > box.x + box.width or y < middle - 25.0 or y > middle + 25.0);
+                }
+            }
+        }
+    }
 }
 
 test "the moonlander's right meta sits below and left of its backspace" {

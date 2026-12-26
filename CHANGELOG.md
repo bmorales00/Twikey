@@ -15,7 +15,8 @@ All notable changes to Twikey. The format follows
   key press).
 - `style = "grimoire"`: a dark-fantasy spellbook, with crooked gold frames and
   pressed keys that burn like embers; and a `grimoire` theme in its colours.
-  Its font, Almendra (SIL Open Font License), is built in.
+  Its font, Almendra (SIL Open Font License), is built in. Released keys die
+  down like embers, and entering a layer shows its name.
 
 ### Changed
 

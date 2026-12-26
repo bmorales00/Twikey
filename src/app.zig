@@ -115,6 +115,9 @@ pub const App = struct {
     /// Arcade lever: whether it is drawn at all, when it popped up, and when
     /// the last arrow was let go.
     lever_enabled: bool,
+    /// When the active layer was entered (null on the base layer), for
+    /// grimoire's layer name.
+    layer_entered: ?Instant = null,
     lever_shown: ?Instant = null,
     lever_released: ?Instant = null,
     fighter: ?Fighter = null,
@@ -501,6 +504,8 @@ pub const App = struct {
     fn setLayer(app: *App, layer: i32) bool {
         if (app.layout.hasLayer(layer) and app.active_layer != layer) {
             app.active_layer = layer;
+            // The base layer is home, not somewhere to arrive.
+            app.layer_entered = if (layer == base_layer) null else Instant.now(app.io);
             return true;
         }
         return false;
@@ -567,10 +572,22 @@ pub const App = struct {
     }
 
     /// Whether anything needs frames at `now`: an afterglow, the lever, the
-    /// key history, a ripple, a glitch burst.
+    /// key history, a ripple, a glitch burst, a layer's name.
     fn animating(app: *const App, now: Instant) bool {
         const history_animating = if (app.history) |*keys| keys.animating(now) else false;
-        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now) or app.burst(now).amount > 0.0;
+        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now) or app.burst(now).amount > 0.0 or app.areaAge(now) != null;
+    }
+
+    /// How long released keys glow in the current style.
+    fn afterglow(app: *const App) Duration {
+        return seconds(app.options.tap_linger * app.options.style.afterglow());
+    }
+
+    /// Grimoire: how long ago the layer was entered, while its name is up.
+    fn areaAge(app: *const App, now: Instant) ?Duration {
+        if (app.options.style != .grimoire) return null;
+        const age = now.since(app.layer_entered orelse return null);
+        return if (age.ns < render.area_life.ns) age else null;
     }
 
     // Windows and monitors.
@@ -696,7 +713,7 @@ pub const App = struct {
             const step = elapsed / @max(seconds(app.options.fade).secs(), std.math.floatEps(f64));
             app.shown = if (app.target > app.shown) @min(app.shown + step, app.target) else @max(app.shown - step, app.target);
         }
-        const linger = seconds(app.options.tap_linger);
+        const linger = app.afterglow();
         expire(&app.released.keys, now, linger);
         expire(&app.released.codes, now, linger);
         if (app.lever_released != null and app.leverAmount(now) == 0.0) {
@@ -792,7 +809,7 @@ pub const App = struct {
                 .ripples = &app.ripples,
                 .physical_keys = if (app.physical_connected) &app.physical_keys else null,
                 .released = &app.released,
-                .linger = seconds(app.options.tap_linger),
+                .linger = app.afterglow(),
                 .now = now,
             },
             .status = status,
@@ -800,6 +817,7 @@ pub const App = struct {
             .show_header = app.options.show_header,
             .filter = app.options.filter,
             .burst = app.burst(now),
+            .area = app.areaAge(now),
             .lever = app.leverAmount(now),
             .cache = &app.caches[index],
             .generation = app.generation,

@@ -74,6 +74,12 @@ pub const Style = enum {
         return style == .ghost2 or style == .neon2;
     }
 
+    /// How many times `tap_linger` a released key glows: grimoire's embers
+    /// take a while to die.
+    pub fn afterglow(style: Style) f64 {
+        return if (style == .grimoire) 4.0 else 1.0;
+    }
+
     pub fn parse(value: []const u8) ?Style {
         return std.meta.stringToEnum(Style, value);
     }
@@ -312,7 +318,7 @@ pub fn labelSize(style: Style, text: []const u8, sizes: [3]f64) f64 {
 }
 
 /// Sets the font to `size`, shrunk if needed so `text` fits in `room`.
-fn fitText(cr: *c.cairo_t, text: []const u8, size: f64, room: f64) c.cairo_text_extents_t {
+pub fn fitText(cr: *c.cairo_t, text: []const u8, size: f64, room: f64) c.cairo_text_extents_t {
     c.cairo_set_font_size(cr, size);
     const extents = textExtents(cr, text);
     if (extents.width <= room) return extents;
@@ -782,6 +788,31 @@ fn drawSoft(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, faded:
     }
 }
 
+/// What is left of a released grimoire key's ember at `heat` (1 just after
+/// release, down to 0), over the key's unpressed face: the fire crumbles and
+/// cools, and the label turns from dark to light as it goes.
+pub fn drawDyingEmber(cr: *c.cairo_t, shape: KeyShape, key: *const Key, heat: f64, theme: *const Theme) void {
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
+    c.cairo_rotate(cr, shape.angle);
+    c.cairo_translate(cr, -shape.width / 2.0, -shape.height / 2.0);
+    c.cairo_new_path(cr);
+    c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
+    const has_glow = key.glow != null;
+    const accent = theme.accentForGlow(key.glow);
+    const ember = legible(if (has_glow) accent else theme.cyan, theme);
+    ditherInside(cr, shape, mix(theme.black, ember, 0.35 + 0.65 * heat), emberInk, heat);
+    ditherInside(cr, shape, mix(ember, theme.foreground, 0.4 * heat), coreInk, heat * heat);
+    // The bright frame dims back to gold.
+    crookedBox(cr, 1.0, 1.0, shape.width - 2.0, shape.height - 2.0, shape.index);
+    c.cairo_set_line_width(cr, 1.2);
+    setColor(cr, mix(theme.yellow, theme.foreground, 0.6), heat);
+    c.cairo_stroke(cr);
+    const mapped = key.label.len > 0 or key.codes.len > 0;
+    if (mapped) drawLabels(cr, shape, key, heat > 0.88, mapped, key.inherited and heat < 0.3, has_glow, accent, theme, .grimoire);
+}
+
 /// A box whose corners sit up to a unit off square, the same way every time
 /// for the same `seed`, as if ruled by hand.
 pub fn crookedBox(cr: *c.cairo_t, x: f64, y: f64, width: f64, height: f64, seed: usize) void {
@@ -811,7 +842,7 @@ const bayer = [4][4]f64{ .{ 0, 8, 2, 10 }, .{ 12, 4, 14, 6 }, .{ 3, 11, 1, 9 }, 
 
 /// Fills the inside of a key with dithered cells: `ink` says how much, 0 to
 /// 1, at a spot given as (across, down) from the centre, each -1 to 1.
-fn ditherInside(cr: *c.cairo_t, shape: KeyShape, color: Color, comptime ink: fn (f64, f64) f64) void {
+fn ditherInside(cr: *c.cairo_t, shape: KeyShape, color: Color, comptime ink: fn (f64, f64) f64, heat: f64) void {
     const cell: f64 = 1.6;
     const inset: f64 = 3.0;
     const columns: usize = @intFromFloat((shape.width - inset * 2.0) / cell);
@@ -824,7 +855,11 @@ fn ditherInside(cr: *c.cairo_t, shape: KeyShape, color: Color, comptime ink: fn 
         for (0..columns) |column| {
             const x = left + @as(f64, @floatFromInt(column)) * cell;
             const amount = ink((x + cell / 2.0) / shape.width * 2.0 - 1.0, (y + cell / 2.0) / shape.height * 2.0 - 1.0);
-            if (amount * 16.0 > bayer[row % 4][column % 4] + 0.5) c.cairo_rectangle(cr, x, y, cell, cell);
+            // A dying fire (`heat` under 1) also loses cells here and there, so
+            // it crumbles rather than thinning out evenly.
+            const crumble = @as(f64, @floatFromInt((row *% 73856093 ^ column *% 19349663) >> 4 & 15)) / 15.0;
+            const left_over = @min(amount, 1.0) - (1.0 - heat) * (0.55 + 0.7 * crumble);
+            if (left_over * 16.0 > bayer[row % 4][column % 4] + 0.5 or (heat >= 1.0 and amount >= 1.0)) c.cairo_rectangle(cr, x, y, cell, cell);
         }
     }
     setColor(cr, color, 1.0);
@@ -871,10 +906,10 @@ fn drawGrimoire(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, fa
     c.cairo_fill(cr);
     if (pressed) {
         const ember = legible(if (has_glow) accent else theme.cyan, theme);
-        ditherInside(cr, shape, ember, emberInk);
-        ditherInside(cr, shape, mix(ember, theme.foreground, 0.4), coreInk);
+        ditherInside(cr, shape, ember, emberInk, 1.0);
+        ditherInside(cr, shape, mix(ember, theme.foreground, 0.4), coreInk, 1.0);
     } else if (mapped and !faded) {
-        ditherInside(cr, shape, mix(theme.black, theme.dim, 0.55), duskInk);
+        ditherInside(cr, shape, mix(theme.black, theme.dim, 0.55), duskInk, 1.0);
     }
     // The frame: a bright line and a fainter one inside it.
     const strength = if (pressed) 1.0 else byState(mapped, faded, 0.22, 0.35, 0.9);
