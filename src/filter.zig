@@ -291,7 +291,12 @@ fn glow(image: *Image) !void {
     try blur(Rgba, gpa, near, image.width, image.height, glow_near, 3);
     const one: Rgba = @splat(1.0);
     for (image.px, wide, near) |*p, far, close| {
-        const halo = std.math.clamp((far * @as(Rgba, @splat(1.1)) + close * @as(Rgba, @splat(0.7))) * @as(Rgba, @splat(0.9)), @as(Rgba, @splat(0.0)), one);
+        // Light spills outwards: deep inside something bright (at its edge
+        // half the light around is its own) it would only wash out a pressed
+        // key's dark label.
+        const inside = std.math.clamp((close[3] - 0.5) / 0.35, 0.0, 1.0);
+        const strength: Rgba = @splat(0.9 * (1.0 - 0.8 * inside));
+        const halo = std.math.clamp((far * @as(Rgba, @splat(1.1)) + close * @as(Rgba, @splat(0.7))) * strength, @as(Rgba, @splat(0.0)), one);
         p.* = one - (one - p.*) * (one - halo);
     }
 }
