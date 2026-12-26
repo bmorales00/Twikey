@@ -1,6 +1,7 @@
 /* The C libraries Twikey uses, translated into the `c` module by build.zig. */
 #define _GNU_SOURCE
 #include <cairo.h>
+#include <cairo-ft.h>
 #include <sqlite3.h>
 #include <math.h>
 #include <linux/input.h>

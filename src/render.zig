@@ -532,8 +532,8 @@ fn historyKeyWidth(cr: *c.cairo_t, label_in: []const u8, style: Style) f64 {
     if (style == .arcade or style == .dots) return history_key;
     var buffer: [256]u8 = undefined;
     const label = if (style == .retro) keyface.upper(&buffer, label_in) else label_in;
-    c.cairo_select_font_face(cr, keyface.labelFamily(style), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_BOLD);
-    c.cairo_set_font_size(cr, keyface.fontSize(label, .{ 12.0, 9.0, 7.0 }));
+    keyface.selectFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, label);
+    c.cairo_set_font_size(cr, keyface.labelSize(style, label, .{ 12.0, 9.0, 7.0 }));
     const text = keyface.textExtents(cr, label).width;
     return @max(text + 14.0, history_key);
 }
@@ -591,11 +591,16 @@ fn overlap(a: Rect, b: Rect) bool {
 }
 
 /// The title, status and modifier chips along the top.
+/// The header's font: sans-serif, but grimoire's own in grimoire.
+fn headerFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
+    if (style == .grimoire) return keyface.selectFont(cr, style, weight, text);
+    c.cairo_select_font_face(cr, "sans-serif", c.CAIRO_FONT_SLANT_NORMAL, weight);
+}
+
 fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held: *const Held, theme: *const Theme, style: Style) void {
     c.cairo_save(cr);
     defer c.cairo_restore(cr);
     if (style == .grimoire) keyface.pixelText(cr);
-    const family: [:0]const u8 = if (style == .grimoire) keyface.labelFamily(style) else "sans-serif";
     // Split: title and modifier chips on the left half, status on the right.
     var title_buffer: [64]u8 = undefined;
     var upper_name: [32]u8 = undefined;
@@ -603,16 +608,16 @@ fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held
         std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{keyface.upper(&upper_name, board.name())}) catch "TWIKEY"
     else
         "TWIKEY";
-    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - 16.0;
+    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style == .grimoire) 30.0 else 16.0);
     if (view != .right) {
-        c.cairo_select_font_face(cr, family, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_BOLD);
+        headerFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, title);
         c.cairo_set_font_size(cr, 13.0);
         setColor(cr, theme.foreground, 0.88);
         c.cairo_move_to(cr, 30.0, 32.0);
         keyface.showText(cr, title);
-        drawModifiers(cr, held, theme, chips_right_edge, style, family);
+        drawModifiers(cr, held, theme, chips_right_edge, style);
     }
-    c.cairo_select_font_face(cr, family, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
+    headerFont(cr, style, c.CAIRO_FONT_WEIGHT_NORMAL, status);
     c.cairo_set_font_size(cr, 11.0);
     if (view != .left) {
         const extents = keyface.textExtents(cr, status);
@@ -763,11 +768,13 @@ const Lighting = union(enum) {
 /// The panel, the keys lit by `lighting`, and the layer dot.
 fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighting) void {
     const theme = frame.theme;
-    roundedRectangle(cr, region.x + 8.0, region.y + 8.0, region.width - 16.0, region.height - 16.0, if (frame.style == .grimoire) 0.0 else 24.0);
-    setColor(cr, theme.background, theme.panel_opacity);
-    c.cairo_fill(cr);
-    // With no panel there is no page to frame.
-    if (frame.style == .grimoire and theme.panel_opacity > 0.0) drawGrimoireFrame(cr, region, frame.show_header, theme);
+    if (frame.style == .grimoire) {
+        drawPage(cr, frame, region);
+    } else {
+        roundedRectangle(cr, region.x + 8.0, region.y + 8.0, region.width - 16.0, region.height - 16.0, 24.0);
+        setColor(cr, theme.background, theme.panel_opacity);
+        c.cairo_fill(cr);
+    }
     for (shapes(frame.layout.board)) |shape| {
         drawKey(cr, shape, frame.layout.key(frame.layer, shape.index), lighting.of(shape.index), theme, frame.style);
     }
@@ -783,16 +790,33 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
     }
 }
 
+/// Grimoire's panel: a page with a gold border, leaving out the key history's
+/// band so typed keys don't cross the border.
+fn drawPage(cr: *c.cairo_t, frame: *const Frame, region: Rect) void {
+    const theme = frame.theme;
+    // With no panel there is no page to frame.
+    if (theme.panel_opacity <= 0.0) return;
+    var page = region;
+    if (frame.history) |history| {
+        page.height -= history_band;
+        if (history[1] == .top) page.y += history_band;
+    }
+    c.cairo_rectangle(cr, page.x + 3.0, page.y + 3.0, page.width - 6.0, page.height - 6.0);
+    setColor(cr, theme.background, theme.panel_opacity);
+    c.cairo_fill(cr);
+    drawPageBorder(cr, page, frame.show_header, theme);
+}
+
 /// Grimoire's page border, ruled by hand: two gold lines with a row of
 /// stitches between them, studs at the corners and diamonds halfway along,
 /// and a rule under the header.
-fn drawGrimoireFrame(cr: *c.cairo_t, region: Rect, header: bool, theme: *const Theme) void {
+fn drawPageBorder(cr: *c.cairo_t, region: Rect, header: bool, theme: *const Theme) void {
     c.cairo_save(cr);
     defer c.cairo_restore(cr);
     c.cairo_set_antialias(cr, c.CAIRO_ANTIALIAS_NONE);
     const right = region.x + region.width;
     const bottom = region.y + region.height;
-    for ([_][3]f64{ .{ 8.0, 1.4, 0.95 }, .{ 11.0, 1.0, 0.6 }, .{ 14.0, 1.0, 0.5 } }, 0..) |line, index| {
+    for ([_][3]f64{ .{ 3.0, 1.4, 0.95 }, .{ 6.0, 1.0, 0.6 }, .{ 9.0, 1.0, 0.5 } }, 0..) |line, index| {
         const inset = line[0];
         const corners = [5][2]f64{
             .{ region.x + inset, region.y + inset }, .{ right - inset, region.y + inset },
@@ -808,12 +832,12 @@ fn drawGrimoireFrame(cr: *c.cairo_t, region: Rect, header: bool, theme: *const T
         c.cairo_stroke(cr);
     }
     c.cairo_set_dash(cr, null, 0, 0.0);
-    const middle = 11.0;
+    const middle = 6.5;
     for ([_][2]f64{
         .{ region.x + middle, region.y + middle }, .{ right - middle, region.y + middle },
         .{ region.x + middle, bottom - middle },   .{ right - middle, bottom - middle },
     }) |at| {
-        c.cairo_rectangle(cr, at[0] - 6.0, at[1] - 6.0, 12.0, 12.0);
+        c.cairo_rectangle(cr, at[0] - 5.5, at[1] - 5.5, 11.0, 11.0);
         setColor(cr, theme.black, 1.0);
         c.cairo_fill_preserve(cr);
         setColor(cr, theme.yellow, 1.0);
@@ -825,9 +849,9 @@ fn drawGrimoireFrame(cr: *c.cairo_t, region: Rect, header: bool, theme: *const T
     const y = region.y + region.height / 2.0;
     for ([_][2]f64{ .{ x, region.y + middle }, .{ x, bottom - middle }, .{ region.x + middle, y }, .{ right - middle, y } }) |at| {
         setColor(cr, theme.black, 1.0);
-        keyface.diamond(cr, at[0], at[1], 8.0);
+        keyface.diamond(cr, at[0], at[1], 6.5);
         setColor(cr, theme.yellow, 1.0);
-        keyface.diamond(cr, at[0], at[1], 5.0);
+        keyface.diamond(cr, at[0], at[1], 4.5);
     }
     if (header) {
         const rule = 43.5;
@@ -1285,12 +1309,12 @@ pub fn isModifier(code: u16) bool {
 
 /// Header chips that light up while a modifier is held: centred, or ending
 /// at `right_edge` when given.
-fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_edge: ?f64, style: Style, family: [:0]const u8) void {
+fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_edge: ?f64, style: Style) void {
     const chip_width: f64 = 50.0;
     const gap: f64 = 8.0;
     const total = chip_width * 4.0 + gap * 3.0;
     var x = if (right_edge) |edge| edge - total else (canvas_width - total) / 2.0;
-    c.cairo_select_font_face(cr, family, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_BOLD);
+    headerFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, "CTRL");
     c.cairo_set_font_size(cr, 9.0);
     for (modifiers, 0..) |modifier, index| {
         const name, const left, const right = modifier;

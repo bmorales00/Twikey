@@ -51,7 +51,7 @@ pub fn build(b: *std.Build) void {
     });
     c.addIncludePath(protocols.getDirectory());
     const c_module = c.createModule();
-    for ([_][]const u8{ "cairo", "sqlite3", "wayland-client" }) |library| {
+    for ([_][]const u8{ "cairo", "freetype2", "sqlite3", "wayland-client" }) |library| {
         c.linkSystemLibrary(library, .{});
         c_module.linkSystemLibrary(library, .{});
     }

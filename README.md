@@ -43,7 +43,7 @@ installs the binary, launcher entry and icon. Run it again to update, or end
 the command with `sh -s -- --uninstall` to remove Twikey.
 
 **From source**, with Zig 0.17 and the development files of `wayland`,
-`wayland-protocols`, `cairo` and `sqlite` (plus `pkgconf`): `make install`
+`wayland-protocols`, `cairo`, `freetype` and `sqlite` (plus `pkgconf`): `make install`
 (into `~/.local`; packagers use `PREFIX=/usr DESTDIR=…`).
 
 ## Getting started
@@ -120,6 +120,7 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades | ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press |
 | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
+| ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | |
 
 ## Filters
 
@@ -134,11 +135,11 @@ over `classic`):
 
 ## Themes
 
-![the keyboard, nord, dracula and gruvbox themes](docs/images/themes.png)
+![the keyboard, nord, dracula, gruvbox and grimoire themes](docs/images/themes.png)
 
 `theme` picks the colours: `keyboard` (the default: each key in the colour
 you gave it in Oryx, on a neutral panel), `nord`, `dracula`, `gruvbox`,
-`ghostty` (whatever Ghostty uses), or your own file in
+`grimoire`, `ghostty` (whatever Ghostty uses), or your own file in
 `~/.config/twikey/themes/`; terminal themes work as they are.
 [`docs/themes.md`](docs/themes.md) shows how to write one.
 

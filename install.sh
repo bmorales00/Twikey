@@ -57,10 +57,10 @@ curl -fsSL -o "$work/$asset.sha256" "$url.sha256" || fail "checksum download fai
 tar -xzf "$work/$asset" -C "$work"
 unpacked="$work/twikey-$arch-linux"
 
-# The libraries Twikey links: wayland, cairo and sqlite, present on most
+# The libraries Twikey links: wayland, cairo, freetype and sqlite, present on most
 # desktops already.
 missing="$(ldd "$unpacked/twikey" 2>/dev/null | awk '/not found/ { printf " %s", $1 }')"
-[ -z "$missing" ] || fail "missing libraries:$missing. Install your distribution's wayland, cairo and sqlite packages, then run this again."
+[ -z "$missing" ] || fail "missing libraries:$missing. Install your distribution's wayland, cairo, freetype and sqlite packages, then run this again."
 
 install -Dm755 "$unpacked/twikey" "$binary"
 install -Dm644 "$unpacked/twikey.svg" "$icon"

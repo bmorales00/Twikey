@@ -251,6 +251,66 @@ pub fn labelFamily(style: Style) [:0]const u8 {
     };
 }
 
+/// Picks the font for `text` in a style: grimoire's own, or the family.
+pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
+    if (style == .grimoire) {
+        if (Almendra.get()) |font| if (font.covers(text)) return c.cairo_set_font_face(cr, font.face);
+    }
+    c.cairo_select_font_face(cr, labelFamily(style), c.CAIRO_FONT_SLANT_NORMAL, weight);
+}
+
+/// Grimoire's font, compiled in (src/fonts/, SIL Open Font License) and
+/// loaded the first time it is needed, so other styles pay nothing for it.
+const Almendra = struct {
+    face: *c.cairo_font_face_t,
+    glyphs: c.FT_Face,
+
+    const data = @embedFile("fonts/Almendra-Bold.ttf");
+    var loaded: ?Almendra = null;
+    var tried = false;
+
+    /// Null if FreeType can't load it; labels are then monospace.
+    fn get() ?Almendra {
+        if (tried) return loaded;
+        tried = true;
+        var library: c.FT_Library = undefined;
+        if (c.FT_Init_FreeType(&library) != 0) return null;
+        var glyphs: c.FT_Face = undefined;
+        if (c.FT_New_Memory_Face(library, data.ptr, data.len, 0, &glyphs) != 0) return null;
+        const face = c.cairo_ft_font_face_create_for_ft_face(glyphs, 0) orelse return null;
+        loaded = .{ .face = face, .glyphs = glyphs };
+        return loaded;
+    }
+
+    /// Whether it has every letter of `text` (it is Latin only). Symbol
+    /// characters are drawn as icons, so they don't count.
+    fn covers(font: Almendra, text: []const u8) bool {
+        var index: usize = 0;
+        while (index < text.len) {
+            if (symbols.at(text[index..])) |symbol| {
+                index += symbol.character().len;
+                continue;
+            }
+            const len = std.unicode.utf8ByteSequenceLength(text[index]) catch return false;
+            if (index + len > text.len) return false;
+            const codepoint = std.unicode.utf8Decode(text[index..][0..len]) catch return false;
+            if (c.FT_Get_Char_Index(font.glyphs, codepoint) == 0) return false;
+            index += len;
+        }
+        return true;
+    }
+};
+
+/// `fontSize` for a style: Almendra runs small, its digits most of all.
+pub fn labelSize(style: Style, text: []const u8, sizes: [3]f64) f64 {
+    const size = fontSize(text, sizes);
+    if (style != .grimoire) return size;
+    for (text) |character| {
+        if (!std.ascii.isDigit(character)) return size * 1.15;
+    }
+    return size * 1.35;
+}
+
 /// Sets the font to `size`, shrunk if needed so `text` fits in `room`.
 fn fitText(cr: *c.cairo_t, text: []const u8, size: f64, room: f64) c.cairo_text_extents_t {
     c.cairo_set_font_size(cr, size);
@@ -857,7 +917,6 @@ pub fn pixelText(cr: *c.cairo_t) void {
 
 fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme, style: Style) void {
     const text_alpha: f64 = if (faded) 0.38 else 0.94;
-    const family = labelFamily(style);
     var label_buffer: [256]u8 = undefined;
     var sub_buffer: [256]u8 = undefined;
     var label = key.label;
@@ -879,7 +938,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         .arcade => if (mapped and !faded) theme.background else theme.foreground,
         else => theme.foreground,
     };
-    c.cairo_select_font_face(cr, family, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_BOLD);
+    selectFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, label);
     // Round buttons leave less room than the key's box.
     const room = switch (style) {
         .arcade, .dots => @min(shape.width, shape.height) * 0.72,
@@ -892,7 +951,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         .soft => theme.cyan,
         else => theme.background,
     };
-    const extents = fitText(cr, label, fontSize(label, .{ 12.0, 9.0, 7.0 }), room);
+    const extents = fitText(cr, label, labelSize(style, label, .{ 12.0, 9.0, 7.0 }), room);
     const baseline = if (has_sub)
         shape.height / 2.0 + extents.height / 2.0 - 5.0
     else
@@ -905,8 +964,8 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     }
     showText(cr, label);
     if (has_sub) {
-        c.cairo_select_font_face(cr, family, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
-        const size = fontSize(sub_label, .{ 8.0, 7.0, 6.0 });
+        selectFont(cr, style, c.CAIRO_FONT_WEIGHT_NORMAL, sub_label);
+        const size = labelSize(style, sub_label, .{ 8.0, 7.0, 6.0 });
         const sub_extents = fitText(cr, sub_label, size, room);
         c.cairo_move_to(cr, (shape.width - sub_extents.width) / 2.0 - sub_extents.x_bearing, shape.height - 6.0);
         if (pressed) {
@@ -931,6 +990,13 @@ test "a layer icon alone is big with its number; beside text or small, before it
     try std.testing.expectEqual(symbols.Symbol.layer, beside.next().?.symbol);
     try std.testing.expectEqualStrings("12", beside.next().?.text);
     try std.testing.expectEqual(null, beside.next());
+}
+
+test "grimoire's font loads, and says which text it can't draw" {
+    const font = Almendra.get().?;
+    try std.testing.expect(font.covers("Shift é ß 1"));
+    try std.testing.expect(font.covers("TG ⧉12"));
+    try std.testing.expect(!font.covers("Ж"));
 }
 
 test "the aurora drifts from green through teal to violet" {
