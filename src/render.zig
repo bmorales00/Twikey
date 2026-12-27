@@ -236,7 +236,7 @@ pub const Frame = struct {
     /// The glitch filter's burst from the latest press.
     burst: filter_mod.Burst = .{},
     /// How long ago the layer was entered, while its name is shown
-    /// (`area_life`), in the styles that do (`Style.namesLayers`).
+    /// (`area_life`), with `show_layer_name`.
     area: ?Duration = null,
     /// How far the arcade lever has popped up: 0.0 hidden to 1.0 shown.
     lever: f64,
@@ -480,11 +480,11 @@ const Changing = struct {
                 .overdrive => drawChallenger(cr, frame, age),
                 .nocturne => {
                     var buffer: [32]u8 = undefined;
-                    const title = frame.layout.layerTitle(frame.layer);
-                    const name = if (title.len > 0) title else std.fmt.bufPrint(&buffer, "Layer {d}", .{frame.layer}) catch "";
+                    const name = layerName(frame, &buffer);
                     nocturne.drawTitle(cr, areaBox(frame.view, frame.layout.board), name, age.secs(), area_life.secs(), frame.theme);
                 },
-                else => drawAreaTitle(cr, frame, age),
+                .grimoire => drawAreaTitle(cr, frame, age),
+                else => drawPlainTitle(cr, frame, age),
             }
         }
         for (changing.typed) |*entry| drawHistoryKey(cr, entry.shape, &entry.key, entry.alpha, frame.theme, frame.style);
@@ -623,7 +623,7 @@ fn overlap(a: Rect, b: Rect) bool {
 /// The title, status and modifier chips along the top.
 /// The header's font: sans-serif, but grimoire's own in grimoire.
 fn headerFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
-    if (style.namesLayers()) return keyface.selectTitleFont(cr, style, weight, text);
+    if (style.hasTitleFont()) return keyface.selectTitleFont(cr, style, weight, text);
     c.cairo_select_font_face(cr, "sans-serif", c.CAIRO_FONT_SLANT_NORMAL, weight);
 }
 
@@ -638,7 +638,7 @@ fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held
         std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{keyface.upper(&upper_name, board.name())}) catch "TWIKEY"
     else
         "TWIKEY";
-    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style.namesLayers()) 30.0 else 16.0);
+    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style.hasTitleFont()) 30.0 else 16.0);
     if (view != .right) {
         headerFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, title);
         c.cairo_set_font_size(cr, 13.0);
@@ -970,10 +970,9 @@ fn drawChallenger(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     const landing = std.math.clamp((seconds - 0.14) / 0.12, 0.0, 1.0);
     if (landing <= 0.0) return;
     const alpha = landing * (1.0 - leaving);
-    var title_buffer: [32]u8 = undefined;
+    var buffer: [32]u8 = undefined;
     var upper_buffer: [64]u8 = undefined;
-    const title = frame.layout.layerTitle(frame.layer);
-    const name = if (title.len > 0) keyface.upper(&upper_buffer, title) else std.fmt.bufPrint(&title_buffer, "LAYER {d}", .{frame.layer}) catch return;
+    const name = keyface.upper(&upper_buffer, layerName(frame, &buffer));
     keyface.selectTitleFont(cr, .overdrive, c.CAIRO_FONT_WEIGHT_BOLD, name);
     c.cairo_translate(cr, x, y);
     const grown = 1.0 + (1.0 - landing) * 0.8;
@@ -1356,6 +1355,52 @@ fn areaBox(view: View, board: Board) Rect {
     return .{ .x = x - width / 2.0, .y = y - height / 2.0, .width = width, .height = height };
 }
 
+/// The current layer's name from Oryx, or its number if it has none.
+fn layerName(frame: *const Frame, buffer: *[32]u8) []const u8 {
+    const title = frame.layout.layerTitle(frame.layer);
+    return if (title.len > 0) title else std.fmt.bufPrint(buffer, "Layer {d}", .{frame.layer}) catch "";
+}
+
+/// How visible a layer's name is as it fades in and out.
+fn areaAlpha(seconds: f64) f64 {
+    const left = area_life.secs() - seconds;
+    return std.math.clamp(@min(seconds / area_fade_in, left / area_fade_out), 0.0, 1.0);
+}
+
+/// A band of shadow behind a layer's name, for reading it over a bare desktop.
+fn areaShadow(cr: *c.cairo_t, box: Rect, theme: *const Theme, alpha: f64) void {
+    const shadow = c.cairo_pattern_create_linear(box.x, 0.0, box.x + box.width, 0.0);
+    defer c.cairo_pattern_destroy(shadow);
+    for ([_][2]f64{ .{ 0.0, 0.0 }, .{ 0.25, 0.7 }, .{ 0.75, 0.7 }, .{ 1.0, 0.0 } }) |stop| {
+        c.cairo_pattern_add_color_stop_rgba(shadow, stop[0], theme.black.r, theme.black.g, theme.black.b, stop[1] * alpha);
+    }
+    c.cairo_rectangle(cr, box.x, box.y + box.height / 2.0 - 20.0, box.width, 40.0);
+    c.cairo_set_source(cr, shadow);
+    c.cairo_fill(cr);
+}
+
+/// An entered layer's name in the style's own lettering, fading in and out.
+fn drawPlainTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
+    const alpha = areaAlpha(age.secs());
+    if (alpha <= 0.0) return;
+    const box = areaBox(frame.view, frame.layout.board);
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    areaShadow(cr, box, frame.theme, alpha);
+    var buffer: [32]u8 = undefined;
+    var upper_buffer: [64]u8 = undefined;
+    var name = layerName(frame, &buffer);
+    if (frame.style == .retro) {
+        keyface.pixelText(cr);
+        name = keyface.upper(&upper_buffer, name);
+    }
+    keyface.selectFont(cr, frame.style, c.CAIRO_FONT_WEIGHT_BOLD, name);
+    const extents = keyface.fitText(cr, name, 21.0, box.width - 40.0);
+    c.cairo_move_to(cr, box.x + (box.width - extents.width) / 2.0 - extents.x_bearing, box.y + (box.height - extents.height) / 2.0 - extents.y_bearing);
+    setColor(cr, keyface.titleColor(frame.style, frame.theme), alpha);
+    keyface.showText(cr, name);
+}
+
 /// Grimoire: an entered layer's name, `age` after entering, as games name an
 /// area on arrival: it fades in between two rules drawing themselves out from
 /// the middle, holds, and fades.
@@ -1364,26 +1409,17 @@ fn drawAreaTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     const life = area_life.secs();
     if (seconds >= life) return;
     const rise = std.math.clamp(seconds / area_fade_in, 0.0, 1.0);
-    const alpha = @min(rise, std.math.clamp((life - seconds) / area_fade_out, 0.0, 1.0));
+    const alpha = areaAlpha(seconds);
     const theme = frame.theme;
     const box = areaBox(frame.view, frame.layout.board);
     const x = box.x + box.width / 2.0;
     const y = box.y + box.height / 2.0;
     c.cairo_save(cr);
     defer c.cairo_restore(cr);
-    // A band of shadow behind, for reading it over a bare desktop.
-    const shadow = c.cairo_pattern_create_linear(box.x, 0.0, box.x + box.width, 0.0);
-    defer c.cairo_pattern_destroy(shadow);
-    for ([_][2]f64{ .{ 0.0, 0.0 }, .{ 0.25, 0.7 }, .{ 0.75, 0.7 }, .{ 1.0, 0.0 } }) |stop| {
-        c.cairo_pattern_add_color_stop_rgba(shadow, stop[0], theme.black.r, theme.black.g, theme.black.b, stop[1] * alpha);
-    }
-    c.cairo_rectangle(cr, box.x, y - 20.0, box.width, 40.0);
-    c.cairo_set_source(cr, shadow);
-    c.cairo_fill(cr);
+    areaShadow(cr, box, theme, alpha);
 
     var buffer: [32]u8 = undefined;
-    const title = frame.layout.layerTitle(frame.layer);
-    const name = if (title.len > 0) title else std.fmt.bufPrint(&buffer, "Layer {d}", .{frame.layer}) catch return;
+    const name = layerName(frame, &buffer);
     keyface.pixelText(cr);
     keyface.selectFont(cr, .grimoire, c.CAIRO_FONT_WEIGHT_BOLD, name);
     const extents = keyface.fitText(cr, name, 25.0, box.width - 16.0);

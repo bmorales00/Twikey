@@ -97,7 +97,7 @@ notification naming the line. Every setting also works as a flag
 - **Ghost mode** (`ghost = "original"`): in any style, keys show only while pressed,
   without the panel. `"ripple"` adds a ripple of light around each press.
 - **Look:** `style`, `filter`, `theme`, `key_colors`, `opacity`,
-  `background_opacity`, `show_header`, `tap_linger`.
+  `background_opacity`, `show_header`, `show_layer_name`, `tap_linger`.
 - **Symbols** (`key_symbols`, on by default): Space, Enter, Backspace, Shift,
   Meta, the arrows and media keys as icons instead of words, and layer keys
   as a stack of layers with the layer's number. Any of them can be replaced

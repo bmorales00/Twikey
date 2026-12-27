@@ -60,6 +60,8 @@ pub const help =
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
     \\                          embers take four times as long to die)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
+    \\  show_layer_name BOOL    Show a layer's name for a moment on switching to it; grimoire,
+    \\                          overdrive and nocturne each have their own way (default false)
     \\  key_symbols BOOL        Keys like Space, Enter and Backspace as symbols (␣ ⏎ ⌫), on the
     \\                          keyboard and in the key history; a PNG in ~/.config/twikey/symbols/
     \\                          named after one (meta.png, …) replaces it (default true)
@@ -132,6 +134,7 @@ pub const Options = struct {
     key_history_linger: f64 = 3.0,
     fade: f64 = 0.12,
     show_header: bool = true,
+    show_layer_name: bool = false,
     /// Keys like Backspace drawn as their symbol (⌫) instead of a word.
     key_symbols: bool = true,
     split: bool = false,
@@ -203,6 +206,8 @@ pub const Options = struct {
             options.fade = try parseFloat(value, problem);
         } else if (eql(u8, key, "show_header")) {
             options.show_header = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "show_layer_name")) {
+            options.show_layer_name = try config.parseBool(value, problem);
         } else if (eql(u8, key, "key_symbols")) {
             options.key_symbols = try config.parseBool(value, problem);
         } else if (eql(u8, key, "split")) {
@@ -455,7 +460,7 @@ test "every setting --help lists is accepted" {
         .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },    .{ "key_history", "true" },
         .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" }, .{ "layer", "1" },
         .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },
-        .{ "arcade_palette", "ken:2, theme" },    .{ "ghost", "ripple" },
+        .{ "arcade_palette", "ken:2, theme" },    .{ "ghost", "ripple" },         .{ "show_layer_name", "true" },
     };
     const listed = try helpSettings(arena);
     try std.testing.expect(listed.len >= samples.len);

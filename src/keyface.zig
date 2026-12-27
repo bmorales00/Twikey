@@ -88,8 +88,8 @@ pub const Style = enum {
         return if (style == .grimoire) 4.0 else 1.0;
     }
 
-    /// Whether entering a layer shows its name (render.zig's `drawAreaTitle`).
-    pub fn namesLayers(style: Style) bool {
+    /// Whether it has a font of its own for the header and layer names.
+    pub fn hasTitleFont(style: Style) bool {
         return style == .grimoire or style == .overdrive or style == .nocturne;
     }
 
@@ -299,6 +299,17 @@ pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, t
     };
     if (own) |font| if (font.select(cr, text)) return;
     c.cairo_select_font_face(cr, labelFamily(style), c.CAIRO_FONT_SLANT_NORMAL, weight);
+}
+
+/// The colour of a layer's name, in styles without their own way to show it:
+/// as their labels.
+pub fn titleColor(style: Style, theme: *const Theme) Color {
+    return switch (style) {
+        .neon, .neon2 => theme.cyan,
+        .terminal => phosphor_green,
+        .blueprint => blueprint_blue,
+        else => theme.foreground,
+    };
 }
 
 /// Picks the font for titles (the header, layer names): overdrive has another

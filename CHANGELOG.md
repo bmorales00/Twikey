@@ -17,15 +17,15 @@ All notable changes to Twikey. The format follows
 - `style = "grimoire"`: a dark-fantasy spellbook, with crooked gold frames and
   pressed keys that burn like embers; and a `grimoire` theme in its colours.
   Its font, Almendra (SIL Open Font License), is built in. Released keys die
-  down like embers, and entering a layer shows its name.
+  down like embers.
 - `style = "overdrive"`: fighting-game steel. Presses are red on the left half
-  and blue on the right, the layer's number sits in a gear, and entering a
-  layer slams its name in. With an `overdrive` theme, and the fonts Russo One
+  and blue on the right, and the layer's number sits in a gear. With an `overdrive` theme, and the fonts Russo One
   and Metal Mania (SIL Open Font License) built in.
 - `style = "nocturne"`: a 90s monster fighting game in pixel art. Pressed keys
-  flash acid green, the layer's number burns between silver scrolls, and an
-  entered layer's name spins in through fire. With a `nocturne` theme, and the
+  flash acid green, and the layer's number burns between silver scrolls. With a `nocturne` theme, and the
   font Germania One (SIL Open Font License) built in.
+- `show_layer_name`: a layer's name for a moment on switching to it, in any
+  style. `grimoire`, `overdrive` and `nocturne` each have their own way.
 - `ghost`: keys show only while pressed, in any style (`original`), with a ripple
   of light around each press if you like (`ripple`).
 
