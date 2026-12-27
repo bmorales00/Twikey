@@ -6,6 +6,11 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+If your `config.toml` uses any of the settings renamed or removed below, change
+them when you update: the old names are errors now.
+
 ### Added
 
 - `filter`: an effect over the whole picture, with any style. Besides `crt`
@@ -35,12 +40,14 @@ All notable changes to Twikey. The format follows
 - Settings that only work with `auto_hide` say so: `hide_delay` is now
   `auto_hide_delay`, `fade` is `auto_hide_fade`, and `show_on_keypress` is
   `auto_hide_show_on_keypress`.
-- `layer` is now `initial_layer`, and `layout_db` is `keymapp_db`. None of the
-  old names work any more.
+- `layer` is now `initial_layer`, and `layout_db` is `keymapp_db`.
+- Twikey now needs the `freetype` library itself; Cairo already did, so it is
+  installed wherever Twikey ran before.
 
 ### Removed
 
-- The `ghost` style: use `ghost = "original"` with any style.
+- The `ghost` and `ghost2` styles: use `ghost = "original"` or
+  `ghost = "ripple"`, with any style.
 
 ## [1.0.1] - 2026-12-13
 
