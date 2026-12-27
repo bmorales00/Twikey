@@ -5,9 +5,10 @@ parts of Zig that matter here are explained where they come up.
 
 ## The shape of it
 
-Twikey is one Zig program (`src/`, about 8,000 lines) with three C libraries:
-`libwayland-client` to talk to the compositor, Cairo to draw, and SQLite to
-read older Keymapp's cache. It runs on **one thread**: everything happens in
+Twikey is one Zig program (`src/`, about 12,600 lines, tests
+included) with four C libraries: `libwayland-client` to talk to the
+compositor, Cairo to draw, FreeType to load the fonts some styles bring, and
+SQLite to read older Keymapp's cache. It runs on **one thread**: everything happens in
 `App.loop` in `src/app.zig`, which sleeps in `poll()` until something
 happens, handles it, and sleeps again.
 
@@ -55,8 +56,9 @@ Start with the small, self-contained ones.
 | `wayland.zig` | Windows: layer surfaces, shared-memory buffers, frame callbacks, HiDPI; the monitors (`wl_output`). |
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, and the filter over it all (CRT drawn here). |
-| `filter.zig` | The filters that work on pixels: glow, halftone, manga, foil, glitch. |
+| `filter.zig` | The filters that work on pixels: crt-ingame, glow, halftone, manga, foil, glitch. |
 | `keyface.zig` | One key drawn in each of the 19 styles. |
+| `grimoire.zig`, `overdrive.zig` | Those two styles whole: keys, panel, layer dot and layer names. |
 | `liquid.zig` | The liquid style's glass, worked out pixel by pixel; pressed neighbours are drawn as one drop. |
 | `symbols.zig` | Symbols for keys like ⌫ and ⏎: vector icons, or pictures of your own turned into one-colour shapes. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |
@@ -117,7 +119,8 @@ board (a test checks it). A glitch burst moves rows across the board, so
 while one plays the whole board is filtered each frame.
 
 `keyface.drawKeyFace` is where a style's look lives. To change how a style
-looks, start there.
+looks, start there. Styles that draw more than keys have a file of their own,
+which it calls.
 
 ## Things that look odd, and why
 
@@ -143,6 +146,7 @@ looks, start there.
   tests. `zig fmt src build.zig` fixes formatting.
 - `make release` builds `./twikey`; `./twikey --toggle` twice restarts the
   running overlay with it.
+- A new style also needs scenarios in `parity/make_scenarios.py`.
 - For visual changes, `make parity` shows which reference renders changed
   (if you have the references; see `parity/README.md`).
 - A new setting: add it to `Options` and its parser in `options.zig`, the

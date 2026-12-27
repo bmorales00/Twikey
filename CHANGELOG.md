@@ -10,17 +10,18 @@ All notable changes to Twikey. The format follows
 
 - `filter`: an effect over the whole picture, with any style. Besides `crt`
   there are `crt-ingame` (a modern game's old screen: fine scanlines, a
-  slight bulge, colours splitting towards the edges), `glow` (a soft halo), `halftone` (comic-print dots with sharp
-  labels), `manga` (black ink and screentone on white paper), `foil`
-  (holographic rainbow metal) and `glitch` (a short burst of glitches on each
-  key press).
+  slight bulge, colours splitting towards the edges), `glow` (a soft halo),
+  `halftone` (comic-print dots with sharp labels), `manga` (black ink and
+  screentone on white paper), `foil` (holographic rainbow metal) and `glitch`
+  (a short burst of glitches on each key press).
 - `style = "grimoire"`: a dark-fantasy spellbook, with crooked gold frames and
   pressed keys that burn like embers; and a `grimoire` theme in its colours.
   Its font, Almendra (SIL Open Font License), is built in. Released keys die
   down like embers.
 - `style = "overdrive"`: fighting-game steel. Presses are red on the left half
-  and blue on the right, and the layer's number sits in a gear. With an `overdrive` theme, and the fonts Russo One
-  and Metal Mania (SIL Open Font License) built in.
+  and blue on the right, and the layer's number sits in a gear. With an
+  `overdrive` theme, and the fonts Russo One and Metal Mania (SIL Open Font
+  License) built in.
 - `style = "liquid"`: drops of clear glass under one light. Pressed keys fill
   with colour from the middle, and neighbours melt together.
 - `show_layer_name`: a layer's name for a moment on switching to it, in any

@@ -36,18 +36,17 @@ pub const help =
     \\                          grimoire|overdrive|liquid (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
-    \\                          style. crt: scanlines, bloom,
-    \\                          colour fringing; crt-ingame: a modern game's old screen, with fine
-    \\                          scanlines, a slight bulge and colours splitting towards the
-    \\                          edges; glow: a soft halo; halftone: comic-print dots;
-    \\                          manga: black ink and screentone on white paper; foil: holographic
-    \\                          rainbow metal; glitch: a short burst of glitches on each key press
+    \\                          style. crt: scanlines, bloom, colour fringing; crt-ingame: a modern game's
+    \\                          old screen, with fine scanlines, a slight bulge and colours splitting
+    \\                          towards the edges; glow: a soft halo; halftone: comic-print dots; manga:
+    \\                          black ink and screentone on white paper; foil: holographic rainbow metal;
+    \\                          glitch: a short burst of glitches on each key press
     \\  ghost GHOST             off|original|ripple (default off): keys show only while pressed, in any
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
-    \\                          gruvbox, grimoire, overdrive; ghostty to follow Ghostty's theme; or a file of your own
-    \\                          in ~/.config/twikey/themes/ (default keyboard)
+    \\                          gruvbox, grimoire, overdrive; ghostty to follow Ghostty's theme; or a
+    \\                          file of your own in ~/.config/twikey/themes/ (default keyboard)
     \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
     \\                          exactly as set in Oryx (default: as the theme says)
     \\  opacity 0-1             Whole overlay opacity (default 1.0)
