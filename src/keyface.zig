@@ -1,4 +1,4 @@
-//! One key drawn in one of the 21 styles: its face, then its labels.
+//! One key drawn in one of the 19 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -30,7 +30,7 @@ pub const Style = enum {
     /// Glowing outlines and coloured labels.
     neon,
     /// Like neon, fainter until pressed, and each press sends a ripple of
-    /// light out across the keys around it, as in ghost2.
+    /// light out across the keys around it (render.zig's `Ripple`).
     neon2,
     /// Square monospace cells in phosphor green; pressed keys invert.
     terminal,
@@ -44,11 +44,6 @@ pub const Style = enum {
     arcade,
     /// 8-bit pixel art: stepped corners, unsmoothed uppercase labels, scanlines.
     retro,
-    /// Nothing until pressed; pressed keys glow in place.
-    ghost,
-    /// Like ghost, and each press sends a ripple of light out across the
-    /// keys around it (render.zig's `Ripple`).
-    ghost2,
     /// Translucent glass caps with a rim and a sheen.
     glass,
     /// Thin flat laptop caps on a soft shadow.
@@ -79,7 +74,7 @@ pub const Style = enum {
 
     /// Whether presses send ripples across the keys (render.zig's `Ripple`).
     pub fn ripples(style: Style) bool {
-        return style == .ghost2 or style == .neon2;
+        return style == .neon2;
     }
 
     /// How many times `tap_linger` a released key glows: grimoire's embers
@@ -719,18 +714,6 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             c.cairo_fill_preserve(cr);
             glowStrokes(cr, color, neon_strokes, if (pressed) 1.0 else byState(mapped, faded, 0.08, 0.15, 0.45));
         },
-        .ghost, .ghost2 => {
-            if (!pressed) {
-                c.cairo_new_path(cr);
-                c.cairo_restore(cr);
-                return;
-            }
-            // A soft glow.
-            const color = if (glow != null) accent else theme.cyan;
-            setColor(cr, color, 0.22);
-            c.cairo_fill_preserve(cr);
-            glowStrokes(cr, color, &.{ .{ 8.0, 0.08 }, .{ 4.0, 0.16 }, .{ 1.4, 0.9 } }, 1.0);
-        },
     }
     drawLabels(cr, shape, key, pressed, mapped, faded, glow != null, accent, theme, style);
     c.cairo_restore(cr);
@@ -1210,10 +1193,10 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         .nocturne => shape.width - 13.0,
         else => shape.width - 6.0,
     };
-    // Pressed labels go dark on the filled key. A ghost key's glow is light,
-    // so its label stays bright; a sunk soft key is dark, so its label lights.
+    // Pressed labels go dark on the filled key; a sunk soft key is dark, so
+    // its label lights.
     const pressed_text = switch (style) {
-        .ghost, .ghost2, .overdrive => theme.foreground,
+        .overdrive => theme.foreground,
         .soft => theme.cyan,
         .nocturne => theme.black,
         else => theme.background,

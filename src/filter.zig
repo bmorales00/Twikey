@@ -283,8 +283,8 @@ fn glow(image: *Image) !void {
     const wide = try gpa.alloc(Rgba, image.px.len);
     defer gpa.free(wide);
     for (image.px, wide) |p, *light| {
-        // Faint (see-through) parts count as more opaque, so styles like
-        // ghost glow too; brighter parts more.
+        // Faint (see-through) parts count as more opaque, so faint
+        // styles glow too; brighter parts more.
         const rgb = straight(p);
         const opacity = @sqrt(p[3]);
         const strength = @min(1.0, 0.35 + brightest(rgb)) * opacity;

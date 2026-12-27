@@ -56,7 +56,7 @@ Start with the small, self-contained ones.
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, and the filter over it all (CRT drawn here). |
 | `filter.zig` | The filters that work on pixels: glow, halftone, manga, foil, glitch. |
-| `keyface.zig` | One key drawn in each of the 21 styles. |
+| `keyface.zig` | One key drawn in each of the 19 styles. |
 | `nocturne.zig` | The nocturne style's pixel art: its keys, panel, timer and layer names. |
 | `symbols.zig` | Symbols for keys like ⌫ and ⏎: vector icons, or pictures of your own turned into one-colour shapes. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |

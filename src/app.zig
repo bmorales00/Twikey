@@ -105,7 +105,7 @@ pub const App = struct {
     held: layout_mod.Held = .{},
     /// Release times for the tap afterglow.
     released: render.Released = .{},
-    /// Ripples from recent presses, for ghost2 and neon2; null slots are free.
+    /// Ripples from recent presses, for neon2 and `ghost = "ripple"`; null slots are free.
     ripples: [16]?render.Ripple = @splat(null),
     /// The latest key press and how many there have been, for the glitch
     /// filter's burst.
@@ -183,7 +183,7 @@ pub const App = struct {
             .lever_enabled = options.style == .arcade,
             .history = if (options.key_history) .init(gpa, seconds(options.key_history_linger)) else null,
             // Show briefly at launch so toggling it on is visible.
-            .until = now.add(seconds(options.hide_delay)),
+            .until = now.add(seconds(options.auto_hide_delay)),
         };
     }
 
@@ -336,7 +336,7 @@ pub const App = struct {
         const now = Instant.now(app.io);
         // Linger after leaving a layer (and after typing, if enabled).
         if ((batch.layer_before != base_layer and app.active_layer == base_layer) or (batch.pressed and app.options.show_on_keypress)) {
-            app.until = now.add(seconds(app.options.hide_delay));
+            app.until = now.add(seconds(app.options.auto_hide_delay));
         }
         app.refreshVisibility();
         app.animateFighter();
@@ -468,7 +468,7 @@ pub const App = struct {
         return fought or typed or (state_changed and (!app.physical_connected or render.isModifier(code) or lever));
     }
 
-    /// A ripple from key `index`, with the ghost2 and neon2 styles: in a
+    /// A ripple from key `index`, with neon2 or `ghost = "ripple"`: in a
     /// free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
         if (!app.options.ripples()) return;
@@ -682,7 +682,7 @@ pub const App = struct {
         const target: f64 = if (show) 1.0 else 0.0;
         if (app.target != target) {
             app.target = target;
-            if (options.fade == 0.0) {
+            if (options.auto_hide_fade == 0.0) {
                 app.shown = target;
                 app.redrawAll();
             } else {
@@ -710,7 +710,7 @@ pub const App = struct {
         const elapsed = now.since(app.last_tick).secs();
         app.last_tick = now;
         if (app.shown != app.target) {
-            const step = elapsed / @max(seconds(app.options.fade).secs(), std.math.floatEps(f64));
+            const step = elapsed / @max(seconds(app.options.auto_hide_fade).secs(), std.math.floatEps(f64));
             app.shown = if (app.target > app.shown) @min(app.shown + step, app.target) else @max(app.shown - step, app.target);
         }
         const linger = app.afterglow();

@@ -1109,7 +1109,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -1136,6 +1136,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -1155,7 +1156,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "crt",
   "view": "full",
   "size": [
@@ -1182,6 +1183,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -2673,7 +2675,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -2700,6 +2702,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -2719,7 +2722,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "crt",
   "view": "full",
   "size": [
@@ -2746,6 +2749,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -4237,7 +4241,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -4264,6 +4268,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -4283,7 +4288,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "crt",
   "view": "full",
   "size": [
@@ -4310,6 +4315,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -4743,7 +4749,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "glow",
   "view": "full",
   "size": [
@@ -4770,6 +4776,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -4927,7 +4934,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "halftone",
   "view": "full",
   "size": [
@@ -4954,6 +4961,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5111,7 +5119,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "manga",
   "view": "full",
   "size": [
@@ -5138,6 +5146,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5295,7 +5304,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "foil",
   "view": "full",
   "size": [
@@ -5322,6 +5331,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5671,7 +5681,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "left",
   "size": [
@@ -5698,6 +5708,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5717,7 +5728,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "right",
   "size": [
@@ -5744,6 +5755,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5947,7 +5959,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "left",
   "size": [
@@ -5974,6 +5986,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -5993,7 +6006,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "right",
   "size": [
@@ -6020,6 +6033,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -6223,7 +6237,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "left",
   "size": [
@@ -6250,6 +6264,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -6269,7 +6284,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "right",
   "size": [
@@ -6296,6 +6311,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -8596,7 +8612,7 @@
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -8669,6 +8685,7 @@
    "draw_at": 0
   },
   "fighter": null,
+  "ghost": "original",
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",
@@ -9819,12 +9836,12 @@
   }
  },
  {
-  "name": "moonlander-ghost2-ripple",
+  "name": "moonlander-ghost-ripple",
   "layout": "moonlander",
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost2",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -9851,6 +9868,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "ripple",
   "symbols": true,
   "ripples": [
    {
@@ -9876,12 +9894,12 @@
   }
  },
  {
-  "name": "voyager-ghost2-ripple",
+  "name": "voyager-ghost-ripple",
   "layout": "voyager",
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost2",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -9908,6 +9926,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "ripple",
   "symbols": true,
   "ripples": [
    {
@@ -9933,12 +9952,12 @@
   }
  },
  {
-  "name": "ergodox-ez-ghost2-ripple",
+  "name": "ergodox-ez-ghost-ripple",
   "layout": "ergodox-ez",
   "theme": "dark",
   "panel_opacity": "0.25",
   "oryx_colors": false,
-  "style": "ghost2",
+  "style": "classic",
   "filter": "none",
   "view": "full",
   "size": [
@@ -9965,6 +9984,7 @@
   "lever": "1.0",
   "history": null,
   "fighter": null,
+  "ghost": "ripple",
   "symbols": true,
   "ripples": [
    {

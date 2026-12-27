@@ -36,6 +36,11 @@ KEYS = {
     "voyager": {"held": [8, 13, 25, 50], "released": 17},
     "ergodox-ez": {"held": [9, 15, 35, 74], "released": 19},
 }
+# "ghost" stands for ghost mode over classic.
+def look(style):
+    return {"style": "classic", "ghost": "original"} if style == "ghost" else {"style": style}
+
+
 LEFT_SHIFT = 42  # evdev KEY_LEFTSHIFT, lights the SHIFT chip in the header
 
 
@@ -75,14 +80,14 @@ add = scenarios.append
 for board in KEYS:
     for style in STYLES:
         for crt in (False, True):
-            add(scenario(f"{board}-{style}{'-crt' if crt else ''}", board, style=style,
+            add(scenario(f"{board}-{style}{'-crt' if crt else ''}", board, **look(style),
                          filter="crt" if crt else "none"))
 
-# The other filters, over a filled style and the see-through ghost, and a
+# The other filters, over a filled style, ghost mode, and a
 # split half; glitch at its press and settling.
 for name in ("glow", "halftone", "manga", "foil"):
     for style in ("classic", "ghost", "neon"):
-        add(scenario(f"moonlander-{style}-{name}", "moonlander", style=style, filter=name))
+        add(scenario(f"moonlander-{style}-{name}", "moonlander", **look(style), filter=name))
     add(scenario(f"moonlander-classic-{name}-left", "moonlander", filter=name, view="left", size=[600, 600]))
 for amount, seed in (("1.0", 1), ("0.4", 2)):
     add(scenario(f"moonlander-classic-glitch-{amount.replace('.', '')}", "moonlander", filter="glitch",
@@ -93,7 +98,7 @@ add(scenario("moonlander-classic-glitch-idle", "moonlander", filter="glitch"))
 for board in KEYS:
     for style in ("classic", "ghost", "arcade"):
         for view in ("left", "right"):
-            add(scenario(f"{board}-{style}-{view}", board, style=style, view=view, size=[600, 600]))
+            add(scenario(f"{board}-{style}-{view}", board, **look(style), view=view, size=[600, 600]))
 
 # Other layers: inherited keys drawn faded, the layer dot.
 for layer in (1, 2, 3):
@@ -139,7 +144,7 @@ typed = [{"label": label, "glow": glow, "at": at} for label, glow, at in (
 for when, ms in (("settled", 0), ("sliding", 30), ("fading", 2900)):
     add(scenario(f"moonlander-history-top-{when}", "moonlander",
                  history={"position": "top", "linger_ms": 3000, "typed": typed, "draw_at": ms}))
-add(scenario("voyager-history-bottom", "voyager", style="ghost",
+add(scenario("voyager-history-bottom", "voyager", **look("ghost"),
              history={"position": "bottom", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
 add(scenario("ergodox-ez-history-bottom-crt", "ergodox-ez", filter="crt",
              history={"position": "bottom", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
@@ -189,11 +194,11 @@ add(scenario("moonlander-symbols-history", "moonlander", symbols=True, history={
     "typed": [{"label": label, "glow": None, "at": at} for label, at in
               (("⌫", -700), ("⌫", -650), ("🐧+L", -400), ("Ctrl+⌫", -200), ("⏎", -40))]}))
 
-# ghost2 and neon2: ripples spreading from pressed keys (key index, ms since
+# ghost = "ripple" and neon2: ripples spreading from pressed keys (key index, ms since
 # the press).
 for board in KEYS:
     held = KEYS[board]["held"]
-    add(scenario(f"{board}-ghost2-ripple", board, style="ghost2", symbols=True,
+    add(scenario(f"{board}-ghost-ripple", board, ghost="ripple", symbols=True,
                  ripples=[{"key": held[0], "ago": 120}, {"key": held[1], "ago": 300}]))
 add(scenario("moonlander-neon2-ripple", "moonlander", style="neon2", symbols=True,
              ripples=[{"key": KEYS["moonlander"]["held"][0], "ago": 120},

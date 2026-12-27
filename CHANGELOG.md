@@ -32,6 +32,12 @@ All notable changes to Twikey. The format follows
 ### Changed
 
 - The CRT filter is now `filter = "crt"`. `crt = true` still works.
+- `hide_delay` is now `auto_hide_delay`, and `fade` is `auto_hide_fade`: both
+  only work with `auto_hide`. The old names no longer work.
+
+### Removed
+
+- The `ghost` style: use `ghost = "original"` with any style.
 
 ## [1.0.1] - 2026-12-13
 

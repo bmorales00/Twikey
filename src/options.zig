@@ -19,7 +19,7 @@ pub const help =
     \\
     \\Settings come from ~/.config/twikey/config.toml (or config.toml beside the
     \\executable), then command-line flags.
-    \\Every setting also works as a flag, e.g. `hide_delay = 2` or `--hide-delay 2`.
+    \\Every setting also works as a flag, e.g. `auto_hide_delay = 2` or `--auto-hide-delay 2`.
     \\
     \\Settings:
     \\  width N                 Window width (default 780)
@@ -32,7 +32,7 @@ pub const help =
     \\  split BOOL              Left half at the left screen edge, right half at the right;
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
-    \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft|
+    \\                          dots|arcade|retro|glass|chiclet|aurora|soft|
     \\                          grimoire|overdrive|nocturne (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
@@ -55,8 +55,8 @@ pub const help =
     \\  background_opacity 0-1  Panel background opacity (default 0.25)
     \\  auto_hide BOOL          Hide on the base layer when idle (default false)
     \\  show_on_keypress BOOL   With auto_hide, also show briefly after keypresses (default true)
-    \\  hide_delay SECONDS      With auto_hide, how long it lingers (default 1.5)
-    \\  fade SECONDS            With auto_hide, fade in/out time; 0 = instant (default 0.12)
+    \\  auto_hide_delay SECONDS How long it stays after typing (default 1.5)
+    \\  auto_hide_fade SECONDS  Its fade in and out; 0 = instant (default 0.12)
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
     \\                          embers take four times as long to die)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
@@ -126,13 +126,13 @@ pub const Options = struct {
     background_opacity: f64 = 0.25,
     auto_hide: bool = false,
     show_on_keypress: bool = true,
-    hide_delay: f64 = 1.5,
+    auto_hide_delay: f64 = 1.5,
     tap_linger: f64 = 0.15,
     /// The key history row: on, where, and how long it lingers.
     key_history: bool = false,
     key_history_position: history.Position = .top,
     key_history_linger: f64 = 3.0,
-    fade: f64 = 0.12,
+    auto_hide_fade: f64 = 0.12,
     show_header: bool = true,
     show_layer_name: bool = false,
     /// Keys like Backspace drawn as their symbol (⌫) instead of a word.
@@ -189,8 +189,8 @@ pub const Options = struct {
             options.auto_hide = try config.parseBool(value, problem);
         } else if (eql(u8, key, "show_on_keypress")) {
             options.show_on_keypress = try config.parseBool(value, problem);
-        } else if (eql(u8, key, "hide_delay")) {
-            options.hide_delay = try parseFloat(value, problem);
+        } else if (eql(u8, key, "auto_hide_delay")) {
+            options.auto_hide_delay = try parseFloat(value, problem);
         } else if (eql(u8, key, "tap_linger")) {
             options.tap_linger = try parseFloat(value, problem);
         } else if (eql(u8, key, "key_history")) {
@@ -202,8 +202,8 @@ pub const Options = struct {
             };
         } else if (eql(u8, key, "key_history_linger")) {
             options.key_history_linger = try parseFloat(value, problem);
-        } else if (eql(u8, key, "fade")) {
-            options.fade = try parseFloat(value, problem);
+        } else if (eql(u8, key, "auto_hide_fade")) {
+            options.auto_hide_fade = try parseFloat(value, problem);
         } else if (eql(u8, key, "show_header")) {
             options.show_header = try config.parseBool(value, problem);
         } else if (eql(u8, key, "show_layer_name")) {
@@ -362,10 +362,10 @@ pub const Options = struct {
             return error.Invalid;
         }
         for ([_]struct { []const u8, f64 }{
-            .{ "hide_delay", options.hide_delay },
+            .{ "auto_hide_delay", options.auto_hide_delay },
             .{ "tap_linger", options.tap_linger },
             .{ "key_history_linger", options.key_history_linger },
-            .{ "fade", options.fade },
+            .{ "auto_hide_fade", options.auto_hide_fade },
         }) |entry| {
             if (!(entry[1] >= 0.0 and std.math.isFinite(entry[1]))) {
                 problem.set("{s} must be zero or more seconds", .{entry[0]});
@@ -422,9 +422,9 @@ test "settings validate" {
     }.run;
     // A config named with --config must exist.
     try std.testing.expectError(error.Config, parse(state.allocator(), &environ, &.{ "--config", "/nonexistent/x.toml" }, &problem));
-    const options = try parse(state.allocator(), &environ, &.{ "--style", "neon", "--hide-delay", "2" }, &problem);
+    const options = try parse(state.allocator(), &environ, &.{ "--style", "neon", "--auto-hide-delay", "2" }, &problem);
     try std.testing.expectEqual(Style.neon, options.style);
-    try std.testing.expectEqual(@as(f64, 2.0), options.hide_delay);
+    try std.testing.expectEqual(@as(f64, 2.0), options.auto_hide_delay);
     try std.testing.expectError(error.Invalid, parse(state.allocator(), &environ, &.{ "--width", "100" }, &problem));
     try std.testing.expectEqualStrings("minimum size is 320x160", problem.message());
     try std.testing.expectError(error.Invalid, parse(state.allocator(), &environ, &.{ "--split", "maybe" }, &problem));
@@ -456,7 +456,7 @@ test "every setting --help lists is accepted" {
         .{ "style", "neon" },                     .{ "crt", "true" },             .{ "filter", "manga" },
         .{ "theme", "nord" },                     .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },
         .{ "background_opacity", "0.5" },         .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" },
-        .{ "hide_delay", "2" },                   .{ "fade", "0" },               .{ "key_symbols", "false" },
+        .{ "auto_hide_delay", "2" },              .{ "auto_hide_fade", "0" },     .{ "key_symbols", "false" },
         .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },    .{ "key_history", "true" },
         .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" }, .{ "layer", "1" },
         .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },

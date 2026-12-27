@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **21 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
+- **19 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
@@ -85,7 +85,7 @@ installed as `~/.local/share/twikey/config.example.toml` (`/usr/share/twikey/`
 from a package), shows the common ones at their defaults. Saving the file updates the
 running overlay, and a mistake keeps the current settings, with a
 notification naming the line. Every setting also works as a flag
-(`--hide-delay 2`), and `twikey --help` lists them all.
+(`--auto-hide-delay 2`), and `twikey --help` lists them all.
 
 - **Size and place:** `width`, `height`, `position` (`top-left` …
   `bottom-right`, `center`), `margin`, and `monitor`: a connector name
@@ -93,7 +93,8 @@ notification naming the line. Every setting also works as a flag
   them). The overlay follows monitors as they come and go.
 - **Split mode** (`split = true`): each half against its own screen edge.
 - **Auto-hide** (`auto_hide = true`): hidden on the base layer, shown on other
-  layers and briefly after typing, with a `fade`.
+  layers and for `auto_hide_delay` after typing, fading over
+  `auto_hide_fade`.
 - **Ghost mode** (`ghost = "original"`): in any style, keys show only while pressed,
   without the panel. `"ripple"` adds a ripple of light around each press.
 - **Look:** `style`, `filter`, `theme`, `key_colors`, `opacity`,
@@ -119,7 +120,6 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![terminal](docs/images/style-terminal.png)<br>**`terminal`**: monospace cells in phosphor green | ![blueprint](docs/images/style-blueprint.png)<br>**`blueprint`**: dashed technical drawing |
 | ![keycap](docs/images/style-keycap.png)<br>**`keycap`**: 3D caps that sink when pressed | ![dots](docs/images/style-dots.png)<br>**`dots`**: every key a circle |
 | ![arcade](docs/images/style-arcade.png)<br>**`arcade`**: arcade buttons and a lever for the arrows | ![retro](docs/images/style-retro.png)<br>**`retro`**: 8-bit pixel art |
-| ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades | ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press |
 | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
 | ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | ![overdrive](docs/images/style-overdrive.png)<br>**`overdrive`**: fighting-game steel; your left hand is player one, your right player two (shown in its own `overdrive` theme) |

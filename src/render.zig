@@ -129,7 +129,7 @@ pub const Released = struct {
 
 pub const Highlights = struct {
     output_codes: *const Held,
-    /// Ripples spreading from pressed keys, for ghost2 and neon2; empty slots are null.
+    /// Ripples spreading from pressed keys, for neon2 and `ghost = "ripple"`; empty slots are null.
     ripples: []const ?Ripple = &.{},
     /// Keys the keyboard reports held, when it reports them.
     physical_keys: ?*const KeySet,
@@ -159,7 +159,7 @@ pub const Highlights = struct {
     }
 };
 
-/// A ripple from a key pressed at `at` (ghost2, neon2): a ring of light that
+/// A ripple from a key pressed at `at`: a ring of light that
 /// spreads out from the key and fades, lighting the keys it passes.
 pub const Ripple = struct { key: usize, at: Instant };
 
@@ -331,8 +331,8 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
         var intensity = highlights.intensity(shape.index, visual.codes.slice());
         if (frame.style.ripples() or frame.ghost == .ripple) {
             // A ripple through solid key faces is much louder than through
-            // the soft glow of the styles made for it.
-            const loudness: f64 = if (frame.style.ripples() or frame.style == .ghost) 1.0 else 0.6;
+            // neon2's outlines, which were made for it.
+            const loudness: f64 = if (frame.style.ripples()) 1.0 else 0.6;
             intensity = @max(intensity, loudness * rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
         }
         if (intensity > 0.0) {
@@ -405,7 +405,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     var changed: std.ArrayList(Rect) = .initBuffer(&changed_store);
     for (lit) |entry| changed.appendAssumeCapacity(shapeBounds(entry.shape));
     if (frame.show_header) changed.appendAssumeCapacity(.{ .x = left, .y = 0.0, .width = region_width, .height = header_height });
-    if (frame.area != null) changed.appendAssumeCapacity(areaBox(frame.view, layout.board));
+    if (frame.area != null) changed.appendAssumeCapacity(areaBox(frame.view, layout.board, frame.style));
     for (typed) |entry| {
         const reach: f64 = 6.0;
         changed.appendAssumeCapacity(.{
@@ -481,7 +481,7 @@ const Changing = struct {
                 .nocturne => {
                     var buffer: [32]u8 = undefined;
                     const name = layerName(frame, &buffer);
-                    nocturne.drawTitle(cr, areaBox(frame.view, frame.layout.board), name, age.secs(), area_life.secs(), frame.theme);
+                    nocturne.drawTitle(cr, areaBox(frame.view, frame.layout.board, frame.style), name, age.secs(), area_life.secs(), frame.theme);
                 },
                 .grimoire => drawAreaTitle(cr, frame, age),
                 else => drawPlainTitle(cr, frame, age),
@@ -570,9 +570,7 @@ fn historyKeyWidth(cr: *c.cairo_t, label_in: []const u8, style: Style) f64 {
 
 /// A history key, drawn like a key on the board, at `alpha`.
 fn drawHistoryKey(cr: *c.cairo_t, shape: KeyShape, key: *const Key, alpha: f64, theme: *const Theme, style: Style) void {
-    // Ghost keys only show while pressed, and typed keys were.
-    const pressed = style == .ghost or style == .ghost2;
-    drawFaceAt(cr, shape, key, pressed, alpha, theme, style);
+    drawFaceAt(cr, shape, key, false, alpha, theme, style);
 }
 
 /// A key face at `alpha`: as is when opaque, else through a group kept
@@ -940,7 +938,7 @@ fn drawChallenger(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     const life = area_life.secs();
     if (seconds >= life) return;
     const theme = frame.theme;
-    const box = areaBox(frame.view, frame.layout.board);
+    const box = areaBox(frame.view, frame.layout.board, frame.style);
     const x = box.x + box.width / 2.0;
     const y = box.y + box.height / 2.0;
     const leaving = std.math.clamp((seconds - (life - 0.22)) / 0.22, 0.0, 1.0);
@@ -1335,7 +1333,20 @@ const area_fade_out: f64 = 0.6;
 
 /// Where the name of an entered layer goes: between the halves below the
 /// layer dot, or in split mode in each half's free bottom outer corner.
-fn areaBox(view: View, board: Board) Rect {
+fn areaBox(view: View, board: Board, style: Style) Rect {
+    if (style == .arcade and view == .full) {
+        // The fighter and the lever stand below the layer dot: go above it,
+        // as wide as the gap between the halves.
+        const height: f64 = 50.0;
+        const top = layerDotY(board) - 11.0 - height;
+        var half: f64 = 75.0;
+        for (shapes(board)) |key| {
+            if (key.angle != 0.0 or key.y > top + height or key.y + key.height < top) continue;
+            const inner = if (key.x < canvas_width / 2.0) canvas_width / 2.0 - key.x - key.width else key.x - canvas_width / 2.0;
+            half = @min(half, inner - 3.0);
+        }
+        return .{ .x = canvas_width / 2.0 - half, .y = top, .width = half * 2.0, .height = height };
+    }
     const width: f64 = if (view == .full) 150.0 else 200.0;
     const height: f64 = 64.0;
     const x: f64 = switch (view) {
@@ -1383,7 +1394,7 @@ fn areaShadow(cr: *c.cairo_t, box: Rect, theme: *const Theme, alpha: f64) void {
 fn drawPlainTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     const alpha = areaAlpha(age.secs());
     if (alpha <= 0.0) return;
-    const box = areaBox(frame.view, frame.layout.board);
+    const box = areaBox(frame.view, frame.layout.board, frame.style);
     c.cairo_save(cr);
     defer c.cairo_restore(cr);
     areaShadow(cr, box, frame.theme, alpha);
@@ -1411,7 +1422,7 @@ fn drawAreaTitle(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
     const rise = std.math.clamp(seconds / area_fade_in, 0.0, 1.0);
     const alpha = areaAlpha(seconds);
     const theme = frame.theme;
-    const box = areaBox(frame.view, frame.layout.board);
+    const box = areaBox(frame.view, frame.layout.board, frame.style);
     const x = box.x + box.width / 2.0;
     const y = box.y + box.height / 2.0;
     c.cairo_save(cr);
@@ -1746,8 +1757,8 @@ test "in ghost mode an idle board is empty in every style, and a press isn't" {
 
 test "a layer's name covers no key on any board, split or not" {
     for (Board.all) |board| {
-        for ([_]View{ .full, .left, .right }) |view| {
-            const box = areaBox(view, board);
+        for ([_]View{ .full, .left, .right }) |view| for ([_]Style{ .classic, .arcade }) |style| {
+            const box = areaBox(view, board, style);
             for (shapes(board)) |key| {
                 // Its rules are the widest part: 22 either side of the middle.
                 const middle = box.y + box.height / 2.0;
@@ -1760,7 +1771,7 @@ test "a layer's name covers no key on any board, split or not" {
                     try std.testing.expect(x < box.x or x > box.x + box.width or y < middle - 25.0 or y > middle + 25.0);
                 }
             }
-        }
+        };
     }
 }
 
