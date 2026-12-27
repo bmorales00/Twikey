@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **19 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
+- **20 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
@@ -123,7 +123,7 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
 | ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | ![overdrive](docs/images/style-overdrive.png)<br>**`overdrive`**: fighting-game steel; your left hand is player one, your right player two (shown in its own `overdrive` theme) |
-| ![nocturne](docs/images/style-nocturne.png)<br>**`nocturne`**: a 90s monster fighting game in pixel art; pressed keys flash acid green (shown in its own `nocturne` theme) | |
+| ![nocturne](docs/images/style-nocturne.png)<br>**`nocturne`**: a 90s monster fighting game in pixel art; pressed keys flash acid green (shown in its own `nocturne` theme) | ![liquid](docs/images/style-liquid.png)<br>**`liquid`**: drops of clear glass that melt together when pressed side by side ([real refraction](docs/themes.md#liquid-glass-in-hyprland) with a Hyprland plugin) |
 
 ## Filters
 

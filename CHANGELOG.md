@@ -24,6 +24,8 @@ All notable changes to Twikey. The format follows
 - `style = "nocturne"`: a 90s monster fighting game in pixel art. Pressed keys
   flash acid green, and the layer's number burns between silver scrolls. With a `nocturne` theme, and the
   font Germania One (SIL Open Font License) built in.
+- `style = "liquid"`: drops of clear glass under one light. Pressed keys fill
+  with colour from the middle, and neighbours melt together.
 - `show_layer_name`: a layer's name for a moment on switching to it, in any
   style. `grimoire`, `overdrive` and `nocturne` each have their own way.
 - `ghost`: keys show only while pressed, in any style (`original`), with a ripple

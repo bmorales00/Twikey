@@ -1,4 +1,4 @@
-//! One key drawn in one of the 19 styles: its face, then its labels.
+//! One key drawn in one of the 20 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -8,6 +8,7 @@ const Theme = @import("theme.zig").Theme;
 const parseColor = @import("theme.zig").parseColor;
 const symbols = @import("symbols.zig");
 const nocturne = @import("nocturne.zig");
+const liquid = @import("liquid.zig");
 const Key = @import("layout.zig").Key;
 
 const pi = std.math.pi;
@@ -63,6 +64,9 @@ pub const Style = enum {
     /// A monster fighting game's pixel art: a honeycomb of violet cells that
     /// flash acid green when pressed (nocturne.zig).
     nocturne,
+    /// Drops of clear glass under one light; pressed ones fill with colour and
+    /// melt into their neighbours (liquid.zig).
+    liquid,
 
     /// "classic, outline, …", for messages.
     pub const names = blk: {
@@ -425,11 +429,35 @@ fn byState(mapped: bool, faded: bool, unmapped: f64, faded_alpha: f64, normal: f
     return normal;
 }
 
+/// A key as one of the liquid style's drops, empty.
+pub fn liquidDrop(shape: KeyShape, key: *const Key, theme: *const Theme) liquid.Drop {
+    const accent = if (key.glow != null and !key.inherited) theme.accentForGlow(key.glow) else null;
+    return .{ .shape = shape, .accent = accent, .ink = accent orelse theme.cyan };
+}
+
+/// Only a pressed key's labels, for liquid's drops, which are drawn together.
+pub fn drawPressedLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, theme: *const Theme, style: Style) void {
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
+    c.cairo_rotate(cr, shape.angle);
+    c.cairo_translate(cr, -shape.width / 2.0, -shape.height / 2.0);
+    const mapped = key.label.len > 0 or key.codes.len > 0;
+    drawLabels(cr, shape, key, true, mapped, false, key.glow != null, theme.accentForGlow(key.glow), theme, style);
+}
+
 pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, theme: *const Theme, style: Style) void {
     const mapped = key.label.len > 0 or key.codes.len > 0;
     // Inherited keys recede so the keys this layer defines stand out.
     const faded = key.inherited and !pressed;
     const glow = if (faded) null else key.glow;
+    if (style == .liquid) {
+        var drop = liquidDrop(shape, key, theme);
+        drop.filled = if (pressed) 1.0 else 0.0;
+        if (!pressed) drop.strength = byState(mapped, faded, 0.35, 0.5, 1.0);
+        c.cairo_new_path(cr);
+        liquid.draw(cr, &.{drop}, true, 1.0);
+    }
     c.cairo_save(cr);
     c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
     c.cairo_rotate(cr, shape.angle);
@@ -627,6 +655,8 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             }
             c.cairo_stroke(cr);
         },
+        // Drawn above, before turning to the key: its light is the board's.
+        .liquid => c.cairo_new_path(cr),
         .nocturne => nocturne.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .overdrive => drawOverdrive(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .grimoire => drawGrimoire(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
@@ -1208,6 +1238,8 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         (shape.height + extents.height) / 2.0;
     c.cairo_move_to(cr, (shape.width - extents.width) / 2.0 - extents.x_bearing, baseline);
     if (style == .nocturne and !pressed) outlineText(cr, label, theme.black, 1.0, text_alpha);
+    // Clear glass may have anything behind it.
+    if (style == .liquid and !pressed) outlineText(cr, label, theme.black, 0.8, text_alpha * 0.13);
     if (pressed) {
         setColor(cr, pressed_text, 1.0);
     } else {

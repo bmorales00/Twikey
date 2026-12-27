@@ -25,6 +25,7 @@ const filter_mod = @import("filter.zig");
 const Filter = filter_mod.Filter;
 const keyface = @import("keyface.zig");
 const nocturne = @import("nocturne.zig");
+const liquid = @import("liquid.zig");
 const Style = keyface.Style;
 const KeyShape = keyface.KeyShape;
 const setColor = keyface.setColor;
@@ -288,7 +289,8 @@ const history_band: f64 = 46.0;
 const history_key: f64 = 38.0;
 const history_gap: f64 = 6.0;
 
-const LitKey = struct { shape: KeyShape, intensity: f64 };
+/// `pressed`: held or just let go, not only lit by a passing ripple.
+const LitKey = struct { shape: KeyShape, intensity: f64, pressed: bool = true };
 const TypedKey = struct { shape: KeyShape, key: Key, alpha: f64, label: [64]u8, sub: [16]u8 };
 
 pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
@@ -329,6 +331,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     for (all_shapes) |shape| {
         const visual = layout.key(frame.layer, shape.index);
         var intensity = highlights.intensity(shape.index, visual.codes.slice());
+        const pressed = intensity > 0.0;
         if (frame.style.ripples() or frame.ghost == .ripple) {
             // A ripple through solid key faces is much louder than through
             // neon2's outlines, which were made for it.
@@ -336,7 +339,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
             intensity = @max(intensity, loudness * rippleIntensity(all_shapes, shape, highlights.ripples, highlights.now));
         }
         if (intensity > 0.0) {
-            lit_store[lit_count] = .{ .shape = shape, .intensity = intensity };
+            lit_store[lit_count] = .{ .shape = shape, .intensity = intensity, .pressed = pressed };
             lit_count += 1;
         }
     }
@@ -466,7 +469,9 @@ const Changing = struct {
         if (frame.show_header) {
             drawHeader(cr, frame.layout.board, frame.view, frame.status, frame.highlights.output_codes, frame.theme, frame.style);
         }
-        if (lit_board) |board| {
+        if (frame.style == .liquid) {
+            drawDrops(cr, frame, changing.lit);
+        } else if (lit_board) |board| {
             for (changing.lit) |entry| {
                 if (frame.style == .grimoire and entry.intensity < 1.0) {
                     drawEmber(cr, entry.shape, frame.layout.key(frame.layer, entry.shape.index), entry.intensity, frame.theme, frame.ghost);
@@ -1681,6 +1686,57 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
         }
         keyface.showText(cr, name);
         x += chip_width + gap;
+    }
+}
+
+/// Liquid's lit keys: those pressed next to each other as one drop.
+fn drawDrops(cr: *c.cairo_t, frame: *const Frame, lit: []const LitKey) void {
+    const theme = frame.theme;
+    const highlights = &frame.highlights;
+    var drawn: [76]bool = @splat(false);
+    for (lit, 0..) |first, start| {
+        if (drawn[start]) continue;
+        // Everything it touches, then everything those touch.
+        var together: [76]usize = undefined;
+        together[0] = start;
+        drawn[start] = true;
+        var count: usize = 1;
+        var at: usize = 0;
+        while (first.pressed and at < count) : (at += 1) {
+            for (lit, 0..) |other, index| {
+                if (drawn[index] or !other.pressed or !liquid.touching(lit[together[at]].shape, other.shape)) continue;
+                together[count] = index;
+                drawn[index] = true;
+                count += 1;
+            }
+        }
+        var drops: [76]liquid.Drop = undefined;
+        for (together[0..count], drops[0..count]) |index, *drop| {
+            const entry = lit[index];
+            drop.* = keyface.liquidDrop(entry.shape, frame.layout.key(frame.layer, entry.shape.index), theme);
+            drop.filled = entry.intensity;
+            drop.strength = entry.intensity;
+            for (highlights.ripples) |slot| {
+                const press = slot orelse continue;
+                if (press.key == entry.shape.index) drop.spread = @min(drop.spread, liquid.spreadAt(highlights.now.since(press.at).secs()));
+            }
+        }
+        // In ghost mode there is no idle glass under them.
+        liquid.draw(cr, drops[0..count], frame.ghost != .off, if (frame.ghost != .off) @min(1.0, first.intensity * 1.5) else 1.0);
+    }
+    for (lit) |entry| {
+        const key = frame.layout.key(frame.layer, entry.shape.index);
+        if (entry.intensity >= 1.0) {
+            keyface.drawPressedLabels(cr, entry.shape, key, theme, .liquid);
+            continue;
+        }
+        c.cairo_save(cr);
+        clipAround(cr, entry.shape);
+        c.cairo_push_group(cr);
+        keyface.drawPressedLabels(cr, entry.shape, key, theme, .liquid);
+        c.cairo_pop_group_to_source(cr);
+        c.cairo_paint_with_alpha(cr, entry.intensity);
+        c.cairo_restore(cr);
     }
 }
 

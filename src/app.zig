@@ -451,7 +451,7 @@ pub const App = struct {
         if (first_press and !app.physical_connected) app.notePress();
         // Without physical reports, a ripple starts from the first key on
         // the layer that sends the code.
-        if (first_press and !app.physical_connected and app.options.ripples()) {
+        if (first_press and !app.physical_connected and app.options.tracksPresses()) {
             for (app.layout.layer(app.active_layer).keys, 0..) |*key, index| {
                 if (key.codes.contains(code)) {
                     app.startRipple(index);
@@ -468,10 +468,10 @@ pub const App = struct {
         return fought or typed or (state_changed and (!app.physical_connected or render.isModifier(code) or lever));
     }
 
-    /// A ripple from key `index`, with neon2 or `ghost = "ripple"`: in a
+    /// Notes a press of key `index`, for ripples and liquid's ink: in a
     /// free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
-        if (!app.options.ripples()) return;
+        if (!app.options.tracksPresses()) return;
         var slot: usize = 0;
         for (app.ripples, 0..) |ripple, candidate| {
             const taken = ripple orelse {

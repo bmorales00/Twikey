@@ -64,3 +64,18 @@ The `terminal`, `blueprint` and `aurora` styles keep their own colours
 whatever the theme. The built-in Nord, Dracula and Gruvbox colours come from
 those projects, under their MIT licences
 ([`../src/themes/NOTICE`](../src/themes/NOTICE)).
+
+## Liquid glass in Hyprland
+
+`style = "liquid"` draws its glass itself, on any desktop. An overlay can't see
+what is behind it, though, so only the compositor can bend that. In Hyprland the
+[hyprglass](https://github.com/hyprnux/hyprglass) plugin does; let it follow
+Twikey's keys with a rule in its Lua config:
+
+```lua
+hyprglass.config({ layers = { enabled = true } })
+hyprglass.layer("twikey", { mask_mode = "contour", mask_threshold = 0.1 })
+```
+
+Set `background_opacity = 0`, or the whole panel turns to glass. The rule is for
+all of Twikey, so other styles get glass behind their keys too.

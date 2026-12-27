@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STOCK = ROOT / "parity/data/moonlander-stock.json"
 OUT = ROOT / "docs/images"
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
-          "dots", "arcade", "retro", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "nocturne"]
+          "dots", "arcade", "retro", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "nocturne", "liquid"]
 THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire", "overdrive", "nocturne"]
 FILTERS = ["crt", "crt-ingame", "glow", "halftone", "manga", "foil", "glitch"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).

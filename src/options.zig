@@ -33,7 +33,7 @@ pub const help =
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|glass|chiclet|aurora|soft|
-    \\                          grimoire|overdrive|nocturne (default classic)
+    \\                          grimoire|overdrive|nocturne|liquid (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
     \\                          style. crt: scanlines, bloom,
@@ -336,9 +336,9 @@ pub const Options = struct {
         return options;
     }
 
-    /// Whether presses send ripples across the keys.
-    pub fn ripples(options: *const Options) bool {
-        return options.style.ripples() or options.ghost == .ripple;
+    /// Whether presses are noted, for ripples and for liquid's spreading ink.
+    pub fn tracksPresses(options: *const Options) bool {
+        return options.style.ripples() or options.ghost == .ripple or options.style == .liquid;
     }
 
     fn validate(options: *const Options, problem: *Problem) !void {
