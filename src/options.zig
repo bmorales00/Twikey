@@ -42,7 +42,6 @@ pub const help =
     \\                          edges; glow: a soft halo; halftone: comic-print dots;
     \\                          manga: black ink and screentone on white paper; foil: holographic
     \\                          rainbow metal; glitch: a short burst of glitches on each key press
-    \\  crt BOOL                The older form of filter = "crt" (default false)
     \\  ghost GHOST             off|original|ripple (default off): keys show only while pressed, in any
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
@@ -54,7 +53,8 @@ pub const help =
     \\  opacity 0-1             Whole overlay opacity (default 1.0)
     \\  background_opacity 0-1  Panel background opacity (default 0.25)
     \\  auto_hide BOOL          Hide on the base layer when idle (default false)
-    \\  show_on_keypress BOOL   With auto_hide, also show briefly after keypresses (default true)
+    \\  auto_hide_show_on_keypress BOOL
+    \\                          Also show it briefly after keypresses (default true)
     \\  auto_hide_delay SECONDS How long it stays after typing (default 1.5)
     \\  auto_hide_fade SECONDS  Its fade in and out; 0 = instant (default 0.12)
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
@@ -70,8 +70,8 @@ pub const help =
     \\  key_history_position P  top|bottom: above or below the keyboard (default top)
     \\  key_history_linger SECONDS
     \\                          How long the row stays after the last key (default 3)
-    \\  layer N                 Initial layer before the keyboard reports one
-    \\  layout_db PATH          Older Keymapp's SQLite cache (newer Keymapp's, in
+    \\  initial_layer N         The layer shown before the keyboard reports one
+    \\  keymapp_db PATH         Older Keymapp's SQLite cache (newer Keymapp's, in
     \\                          ~/.cache/io.zsa.keymapp, is found by itself)
     \\
     \\Arcade style only (style = arcade; in split mode the lever is on the left
@@ -119,13 +119,13 @@ pub const Options = struct {
     monitor: []const u8 = "",
     initial_layer: i32 = 0,
     /// Older Keymapp's SQLite cache.
-    layout_db: []const u8,
+    keymapp_db: []const u8,
     /// Newer Keymapp's cache folder (`config.keymappCacheDir`); not a setting.
     layout_cache: []const u8 = "",
     opacity: f64 = 1.0,
     background_opacity: f64 = 0.25,
     auto_hide: bool = false,
-    show_on_keypress: bool = true,
+    auto_hide_show_on_keypress: bool = true,
     auto_hide_delay: f64 = 1.5,
     tap_linger: f64 = 0.15,
     /// The key history row: on, where, and how long it lingers.
@@ -159,7 +159,7 @@ pub const Options = struct {
         const home = environ.get("HOME") orelse ".";
         return .{
             .arena = arena,
-            .layout_db = try std.fs.path.join(arena, &.{ home, ".config/.keymapp/keymapp.sqlite3" }),
+            .keymapp_db = try std.fs.path.join(arena, &.{ home, ".config/.keymapp/keymapp.sqlite3" }),
             .layout_cache = try config.keymappCacheDir(arena, environ) orelse try std.fs.path.join(arena, &.{ home, ".cache/io.zsa.keymapp/layouts" }),
         };
     }
@@ -177,18 +177,18 @@ pub const Options = struct {
             options.position = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "monitor")) {
             options.monitor = try options.arena.dupe(u8, value);
-        } else if (eql(u8, key, "layer")) {
+        } else if (eql(u8, key, "initial_layer")) {
             options.initial_layer = try parseInt(i32, value, problem);
-        } else if (eql(u8, key, "layout_db")) {
-            options.layout_db = try options.arena.dupe(u8, value);
+        } else if (eql(u8, key, "keymapp_db")) {
+            options.keymapp_db = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "opacity")) {
             options.opacity = try parseFloat(value, problem);
         } else if (eql(u8, key, "background_opacity")) {
             options.background_opacity = try parseFloat(value, problem);
         } else if (eql(u8, key, "auto_hide")) {
             options.auto_hide = try config.parseBool(value, problem);
-        } else if (eql(u8, key, "show_on_keypress")) {
-            options.show_on_keypress = try config.parseBool(value, problem);
+        } else if (eql(u8, key, "auto_hide_show_on_keypress")) {
+            options.auto_hide_show_on_keypress = try config.parseBool(value, problem);
         } else if (eql(u8, key, "auto_hide_delay")) {
             options.auto_hide_delay = try parseFloat(value, problem);
         } else if (eql(u8, key, "tap_linger")) {
@@ -227,13 +227,6 @@ pub const Options = struct {
                 problem.set("expected one of {s}", .{Filter.names});
                 return error.Invalid;
             };
-        } else if (eql(u8, key, "crt")) {
-            // Kept from 1.0, before `filter`: on picks CRT, off drops only CRT.
-            if (try config.parseBool(value, problem)) {
-                options.filter = .crt;
-            } else if (options.filter == .crt) {
-                options.filter = .none;
-            }
         } else if (eql(u8, key, "theme")) {
             options.theme = try options.arena.dupe(u8, value);
         } else if (eql(u8, key, "key_colors")) {
@@ -354,7 +347,7 @@ pub const Options = struct {
             return error.Invalid;
         }
         if (options.initial_layer < 0) {
-            problem.set("layer must be zero or greater", .{});
+            problem.set("initial_layer must be zero or greater", .{});
             return error.Invalid;
         }
         if (!(options.opacity >= 0.0 and options.opacity <= 1.0) or !(options.background_opacity >= 0.0 and options.background_opacity <= 1.0)) {
@@ -398,7 +391,7 @@ fn parseFloat(value: []const u8, problem: *Problem) !f64 {
 test "palette per character, then shared, then default" {
     const palette = struct {
         fn of(character: []const u8, setting: []const u8) []const u8 {
-            const options: Options = .{ .arena = std.testing.allocator, .layout_db = "", .character = character, .palette = setting };
+            const options: Options = .{ .arena = std.testing.allocator, .keymapp_db = "", .character = character, .palette = setting };
             return options.characterPalette();
         }
     }.of;
@@ -451,16 +444,16 @@ test "every setting --help lists is accepted" {
     const arena = state.allocator();
     // A typical value for each; a setting added to --help needs one here.
     const samples = [_][2][]const u8{
-        .{ "width", "800" },                      .{ "height", "400" },           .{ "margin", "10" },
-        .{ "monitor", "DP-1" },                   .{ "position", "top-left" },    .{ "split", "true" },
-        .{ "style", "neon" },                     .{ "crt", "true" },             .{ "filter", "manga" },
-        .{ "theme", "nord" },                     .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },
-        .{ "background_opacity", "0.5" },         .{ "auto_hide", "true" },       .{ "show_on_keypress", "false" },
-        .{ "auto_hide_delay", "2" },              .{ "auto_hide_fade", "0" },     .{ "key_symbols", "false" },
-        .{ "tap_linger", "0.3" },                 .{ "show_header", "false" },    .{ "key_history", "true" },
-        .{ "key_history_position", "bottom" },    .{ "key_history_linger", "5" }, .{ "layer", "1" },
-        .{ "layout_db", "/tmp/keymapp.sqlite3" }, .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },
-        .{ "arcade_palette", "ken:2, theme" },    .{ "ghost", "ripple" },         .{ "show_layer_name", "true" },
+        .{ "width", "800" },            .{ "height", "400" },                       .{ "margin", "10" },
+        .{ "monitor", "DP-1" },         .{ "position", "top-left" },                .{ "split", "true" },
+        .{ "style", "neon" },           .{ "filter", "manga" },                     .{ "theme", "nord" },
+        .{ "key_colors", "oryx" },      .{ "opacity", "0.9" },                      .{ "background_opacity", "0.5" },
+        .{ "auto_hide", "true" },       .{ "auto_hide_show_on_keypress", "false" }, .{ "auto_hide_delay", "2" },
+        .{ "auto_hide_fade", "0" },     .{ "key_symbols", "false" },                .{ "tap_linger", "0.3" },
+        .{ "show_header", "false" },    .{ "key_history", "true" },                 .{ "key_history_position", "bottom" },
+        .{ "key_history_linger", "5" }, .{ "initial_layer", "1" },                  .{ "keymapp_db", "/tmp/keymapp.sqlite3" },
+        .{ "arcade_fighter", "true" },  .{ "arcade_character", "ken" },             .{ "arcade_palette", "ken:2, theme" },
+        .{ "ghost", "ripple" },         .{ "show_layer_name", "true" },
     };
     const listed = try helpSettings(arena);
     try std.testing.expect(listed.len >= samples.len);
@@ -471,7 +464,7 @@ test "every setting --help lists is accepted" {
             std.debug.print("--help lists `{s}`, which has no sample value in this test\n", .{name});
             return error.NoSample;
         };
-        var options: Options = .{ .arena = arena, .layout_db = "" };
+        var options: Options = .{ .arena = arena, .keymapp_db = "" };
         var problem: Problem = .{};
         options.set(name, sample, &problem) catch {
             std.debug.print("`{s} = {s}`: {s}\n", .{ name, sample, problem.message() });
@@ -513,7 +506,7 @@ test "the example config is valid with every line uncommented" {
 
 test "ghost is off unless asked for" {
     var problem: Problem = .{};
-    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "" };
+    var options: Options = .{ .arena = std.testing.allocator, .keymapp_db = "" };
     try std.testing.expectEqual(Ghost.off, options.ghost);
     try options.set("ghost", "original", &problem);
     try std.testing.expectEqual(Ghost.original, options.ghost);
@@ -563,17 +556,4 @@ test "--help and the example config list every style and filter, in order" {
         const comment = line[std.mem.lastIndexOf(u8, line, "# ").? + 2 ..];
         try std.testing.expectEqualStrings(setting[1], comment);
     }
-}
-
-test "crt = true is the older form of filter = \"crt\"" {
-    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "" };
-    var problem: Problem = .{};
-    try options.set("crt", "true", &problem);
-    try std.testing.expectEqual(Filter.crt, options.filter);
-    try options.set("crt", "false", &problem);
-    try std.testing.expectEqual(Filter.none, options.filter);
-    // Off leaves another filter alone, wherever the line is.
-    try options.set("filter", "manga", &problem);
-    try options.set("crt", "false", &problem);
-    try std.testing.expectEqual(Filter.manga, options.filter);
 }

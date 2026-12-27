@@ -31,9 +31,12 @@ All notable changes to Twikey. The format follows
 
 ### Changed
 
-- The CRT filter is now `filter = "crt"`. `crt = true` still works.
-- `hide_delay` is now `auto_hide_delay`, and `fade` is `auto_hide_fade`: both
-  only work with `auto_hide`. The old names no longer work.
+- The CRT filter is now `filter = "crt"`, instead of `crt = true`.
+- Settings that only work with `auto_hide` say so: `hide_delay` is now
+  `auto_hide_delay`, `fade` is `auto_hide_fade`, and `show_on_keypress` is
+  `auto_hide_show_on_keypress`.
+- `layer` is now `initial_layer`, and `layout_db` is `keymapp_db`. None of the
+  old names work any more.
 
 ### Removed
 

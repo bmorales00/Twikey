@@ -335,7 +335,7 @@ pub const App = struct {
         if (batch.reconnected and app.runsOtherLayout()) app.reloadLayout();
         const now = Instant.now(app.io);
         // Linger after leaving a layer (and after typing, if enabled).
-        if ((batch.layer_before != base_layer and app.active_layer == base_layer) or (batch.pressed and app.options.show_on_keypress)) {
+        if ((batch.layer_before != base_layer and app.active_layer == base_layer) or (batch.pressed and app.options.auto_hide_show_on_keypress)) {
             app.until = now.add(seconds(app.options.auto_hide_delay));
         }
         app.refreshVisibility();
@@ -861,7 +861,7 @@ pub const App = struct {
         const arena = app.arena;
         // Older Keymapp's database folder, so SQLite journal renames are
         // seen too.
-        if (std.fs.path.dirname(app.options.layout_db)) |directory| app.layout_watch.wd = app.addWatch(directory);
+        if (std.fs.path.dirname(app.options.keymapp_db)) |directory| app.layout_watch.wd = app.addWatch(directory);
         // Newer Keymapp's layouts folder. One that doesn't exist yet (Keymapp
         // never ran) reports its own creation but nothing inside it, so
         // watch the nearest folder above it and restart once the next one
@@ -916,7 +916,7 @@ pub const App = struct {
                     }
                 }.set;
                 if (event.wd == app.config_watch.wd and std.mem.eql(u8, name, app.config_name)) later(&app.config_watch, settled);
-                if (event.wd == app.layout_watch.wd and std.mem.startsWith(u8, name, std.fs.path.basename(app.options.layout_db))) later(&app.layout_watch, settled);
+                if (event.wd == app.layout_watch.wd and std.mem.startsWith(u8, name, std.fs.path.basename(app.options.keymapp_db))) later(&app.layout_watch, settled);
                 if (event.wd == app.cache_wd and std.mem.endsWith(u8, name, ".json")) later(&app.layout_watch, settled);
                 if (event.wd == app.cache_appear_watch.wd and std.mem.eql(u8, name, app.cache_appear_name)) later(&app.cache_appear_watch, settled);
                 if (event.wd == app.theme_watch.wd) later(&app.theme_watch, settled);
@@ -1096,7 +1096,7 @@ pub fn seconds(value: f64) Duration {
 
 /// The cached layout for the connected keyboard (see `Layout.load`).
 pub fn loadLayout(gpa: Allocator, io: Io, options: *const Options, keyboard: ?physical.Keyboard, problem: *Problem) !Layout {
-    return Layout.load(gpa, io, .{ .folder = options.layout_cache, .database = options.layout_db }, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, options.key_symbols, problem);
+    return Layout.load(gpa, io, .{ .folder = options.layout_cache, .database = options.keymapp_db }, if (keyboard) |known| known.board else null, if (keyboard) |known| known.firmware else null, options.key_symbols, problem);
 }
 
 /// The layout's title, board and revision, and whether the keyboard runs it.
@@ -1173,7 +1173,7 @@ pub fn loadFighter(gpa: Allocator, io: Io, environ: *const std.process.Environ.M
 }
 
 test "key_colors applies to a chosen theme but never to the fallback" {
-    var options: Options = .{ .arena = std.testing.allocator, .layout_db = "", .oryx_colors = false };
+    var options: Options = .{ .arena = std.testing.allocator, .keymapp_db = "", .oryx_colors = false };
     try std.testing.expect(!applySettings(theme_mod.keyboard(), &options).oryx_colors);
     try std.testing.expect(fallbackTheme(&options).oryx_colors);
     options.oryx_colors = true;
