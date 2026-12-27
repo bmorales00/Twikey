@@ -22,6 +22,10 @@ All notable changes to Twikey. The format follows
   and blue on the right, the layer's number sits in a gear, and entering a
   layer slams its name in. With an `overdrive` theme, and the fonts Russo One
   and Metal Mania (SIL Open Font License) built in.
+- `style = "nocturne"`: a 90s monster fighting game in pixel art. Pressed keys
+  flash acid green, the layer's number burns between silver scrolls, and an
+  entered layer's name spins in through fire. With a `nocturne` theme, and the
+  font Germania One (SIL Open Font License) built in.
 - `ghost`: keys show only while pressed, in any style (`original`), with a ripple
   of light around each press if you like (`ripple`).
 

@@ -33,7 +33,7 @@ pub const help =
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|ghost|ghost2|glass|chiclet|aurora|soft|
-    \\                          grimoire|overdrive (default classic)
+    \\                          grimoire|overdrive|nocturne (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
     \\                          style. crt: scanlines, bloom,
@@ -47,7 +47,7 @@ pub const help =
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
-    \\                          gruvbox, grimoire, overdrive; ghostty to follow Ghostty's theme; or a file of your own
+    \\                          gruvbox, grimoire, overdrive, nocturne; ghostty to follow Ghostty's theme; or a file of your own
     \\                          in ~/.config/twikey/themes/ (default keyboard)
     \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
     \\                          exactly as set in Oryx (default: as the theme says)

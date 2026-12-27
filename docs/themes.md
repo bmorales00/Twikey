@@ -11,6 +11,8 @@
   `style = "grimoire"`.
 - `overdrive`: black steel, blood red and arcade amber, made for
   `style = "overdrive"`.
+- `nocturne`: hot magenta, maroon stone, silver and acid green, made for
+  `style = "nocturne"`.
 - `ghostty`: whatever theme Ghostty is set to, following it when you change
   it.
 - Your own: a file in `~/.config/twikey/themes/`, named by its file name

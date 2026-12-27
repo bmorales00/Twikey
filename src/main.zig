@@ -312,6 +312,7 @@ test {
     _ = @import("input.zig");
     _ = @import("instance.zig");
     _ = @import("keyface.zig");
+    _ = @import("nocturne.zig");
     _ = @import("keynames.zig");
     _ = @import("layout.zig");
     _ = @import("options.zig");

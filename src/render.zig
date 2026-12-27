@@ -24,6 +24,7 @@ const Fighter = @import("fighter.zig").Fighter;
 const filter_mod = @import("filter.zig");
 const Filter = filter_mod.Filter;
 const keyface = @import("keyface.zig");
+const nocturne = @import("nocturne.zig");
 const Style = keyface.Style;
 const KeyShape = keyface.KeyShape;
 const setColor = keyface.setColor;
@@ -475,7 +476,16 @@ const Changing = struct {
             }
         }
         if (frame.area) |age| {
-            if (frame.style == .overdrive) drawChallenger(cr, frame, age) else drawAreaTitle(cr, frame, age);
+            switch (frame.style) {
+                .overdrive => drawChallenger(cr, frame, age),
+                .nocturne => {
+                    var buffer: [32]u8 = undefined;
+                    const title = frame.layout.layerTitle(frame.layer);
+                    const name = if (title.len > 0) title else std.fmt.bufPrint(&buffer, "Layer {d}", .{frame.layer}) catch "";
+                    nocturne.drawTitle(cr, areaBox(frame.view, frame.layout.board), name, age.secs(), area_life.secs(), frame.theme);
+                },
+                else => drawAreaTitle(cr, frame, age),
+            }
         }
         for (changing.typed) |*entry| drawHistoryKey(cr, entry.shape, &entry.key, entry.alpha, frame.theme, frame.style);
         if (changing.arcade) {
@@ -613,7 +623,7 @@ fn overlap(a: Rect, b: Rect) bool {
 /// The title, status and modifier chips along the top.
 /// The header's font: sans-serif, but grimoire's own in grimoire.
 fn headerFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
-    if (style == .grimoire or style == .overdrive) return keyface.selectTitleFont(cr, style, weight, text);
+    if (style.namesLayers()) return keyface.selectTitleFont(cr, style, weight, text);
     c.cairo_select_font_face(cr, "sans-serif", c.CAIRO_FONT_SLANT_NORMAL, weight);
 }
 
@@ -628,7 +638,7 @@ fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held
         std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{keyface.upper(&upper_name, board.name())}) catch "TWIKEY"
     else
         "TWIKEY";
-    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style == .grimoire or style == .overdrive) 30.0 else 16.0);
+    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style.namesLayers()) 30.0 else 16.0);
     if (view != .right) {
         headerFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, title);
         c.cairo_set_font_size(cr, 13.0);
@@ -794,6 +804,8 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
         drawPage(cr, frame, region);
     } else if (frame.style == .overdrive) {
         drawCabinet(cr, frame, region);
+    } else if (frame.style == .nocturne) {
+        nocturne.drawPanel(cr, boardArea(frame, region), frame.show_header, theme);
     } else {
         roundedRectangle(cr, region.x + 8.0, region.y + 8.0, region.width - 16.0, region.height - 16.0, 24.0);
         setColor(cr, theme.background, theme.panel_opacity);
@@ -811,6 +823,8 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
         };
         if (frame.style == .overdrive) {
             drawTimer(cr, x, layerDotY(frame.layout.board), frame.layer, theme);
+        } else if (frame.style == .nocturne) {
+            nocturne.drawTimer(cr, x, layerDotY(frame.layout.board), frame.layer, theme);
         } else {
             drawLayerDot(cr, frame.layout.board, color, x);
         }
@@ -1589,7 +1603,9 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
     for (modifiers, 0..) |modifier, index| {
         const name, const left, const right = modifier;
         const active = held.isDown(left) or held.isDown(right);
-        if (style == .grimoire) {
+        if (style == .nocturne) {
+            nocturne.drawLifeBar(cr, .{ .x = x, .y = 18.0, .width = chip_width, .height = 19.0 }, active, theme);
+        } else if (style == .grimoire) {
             keyface.crookedBox(cr, x, 19.0, chip_width, 17.0, index);
         } else if (style == .overdrive) {
             // Slanted, like life bars.
@@ -1599,7 +1615,9 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
         } else {
             roundedRectangle(cr, x, 19.0, chip_width, 17.0, 8.5);
         }
-        if (active) {
+        if (style == .nocturne) {
+            // Drawn already.
+        } else if (active) {
             setColor(cr, theme.cyan, 0.96);
             c.cairo_fill(cr);
         } else {
@@ -1610,7 +1628,7 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
         const extents = keyface.textExtents(cr, name);
         c.cairo_move_to(cr, x + (chip_width - extents.width) / 2.0 - extents.x_bearing, 31.0);
         if (active) {
-            setColor(cr, theme.background, 1.0);
+            setColor(cr, if (style == .nocturne) theme.black else theme.background, 1.0);
         } else {
             setColor(cr, theme.foreground, 0.45);
         }
