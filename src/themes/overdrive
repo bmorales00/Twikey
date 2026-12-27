@@ -1,12 +1,22 @@
 # Overdrive: black steel, blood red and arcade amber. Made for
 # style = "overdrive".
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
 background = #140b0b
-foreground = #ece6dc
 black = #050404
 dim = #5b5250
+
+# Labels.
+foreground = #ece6dc
+
+# Pressed keys and the modifier chips.
+cyan = #e3203c
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
 red = #e3203c
 green = #5fbf4a
 yellow = #f0a02c
 blue = #2f86f0
 magenta = #d8237a
-cyan = #e3203c
+key_colors = theme

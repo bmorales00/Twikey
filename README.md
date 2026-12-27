@@ -145,7 +145,8 @@ over `classic`):
 you gave it in Oryx, on a neutral panel), `nord`, `dracula`, `gruvbox`,
 `grimoire`, `overdrive`, `ghostty` (whatever Ghostty uses), or your own file in
 `~/.config/twikey/themes/`; terminal themes work as they are.
-[`docs/themes.md`](docs/themes.md) shows how to write one.
+To add one, copy a built-in theme and use it by its name:
+[`docs/themes.md`](docs/themes.md) shows how.
 
 ## Fighter (optional)
 
@@ -166,7 +167,7 @@ heavier the move. No character ships with Twikey; bring your own sprites
 ## Documentation
 
 - [`docs/setup.md`](docs/setup.md): setup, permissions, troubleshooting.
-- [`docs/themes.md`](docs/themes.md): writing a theme.
+- [`docs/themes.md`](docs/themes.md): adding a theme.
 - [`docs/symbols.md`](docs/symbols.md): symbols, and pictures of your own.
 - [`docs/characters.md`](docs/characters.md): fighter characters.
 - [`docs/development.md`](docs/development.md): building, releasing, how it

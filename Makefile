@@ -17,6 +17,9 @@ ZIG_BUILD = zig build -Doptimize=ReleaseFast
 
 # The default symbol pictures, installed beside the binary's share folder.
 SYMBOLS = $(wildcard symbols/*.png) symbols/README.md
+# The built-in themes as files to copy (the binary has its own), and their
+# licences.
+THEMES = $(wildcard src/themes/*)
 
 release:
 	$(ZIG_BUILD)
@@ -37,6 +40,7 @@ check-install:
 	test -f $(INSTALL_CHECK)/usr/share/icons/hicolor/scalable/apps/twikey.svg
 	test -f $(INSTALL_CHECK)/usr/share/twikey/symbols/README.md
 	test -f $(INSTALL_CHECK)/usr/share/twikey/config.example.toml
+	test -f $(INSTALL_CHECK)/usr/share/twikey/themes/nord
 	grep -qx 'Exec=/usr/bin/twikey --toggle' $(INSTALL_CHECK)/usr/share/applications/twikey.desktop
 	$(INSTALL_CHECK)/usr/bin/twikey --version
 	$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/$(INSTALL_CHECK)" PREFIX=/usr
@@ -55,9 +59,9 @@ dist:
 	install -Dm755 zig-out/bin/twikey zig-out/dist/$(DIST)/twikey
 	strip zig-out/dist/$(DIST)/twikey
 	install -m644 twikey.svg twikey.desktop.in config.example.toml README.md CHANGELOG.md LICENSE zig-out/dist/$(DIST)/
-	install -m644 src/themes/NOTICE zig-out/dist/$(DIST)/NOTICE-themes
 	install -m644 src/fonts/*-OFL.txt zig-out/dist/$(DIST)/
 	install -Dm644 -t zig-out/dist/$(DIST)/symbols $(SYMBOLS)
+	install -Dm644 -t zig-out/dist/$(DIST)/themes $(THEMES)
 	tar -C zig-out/dist -czf zig-out/dist/$(DIST).tar.gz $(DIST)
 	cd zig-out/dist && sha256sum $(DIST).tar.gz > $(DIST).tar.gz.sha256
 
@@ -78,9 +82,10 @@ launcher:
 	sed 's|@BIN@|$(CURDIR)/twikey|g' twikey.desktop.in > "$(DATA)/applications/twikey.desktop"
 	-update-desktop-database "$(DATA)/applications"
 
-# The binary, launcher entry, icon, default symbol pictures and the example
-# config, under PREFIX. The binary finds the pictures at
-# ../share/twikey/symbols beside it; the example is only for reading.
+# The binary, launcher entry, icon, default symbol pictures, themes and the
+# example config, under PREFIX. The binary finds the pictures at
+# ../share/twikey/symbols beside it; the themes and the example are only for
+# copying.
 install:
 	$(ZIG_BUILD)
 	install -Dm755 zig-out/bin/twikey "$(BINDIR)/twikey"
@@ -88,6 +93,7 @@ install:
 	install -d "$(SHAREDIR)/applications"
 	sed 's|@BIN@|$(PREFIX)/bin/twikey|g' twikey.desktop.in > "$(SHAREDIR)/applications/twikey.desktop"
 	install -Dm644 -t "$(SHAREDIR)/twikey/symbols" $(SYMBOLS)
+	install -Dm644 -t "$(SHAREDIR)/twikey/themes" $(THEMES)
 	install -Dm644 config.example.toml "$(SHAREDIR)/twikey/config.example.toml"
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
@@ -96,6 +102,7 @@ uninstall:
 		"$(SHAREDIR)/icons/hicolor/scalable/apps/twikey.svg" \
 		"$(SHAREDIR)/twikey/config.example.toml"
 	rm -f $(addprefix "$(SHAREDIR)/twikey/symbols/",$(notdir $(SYMBOLS)))
+	rm -f $(addprefix "$(SHAREDIR)/twikey/themes/",$(notdir $(THEMES)))
 	-[ -n "$(DESTDIR)" ] || update-desktop-database "$(SHAREDIR)/applications"
 
 # Re-cut every character's strips from its sheet, using sheets/*/cuts.json.

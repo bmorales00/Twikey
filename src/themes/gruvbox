@@ -1,13 +1,23 @@
 # Gruvbox (dark), https://github.com/morhetz/gruvbox
 # By Pavel Pertsev, MIT License (see NOTICE). The bright accents, as Gruvbox
 # uses them on its dark background.
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
 background = #282828
-foreground = #ebdbb2
 black = #1d2021
 dim = #928374
+
+# Labels.
+foreground = #ebdbb2
+
+# Pressed keys and the modifier chips.
+cyan = #8ec07c
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
 red = #fb4934
 green = #b8bb26
 yellow = #fabd2f
 blue = #83a598
 magenta = #d3869b
-cyan = #8ec07c
+key_colors = theme

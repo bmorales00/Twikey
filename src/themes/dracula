@@ -1,12 +1,22 @@
 # Dracula, https://draculatheme.com
 # Copyright (c) 2023 Dracula Theme, MIT License (see NOTICE).
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
 background = #282a36
-foreground = #f8f8f2
 black = #21222c
 dim = #6272a4
+
+# Labels.
+foreground = #f8f8f2
+
+# Pressed keys and the modifier chips.
+cyan = #8be9fd
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
 red = #ff5555
 green = #50fa7b
 yellow = #f1fa8c
 blue = #bd93f9
 magenta = #ff79c6
-cyan = #8be9fd
+key_colors = theme

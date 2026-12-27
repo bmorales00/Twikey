@@ -22,12 +22,15 @@ icon="$data/icons/hicolor/scalable/apps/twikey.svg"
 # Default symbol pictures, where the binary looks: ../share/twikey/symbols.
 pictures="$prefix/share/twikey/symbols"
 example="$prefix/share/twikey/config.example.toml"
+# The built-in themes as files to copy; the binary has its own.
+themes="$prefix/share/twikey/themes"
 
 say() { printf '%s\n' "$*"; }
 fail() { say "twikey install: $*" >&2; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
     rm -f "$binary" "$entry" "$icon" "$pictures"/*.png "$pictures/README.md" "$example"
+    for theme in keyboard nord dracula gruvbox grimoire overdrive NOTICE; do rm -f "$themes/$theme"; done
     command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true
     say "Twikey removed. Your settings in ~/.config/twikey are left as they are."
     exit 0
@@ -66,6 +69,9 @@ install -Dm755 "$unpacked/twikey" "$binary"
 install -Dm644 "$unpacked/twikey.svg" "$icon"
 for file in "$unpacked"/symbols/*; do
     [ -e "$file" ] && install -Dm644 "$file" "$pictures/${file##*/}"
+done
+for file in "$unpacked"/themes/*; do
+    [ -e "$file" ] && install -Dm644 "$file" "$themes/${file##*/}"
 done
 install -Dm644 "$unpacked/config.example.toml" "$example"
 mkdir -p "$(dirname "$entry")"

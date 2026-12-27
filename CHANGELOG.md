@@ -6,6 +6,17 @@ All notable changes to Twikey. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The built-in themes are installed as files, in `~/.local/share/twikey/themes/`,
+  to copy and change. They all list the same colours in the same order, with
+  notes on what each one colours.
+
+### Changed
+
+- A misspelled name in a theme file is an error that names its line, instead of
+  being ignored. Terminal themes still work as they are.
+
 ## [1.1.0] - 2026-12-26
 
 If your `config.toml` uses any of the settings renamed or removed below, change

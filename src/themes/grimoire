@@ -1,12 +1,22 @@
 # Grimoire: midnight ink, old gold, parchment and embers. Made for
 # style = "grimoire".
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
 background = #0a1424
-foreground = #ead9b5
 black = #060d1a
 dim = #4a3b52
+
+# Labels.
+foreground = #ead9b5
+
+# Pressed keys and the modifier chips.
+cyan = #dc5560
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
 red = #dc5560
 green = #6fae5c
 yellow = #c9973f
 blue = #6f93e8
 magenta = #b0527c
-cyan = #dc5560
+key_colors = theme

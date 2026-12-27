@@ -1,5 +1,23 @@
 # keyboard: Twikey's default. Each key in the colour you gave it in Oryx,
-# as the keyboard's own lights show it, on Twikey's neutral dark panel (the
-# colours a theme leaves out); pressed keys light up near-white.
-key_colors = oryx
+# as the keyboard's own lights show it, on a neutral dark panel; pressed keys
+# light up near-white.
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
+background = #101010
+black = #000000
+dim = #444444
+
+# Labels.
+foreground = #cccccc
+
+# Pressed keys and the modifier chips.
 cyan = #e6e6e6
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
+red = #d70000
+green = #789978
+yellow = #abab77
+blue = #7788aa
+magenta = #ffaa88
+key_colors = oryx

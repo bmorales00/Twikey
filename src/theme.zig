@@ -5,8 +5,8 @@
 //! Ghostty is set to. A theme file is `key = value` lines with whole-line `#`
 //! comments: Twikey's named colours (`red = #bf616a`), or a terminal theme's
 //! numbered ones (`palette = 1=#bf616a`), so terminal themes work as they
-//! are. Keys Twikey doesn't use (a terminal theme's cursor colour, say) are
-//! ignored.
+//! are. Settings only terminals use (a cursor colour, say) are ignored, but
+//! a name that is neither's is a mistake and says so.
 
 const std = @import("std");
 const Io = std.Io;
@@ -218,10 +218,24 @@ fn fromFile(io: Io, arena: Allocator, path: []const u8, name: []const u8, origin
     return theme;
 }
 
+/// "background, foreground, …": the colours a theme can set, for messages.
+const color_names = blk: {
+    var list: []const u8 = "";
+    const info = @typeInfo(Theme).@"struct";
+    for (info.field_names, info.field_types) |field_name, field_type| {
+        if (field_type == Color) list = list ++ (if (list.len > 0) ", " else "") ++ field_name;
+    }
+    break :blk list;
+};
+
 /// A theme file's colours, over the defaults for any it leaves out.
 fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
     var theme: Theme = .{ .name = name };
     var lines = std.mem.splitScalar(u8, contents, '\n');
+    // The first name that isn't Twikey's: a mistake, unless `palette` lines
+    // show that this is a terminal's theme.
+    var unknown: ?struct { []const u8, usize } = null;
+    var terminal = false;
     var number: usize = 0;
     while (lines.next()) |raw| {
         number += 1;
@@ -234,6 +248,7 @@ fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
             };
         } else if (std.mem.eql(u8, key, "palette")) {
             // `palette = N=#rrggbb`: terminal colour N.
+            terminal = true;
             const equals = std.mem.indexOfScalar(u8, value, '=') orelse continue;
             const index = std.fmt.parseInt(u8, std.mem.trim(u8, value[0..equals], &std.ascii.whitespace), 10) catch continue;
             const slot = paletteSlot(&theme, index) orelse continue;
@@ -246,8 +261,15 @@ fn parse(contents: []const u8, name: []const u8, problem: *Problem) !Theme {
                 problem.set("line {d}: {s} needs a colour like #rrggbb, not `{s}`", .{ number, key, value });
                 return error.Theme;
             };
+        } else if (unknown == null and std.mem.indexOfScalar(u8, key, '-') == null) {
+            // Names with a dash (`cursor-color`) are only ever a terminal's.
+            unknown = .{ key, number };
         }
     }
+    if (unknown) |name_and_line| if (!terminal) {
+        problem.set("line {d}: no such theme colour `{s}`; there are " ++ color_names ++ " and key_colors", .{ name_and_line[1], name_and_line[0] });
+        return error.Theme;
+    };
     return theme;
 }
 
@@ -375,7 +397,30 @@ test "every built-in theme parses, and keyboard keeps Oryx colours" {
     try std.testing.expectEqual(parseColor("#e6e6e6").?, keyboard().cyan);
 }
 
-test "named colours, terminal palette lines, quotes; unknown keys ignored" {
+test "built-in themes set everything, in the same order, for copying" {
+    const order = [_][]const u8{ "background", "black", "dim", "foreground", "cyan", "red", "green", "yellow", "blue", "magenta", "key_colors" };
+    for (builtins) |builtin| {
+        var lines = std.mem.splitScalar(u8, builtin.contents, '\n');
+        var next: usize = 0;
+        while (lines.next()) |line| {
+            const key, _ = setting(line) orelse continue;
+            try std.testing.expect(next < order.len);
+            try std.testing.expectEqualStrings(order[next], key);
+            next += 1;
+        }
+        try std.testing.expectEqual(order.len, next);
+    }
+}
+
+test "a misspelled name is a mistake, but not in a terminal's theme" {
+    var problem: Problem = .{};
+    try std.testing.expectError(error.Theme, parse("red = #ff0000\nforground = #ffffff\n", "mine", &problem));
+    try std.testing.expect(std.mem.startsWith(u8, problem.message(), "line 2: no such theme colour `forground`; there are background, "));
+    _ = try parse("palette = 1=#ff0000\nbold = bright\n", "terminal", &problem);
+    _ = try parse("background = #000000\ncursor-color = #ffffff\n", "terminal", &problem);
+}
+
+test "named colours, terminal palette lines, quotes; terminal settings ignored" {
     var problem: Problem = .{};
     const theme = try parse(
         \\# a comment
