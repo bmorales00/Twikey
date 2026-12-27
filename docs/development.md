@@ -153,7 +153,7 @@ or a replug). `LIVE · 4 HID` means only key codes are coming in.
 | `wlr-layer-shell` protocol | Makes the surface an overlay: above other windows, anchored to screen edges, no keyboard focus | The standard protocol for panels and overlays; its XML is vendored in `protocols/` |
 | `viewporter` and `fractional-scale` protocols | Sharp drawing at fractional scales (1.25, 1.5…) | From the system's `wayland-protocols` |
 | `cairo` | All drawing, and reading and writing PNGs | Mature 2D vector drawing in software |
-| `freetype` | Loads the fonts of grimoire, overdrive and nocturne, compiled in from `src/fonts/` | Cairo already draws all text through it |
+| `freetype` | Loads the fonts of grimoire and overdrive, compiled in from `src/fonts/` | Cairo already draws all text through it |
 | `sqlite3` | Read-only access to older Keymapp's `keymapp.sqlite3` (current Keymapp caches JSON files) | The library SQLite itself ships |
 | Zig's standard library | JSON (the Oryx layout), files, the event loop's system calls | Nothing else needed |
 

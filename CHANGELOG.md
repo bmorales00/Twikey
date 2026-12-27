@@ -21,13 +21,10 @@ All notable changes to Twikey. The format follows
 - `style = "overdrive"`: fighting-game steel. Presses are red on the left half
   and blue on the right, and the layer's number sits in a gear. With an `overdrive` theme, and the fonts Russo One
   and Metal Mania (SIL Open Font License) built in.
-- `style = "nocturne"`: a 90s monster fighting game in pixel art. Pressed keys
-  flash acid green, and the layer's number burns between silver scrolls. With a `nocturne` theme, and the
-  font Germania One (SIL Open Font License) built in.
 - `style = "liquid"`: drops of clear glass under one light. Pressed keys fill
   with colour from the middle, and neighbours melt together.
 - `show_layer_name`: a layer's name for a moment on switching to it, in any
-  style. `grimoire`, `overdrive` and `nocturne` each have their own way.
+  style. `grimoire` and `overdrive` have their own way.
 - `ghost`: keys show only while pressed, in any style (`original`), with a ripple
   of light around each press if you like (`ripple`).
 

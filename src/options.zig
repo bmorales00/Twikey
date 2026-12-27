@@ -33,7 +33,7 @@ pub const help =
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|glass|chiclet|aurora|soft|
-    \\                          grimoire|overdrive|nocturne|liquid (default classic)
+    \\                          grimoire|overdrive|liquid (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
     \\                          style. crt: scanlines, bloom,
@@ -46,7 +46,7 @@ pub const help =
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
-    \\                          gruvbox, grimoire, overdrive, nocturne; ghostty to follow Ghostty's theme; or a file of your own
+    \\                          gruvbox, grimoire, overdrive; ghostty to follow Ghostty's theme; or a file of your own
     \\                          in ~/.config/twikey/themes/ (default keyboard)
     \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
     \\                          exactly as set in Oryx (default: as the theme says)
@@ -60,8 +60,8 @@ pub const help =
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
     \\                          embers take four times as long to die)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
-    \\  show_layer_name BOOL    Show a layer's name for a moment on switching to it; grimoire,
-    \\                          overdrive and nocturne each have their own way (default false)
+    \\  show_layer_name BOOL    Show a layer's name for a moment on switching to it; grimoire and
+    \\                          overdrive have their own way (default false)
     \\  key_symbols BOOL        Keys like Space, Enter and Backspace as symbols (␣ ⏎ ⌫), on the
     \\                          keyboard and in the key history; a PNG in ~/.config/twikey/symbols/
     \\                          named after one (meta.png, …) replaces it (default true)

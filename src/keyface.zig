@@ -1,4 +1,4 @@
-//! One key drawn in one of the 20 styles: its face, then its labels.
+//! One key drawn in one of the 19 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -7,7 +7,6 @@ const Color = @import("theme.zig").Color;
 const Theme = @import("theme.zig").Theme;
 const parseColor = @import("theme.zig").parseColor;
 const symbols = @import("symbols.zig");
-const nocturne = @import("nocturne.zig");
 const liquid = @import("liquid.zig");
 const Key = @import("layout.zig").Key;
 
@@ -61,9 +60,6 @@ pub const Style = enum {
     /// presses are player one's red on the left and player two's blue on the
     /// right, in a cursor's brackets.
     overdrive,
-    /// A monster fighting game's pixel art: a honeycomb of violet cells that
-    /// flash acid green when pressed (nocturne.zig).
-    nocturne,
     /// Drops of clear glass under one light; pressed ones fill with colour and
     /// melt into their neighbours (liquid.zig).
     liquid,
@@ -89,7 +85,7 @@ pub const Style = enum {
 
     /// Whether it has a font of its own for the header and layer names.
     pub fn hasTitleFont(style: Style) bool {
-        return style == .grimoire or style == .overdrive or style == .nocturne;
+        return style == .grimoire or style == .overdrive;
     }
 
     pub fn parse(value: []const u8) ?Style {
@@ -283,7 +279,6 @@ pub fn labelFamily(style: Style) [:0]const u8 {
     return switch (style) {
         .terminal, .blueprint, .retro, .grimoire => "monospace",
         .overdrive => "sans-serif",
-        .nocturne => "sans-serif",
         else => "sans-serif",
     };
 }
@@ -293,7 +288,6 @@ pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, t
     const own: ?BundledFont = switch (style) {
         .grimoire => .almendra,
         .overdrive => .russo_one,
-        .nocturne => .germania_one,
         else => null,
     };
     if (own) |font| if (font.select(cr, text)) return;
@@ -324,7 +318,6 @@ const BundledFont = enum {
     almendra,
     russo_one,
     metal_mania,
-    germania_one,
 
     const Loaded = struct { face: *c.cairo_font_face_t, glyphs: c.FT_Face };
     var loaded: std.EnumArray(BundledFont, ?Loaded) = .initFill(null);
@@ -335,7 +328,6 @@ const BundledFont = enum {
             .almendra => @embedFile("fonts/Almendra-Bold.ttf"),
             .russo_one => @embedFile("fonts/RussoOne-Regular.ttf"),
             .metal_mania => @embedFile("fonts/MetalMania-Regular.ttf"),
-            .germania_one => @embedFile("fonts/GermaniaOne-Regular.ttf"),
         };
     }
 
@@ -384,8 +376,6 @@ const BundledFont = enum {
 /// `fontSize` for a style: Almendra runs small, its digits most of all.
 pub fn labelSize(style: Style, text: []const u8, sizes: [3]f64) f64 {
     const size = fontSize(text, sizes);
-    // Germania One is narrow, so there is room for it bigger.
-    if (style == .nocturne) return size * 1.35;
     if (style != .grimoire) return size;
     for (text) |character| {
         if (!std.ascii.isDigit(character)) return size * 1.15;
@@ -657,7 +647,6 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
         },
         // Drawn above, before turning to the key: its light is the board's.
         .liquid => c.cairo_new_path(cr),
-        .nocturne => nocturne.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .overdrive => drawOverdrive(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .grimoire => drawGrimoire(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .soft => drawSoft(cr, shape, pressed, mapped, faded, theme),
@@ -1192,7 +1181,7 @@ pub fn pixelText(cr: *c.cairo_t) void {
 }
 
 fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme, style: Style) void {
-    const text_alpha: f64 = if (!faded) 0.94 else if (style == .nocturne) 0.6 else 0.38;
+    const text_alpha: f64 = if (faded) 0.38 else 0.94;
     var label_buffer: [256]u8 = undefined;
     var sub_buffer: [256]u8 = undefined;
     var label = key.label;
@@ -1208,7 +1197,6 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     const has_sub = sub_label.len > 0;
     const text_color = switch (style) {
         .neon, .neon2 => if (has_glow) accent else theme.cyan,
-        .nocturne => theme.yellow,
         .soft => if (has_glow) accent else theme.foreground,
         .terminal => phosphor_green,
         .blueprint => blueprint_blue,
@@ -1220,7 +1208,6 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     // Round buttons leave less room than the key's box.
     const room = switch (style) {
         .arcade, .dots => @min(shape.width, shape.height) * 0.72,
-        .nocturne => shape.width - 13.0,
         else => shape.width - 6.0,
     };
     // Pressed labels go dark on the filled key; a sunk soft key is dark, so
@@ -1228,7 +1215,6 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     const pressed_text = switch (style) {
         .overdrive => theme.foreground,
         .soft => theme.cyan,
-        .nocturne => theme.black,
         else => theme.background,
     };
     const extents = fitText(cr, label, labelSize(style, label, .{ 12.0, 9.0, 7.0 }), room);
@@ -1237,7 +1223,6 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     else
         (shape.height + extents.height) / 2.0;
     c.cairo_move_to(cr, (shape.width - extents.width) / 2.0 - extents.x_bearing, baseline);
-    if (style == .nocturne and !pressed) outlineText(cr, label, theme.black, 1.0, text_alpha);
     // Clear glass may have anything behind it.
     if (style == .liquid and !pressed) outlineText(cr, label, theme.black, 0.8, text_alpha * 0.13);
     if (pressed) {
@@ -1250,7 +1235,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
         selectFont(cr, style, c.CAIRO_FONT_WEIGHT_NORMAL, sub_label);
         const size = labelSize(style, sub_label, .{ 8.0, 7.0, 6.0 });
         const sub_extents = fitText(cr, sub_label, size, room);
-        c.cairo_move_to(cr, (shape.width - sub_extents.width) / 2.0 - sub_extents.x_bearing, shape.height - @as(f64, if (style == .nocturne) 9.0 else 6.0));
+        c.cairo_move_to(cr, (shape.width - sub_extents.width) / 2.0 - sub_extents.x_bearing, shape.height - 6.0);
         if (pressed) {
             setColor(cr, pressed_text, 0.8);
         } else {
