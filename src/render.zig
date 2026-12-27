@@ -234,8 +234,8 @@ pub const Frame = struct {
     ghost: keyface.Ghost = .off,
     /// The glitch filter's burst from the latest press.
     burst: filter_mod.Burst = .{},
-    /// Grimoire only: how long ago the layer was entered, while its name is
-    /// shown (`area_life`).
+    /// How long ago the layer was entered, while its name is shown
+    /// (`area_life`), in the styles that do (`Style.namesLayers`).
     area: ?Duration = null,
     /// How far the arcade lever has popped up: 0.0 hidden to 1.0 shown.
     lever: f64,
@@ -474,7 +474,9 @@ const Changing = struct {
                 }
             }
         }
-        if (frame.area) |age| drawAreaTitle(cr, frame, age);
+        if (frame.area) |age| {
+            if (frame.style == .overdrive) drawChallenger(cr, frame, age) else drawAreaTitle(cr, frame, age);
+        }
         for (changing.typed) |*entry| drawHistoryKey(cr, entry.shape, &entry.key, entry.alpha, frame.theme, frame.style);
         if (changing.arcade) {
             if (frame.fighter) |fighter| if (changing.fighter_at) |at| {
@@ -611,7 +613,7 @@ fn overlap(a: Rect, b: Rect) bool {
 /// The title, status and modifier chips along the top.
 /// The header's font: sans-serif, but grimoire's own in grimoire.
 fn headerFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
-    if (style == .grimoire) return keyface.selectFont(cr, style, weight, text);
+    if (style == .grimoire or style == .overdrive) return keyface.selectTitleFont(cr, style, weight, text);
     c.cairo_select_font_face(cr, "sans-serif", c.CAIRO_FONT_SLANT_NORMAL, weight);
 }
 
@@ -626,7 +628,7 @@ fn drawHeader(cr: *c.cairo_t, board: Board, view: View, status: []const u8, held
         std.fmt.bufPrint(&title_buffer, "TWIKEY  ·  {s}", .{keyface.upper(&upper_name, board.name())}) catch "TWIKEY"
     else
         "TWIKEY";
-    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style == .grimoire) 30.0 else 16.0);
+    const chips_right_edge: ?f64 = if (view == .full) null else canvas_width / 2.0 - @as(f64, if (style == .grimoire or style == .overdrive) 30.0 else 16.0);
     if (view != .right) {
         headerFont(cr, style, c.CAIRO_FONT_WEIGHT_BOLD, title);
         c.cairo_set_font_size(cr, 13.0);
@@ -790,6 +792,8 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
         // Nothing but what is pressed: no panel.
     } else if (frame.style == .grimoire) {
         drawPage(cr, frame, region);
+    } else if (frame.style == .overdrive) {
+        drawCabinet(cr, frame, region);
     } else {
         roundedRectangle(cr, region.x + 8.0, region.y + 8.0, region.width - 16.0, region.height - 16.0, 24.0);
         setColor(cr, theme.background, theme.panel_opacity);
@@ -805,8 +809,183 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
             .left => canvas_width / 2.0 - 20.0,
             .right => canvas_width / 2.0 + 20.0,
         };
-        drawLayerDot(cr, frame.layout.board, color, x);
+        if (frame.style == .overdrive) {
+            drawTimer(cr, x, layerDotY(frame.layout.board), frame.layer, theme);
+        } else {
+            drawLayerDot(cr, frame.layout.board, color, x);
+        }
         if (frame.style == .grimoire) drawLayerSetting(cr, x, layerDotY(frame.layout.board), theme);
+    }
+}
+
+/// The part of the region behind the keyboard, without the key history's band.
+fn boardArea(frame: *const Frame, region: Rect) Rect {
+    var area = region;
+    if (frame.history) |history| {
+        area.height -= history_band;
+        if (history[1] == .top) area.y += history_band;
+    }
+    return area;
+}
+
+/// Overdrive's panel: a steel plate with cut corners and bolts, a gear
+/// showing faintly behind it.
+fn drawCabinet(cr: *c.cairo_t, frame: *const Frame, region: Rect) void {
+    const theme = frame.theme;
+    if (theme.panel_opacity <= 0.0) return;
+    const area = boardArea(frame, region);
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    const plate = struct {
+        fn path(context: *c.cairo_t, box: Rect, inset: f64) void {
+            const cut = 22.0 - inset * 0.6;
+            const x0 = box.x + inset;
+            const y0 = box.y + inset;
+            const x1 = box.x + box.width - inset;
+            const y1 = box.y + box.height - inset;
+            c.cairo_new_sub_path(context);
+            for ([_][2]f64{
+                .{ x0 + cut, y0 }, .{ x1 - cut, y0 }, .{ x1, y0 + cut }, .{ x1, y1 - cut },
+                .{ x1 - cut, y1 }, .{ x0 + cut, y1 }, .{ x0, y1 - cut }, .{ x0, y0 + cut },
+            }) |point| c.cairo_line_to(context, point[0], point[1]);
+            c.cairo_close_path(context);
+        }
+    }.path;
+    plate(cr, area, 3.0);
+    setColor(cr, theme.background, theme.panel_opacity);
+    c.cairo_fill_preserve(cr);
+    c.cairo_save(cr);
+    c.cairo_clip(cr);
+    // One gear, in the middle of the whole keyboard: each split half gets its half.
+    const x = canvas_width / 2.0;
+    const y = canvas_height * 0.62;
+    setColor(cr, theme.red, 0.16 * theme.panel_opacity);
+    keyface.gearPath(cr, x, y, 168.0, 24.0, 18);
+    c.cairo_new_sub_path(cr);
+    c.cairo_arc(cr, x, y, 128.0, 0.0, 2.0 * pi);
+    for (0..9) |hole| {
+        const angle = @as(f64, @floatFromInt(hole)) * 2.0 * pi / 9.0;
+        c.cairo_new_sub_path(cr);
+        c.cairo_arc(cr, x + 148.0 * @cos(angle), y + 148.0 * @sin(angle), 8.0, 0.0, 2.0 * pi);
+    }
+    c.cairo_set_fill_rule(cr, c.CAIRO_FILL_RULE_EVEN_ODD);
+    c.cairo_fill(cr);
+    c.cairo_restore(cr);
+    const rim = keyface.steel(theme, area.y, area.y + area.height, 0.9);
+    defer c.cairo_pattern_destroy(rim);
+    plate(cr, area, 4.0);
+    c.cairo_set_source(cr, rim);
+    c.cairo_set_line_width(cr, 3.0);
+    c.cairo_stroke(cr);
+    plate(cr, area, 8.5);
+    setColor(cr, theme.red, 0.8);
+    c.cairo_set_line_width(cr, 1.0);
+    c.cairo_stroke(cr);
+    for ([_][2]f64{
+        .{ area.x + 19.0, area.y + 19.0 },               .{ area.x + area.width - 19.0, area.y + 19.0 },
+        .{ area.x + 19.0, area.y + area.height - 19.0 }, .{ area.x + area.width - 19.0, area.y + area.height - 19.0 },
+    }) |bolt| {
+        c.cairo_arc(cr, bolt[0], bolt[1], 3.4, 0.0, 2.0 * pi);
+        const shine = keyface.steel(theme, bolt[1] - 3.4, bolt[1] + 3.4, 1.0);
+        c.cairo_set_source(cr, shine);
+        c.cairo_fill(cr);
+        c.cairo_pattern_destroy(shine);
+    }
+}
+
+/// Overdrive's layer dot: the round timer, a steel gear with the layer's
+/// number in it.
+fn drawTimer(cr: *c.cairo_t, x: f64, y: f64, layer: i32, theme: *const Theme) void {
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    c.cairo_new_path(cr);
+    keyface.gearPath(cr, x, y, 15.5, 3.0, 12);
+    setColor(cr, theme.black, 0.9);
+    c.cairo_set_line_width(cr, 2.0);
+    c.cairo_stroke_preserve(cr);
+    const metal = keyface.steel(theme, y - 18.5, y + 18.5, 1.0);
+    defer c.cairo_pattern_destroy(metal);
+    c.cairo_set_source(cr, metal);
+    c.cairo_fill(cr);
+    c.cairo_arc(cr, x, y, 11.5, 0.0, 2.0 * pi);
+    setColor(cr, theme.black, 1.0);
+    c.cairo_fill(cr);
+    var buffer: [8]u8 = undefined;
+    const number = std.fmt.bufPrint(&buffer, "{d}", .{layer}) catch return;
+    keyface.selectFont(cr, .overdrive, c.CAIRO_FONT_WEIGHT_BOLD, number);
+    const extents = keyface.fitText(cr, number, 16.0, 17.0);
+    c.cairo_move_to(cr, x - extents.width / 2.0 - extents.x_bearing, y - extents.y_bearing - extents.height / 2.0);
+    setColor(cr, theme.yellow, 1.0);
+    keyface.showText(cr, number);
+}
+
+/// Overdrive: an entered layer's name, announced as a game does a new
+/// challenger: slats shoot in, the name slams down on them, holds and goes.
+fn drawChallenger(cr: *c.cairo_t, frame: *const Frame, age: Duration) void {
+    const seconds = age.secs();
+    const life = area_life.secs();
+    if (seconds >= life) return;
+    const theme = frame.theme;
+    const box = areaBox(frame.view, frame.layout.board);
+    const x = box.x + box.width / 2.0;
+    const y = box.y + box.height / 2.0;
+    const leaving = std.math.clamp((seconds - (life - 0.22)) / 0.22, 0.0, 1.0);
+    c.cairo_save(cr);
+    defer c.cairo_restore(cr);
+    c.cairo_rectangle(cr, box.x, box.y, box.width, box.height);
+    c.cairo_clip(cr);
+    // The slats, alternately from the left and the right, and on out the other side.
+    const slats = 5;
+    const tall = 44.0 / @as(f64, slats);
+    for (0..slats) |slat| {
+        const order: f64 = @floatFromInt(slat);
+        const late = order * 0.025;
+        const rest = 1.0 - std.math.clamp((seconds - late) / 0.16, 0.0, 1.0);
+        const way: f64 = if (slat % 2 == 0) 1.0 else -1.0;
+        const shift = (leaving * leaving - rest * rest) * way * box.width * 1.1;
+        const width = box.width - 14.0 - @as(f64, @floatFromInt((slat * 7) % 4)) * 7.0;
+        const top = y - 22.0 + order * tall;
+        c.cairo_rectangle(cr, x - width / 2.0 + shift, top, width, tall - 1.2);
+        setColor(cr, theme.black, 0.88);
+        c.cairo_fill_preserve(cr);
+        setColor(cr, theme.red, 0.9);
+        c.cairo_set_line_width(cr, 1.0);
+        c.cairo_stroke(cr);
+    }
+    // The name lands once they are in, too big at first, with a white flash.
+    const landing = std.math.clamp((seconds - 0.14) / 0.12, 0.0, 1.0);
+    if (landing <= 0.0) return;
+    const alpha = landing * (1.0 - leaving);
+    var title_buffer: [32]u8 = undefined;
+    var upper_buffer: [64]u8 = undefined;
+    const title = frame.layout.layerTitle(frame.layer);
+    const name = if (title.len > 0) keyface.upper(&upper_buffer, title) else std.fmt.bufPrint(&title_buffer, "LAYER {d}", .{frame.layer}) catch return;
+    keyface.selectTitleFont(cr, .overdrive, c.CAIRO_FONT_WEIGHT_BOLD, name);
+    c.cairo_translate(cr, x, y);
+    const grown = 1.0 + (1.0 - landing) * 0.8;
+    c.cairo_scale(cr, grown, grown);
+    const extents = keyface.fitText(cr, name, 30.0, box.width - 30.0);
+    const at = [2]f64{ -extents.width / 2.0 - extents.x_bearing, -extents.y_bearing - extents.height / 2.0 };
+    for ([_][2]f64{ .{ 2.0, 2.0 }, .{ -1.0, 0.0 }, .{ 1.0, 0.0 }, .{ 0.0, -1.0 }, .{ 0.0, 1.0 } }) |edge| {
+        c.cairo_move_to(cr, at[0] + edge[0], at[1] + edge[1]);
+        setColor(cr, if (edge[0] == 2.0) theme.red else theme.black, alpha);
+        keyface.showText(cr, name);
+    }
+    // Chrome: bright, with a dark horizon just under the middle.
+    const chrome = c.cairo_pattern_create_linear(0.0, -extents.height / 2.0, 0.0, extents.height / 2.0);
+    defer c.cairo_pattern_destroy(chrome);
+    for ([_][2]f64{ .{ 0.0, 1.0 }, .{ 0.5, 0.88 }, .{ 0.56, 0.5 }, .{ 1.0, 0.95 } }) |stop| {
+        const light = theme.foreground;
+        c.cairo_pattern_add_color_stop_rgba(chrome, stop[0], light.r * stop[1], light.g * stop[1], light.b * stop[1], alpha);
+    }
+    c.cairo_move_to(cr, at[0], at[1]);
+    c.cairo_set_source(cr, chrome);
+    keyface.showText(cr, name);
+    const flash = 1.0 - std.math.clamp((seconds - 0.26) / 0.2, 0.0, 1.0);
+    if (flash > 0.0) {
+        c.cairo_move_to(cr, at[0], at[1]);
+        setColor(cr, theme.foreground, flash * alpha);
+        keyface.showText(cr, name);
     }
 }
 
@@ -816,11 +995,7 @@ fn drawPage(cr: *c.cairo_t, frame: *const Frame, region: Rect) void {
     const theme = frame.theme;
     // With no panel there is no page to frame.
     if (theme.panel_opacity <= 0.0) return;
-    var page = region;
-    if (frame.history) |history| {
-        page.height -= history_band;
-        if (history[1] == .top) page.y += history_band;
-    }
+    const page = boardArea(frame, region);
     c.cairo_rectangle(cr, page.x + 3.0, page.y + 3.0, page.width - 6.0, page.height - 6.0);
     setColor(cr, theme.background, theme.panel_opacity);
     c.cairo_fill(cr);
@@ -1416,6 +1591,11 @@ fn drawModifiers(cr: *c.cairo_t, held: *const Held, theme: *const Theme, right_e
         const active = held.isDown(left) or held.isDown(right);
         if (style == .grimoire) {
             keyface.crookedBox(cr, x, 19.0, chip_width, 17.0, index);
+        } else if (style == .overdrive) {
+            // Slanted, like life bars.
+            c.cairo_new_sub_path(cr);
+            for ([_][2]f64{ .{ 5.0, 19.0 }, .{ chip_width, 19.0 }, .{ chip_width - 5.0, 36.0 }, .{ 0.0, 36.0 } }) |point| c.cairo_line_to(cr, x + point[0], point[1]);
+            c.cairo_close_path(cr);
         } else {
             roundedRectangle(cr, x, 19.0, chip_width, 17.0, 8.5);
         }

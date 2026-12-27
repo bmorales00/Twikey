@@ -116,7 +116,7 @@ pub const App = struct {
     /// the last arrow was let go.
     lever_enabled: bool,
     /// When the active layer was entered (null on the base layer), for
-    /// grimoire's layer name.
+    /// the styles that show its name.
     layer_entered: ?Instant = null,
     lever_shown: ?Instant = null,
     lever_released: ?Instant = null,
@@ -583,9 +583,9 @@ pub const App = struct {
         return seconds(app.options.tap_linger * app.options.style.afterglow());
     }
 
-    /// Grimoire: how long ago the layer was entered, while its name is up.
+    /// How long ago the layer was entered, while its name is up.
     fn areaAge(app: *const App, now: Instant) ?Duration {
-        if (app.options.style != .grimoire) return null;
+        if (!app.options.style.namesLayers()) return null;
         const age = now.since(app.layer_entered orelse return null);
         return if (age.ns < render.area_life.ns) age else null;
     }

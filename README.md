@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **19 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
+- **20 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
@@ -122,7 +122,7 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![ghost](docs/images/style-ghost.png)<br>**`ghost`**: only what you press, then it fades | ![ghost2](docs/images/style-ghost2.png)<br>**`ghost2`**: like ghost, with a ripple of light spreading from each press |
 | ![glass](docs/images/style-glass.png)<br>**`glass`**: translucent caps with a sheen | ![chiclet](docs/images/style-chiclet.png)<br>**`chiclet`**: thin flat laptop caps |
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
-| ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | |
+| ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | ![overdrive](docs/images/style-overdrive.png)<br>**`overdrive`**: fighting-game steel; your left hand is player one, your right player two (shown in its own `overdrive` theme) |
 
 ## Filters
 
@@ -138,11 +138,11 @@ over `classic`):
 
 ## Themes
 
-![the keyboard, nord, dracula, gruvbox and grimoire themes](docs/images/themes.png)
+![the keyboard, nord, dracula, gruvbox, grimoire and overdrive themes](docs/images/themes.png)
 
 `theme` picks the colours: `keyboard` (the default: each key in the colour
 you gave it in Oryx, on a neutral panel), `nord`, `dracula`, `gruvbox`,
-`grimoire`, `ghostty` (whatever Ghostty uses), or your own file in
+`grimoire`, `overdrive`, `ghostty` (whatever Ghostty uses), or your own file in
 `~/.config/twikey/themes/`; terminal themes work as they are.
 [`docs/themes.md`](docs/themes.md) shows how to write one.
 

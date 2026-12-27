@@ -1,4 +1,4 @@
-//! One key drawn in one of the 19 styles: its face, then its labels.
+//! One key drawn in one of the 20 styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -60,6 +60,10 @@ pub const Style = enum {
     /// A spellbook page: thin, slightly crooked double gold frames around
     /// midnight keys; a pressed key burns like an ember, dithered at its edge.
     grimoire,
+    /// A fighting game's steel: chamfered tiles, mirrored between the halves;
+    /// presses are player one's red on the left and player two's blue on the
+    /// right, in a cursor's brackets.
+    overdrive,
 
     /// "classic, outline, …", for messages.
     pub const names = blk: {
@@ -78,6 +82,11 @@ pub const Style = enum {
     /// take a while to die.
     pub fn afterglow(style: Style) f64 {
         return if (style == .grimoire) 4.0 else 1.0;
+    }
+
+    /// Whether entering a layer shows its name (render.zig's `drawAreaTitle`).
+    pub fn namesLayers(style: Style) bool {
+        return style == .grimoire or style == .overdrive;
     }
 
     pub fn parse(value: []const u8) ?Style {
@@ -270,44 +279,74 @@ pub fn fontSize(text: []const u8, sizes: [3]f64) f64 {
 pub fn labelFamily(style: Style) [:0]const u8 {
     return switch (style) {
         .terminal, .blueprint, .retro, .grimoire => "monospace",
+        .overdrive => "sans-serif",
         else => "sans-serif",
     };
 }
 
-/// Picks the font for `text` in a style: grimoire's own, or the family.
+/// Picks the font for `text` in a style: its own, or the family.
 pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
-    if (style == .grimoire) {
-        if (Almendra.get()) |font| if (font.covers(text)) return c.cairo_set_font_face(cr, font.face);
-    }
+    const own: ?BundledFont = switch (style) {
+        .grimoire => .almendra,
+        .overdrive => .russo_one,
+        else => null,
+    };
+    if (own) |font| if (font.select(cr, text)) return;
     c.cairo_select_font_face(cr, labelFamily(style), c.CAIRO_FONT_SLANT_NORMAL, weight);
 }
 
-/// Grimoire's font, compiled in (src/fonts/, SIL Open Font License) and
-/// loaded the first time it is needed, so other styles pay nothing for it.
-const Almendra = struct {
-    face: *c.cairo_font_face_t,
-    glyphs: c.FT_Face,
+/// Picks the font for titles (the header, layer names): overdrive has another
+/// for these, too wild for keys.
+pub fn selectTitleFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, text: []const u8) void {
+    if (style == .overdrive and BundledFont.metal_mania.select(cr, text)) return;
+    selectFont(cr, style, weight, text);
+}
 
-    const data = @embedFile("fonts/Almendra-Bold.ttf");
-    var loaded: ?Almendra = null;
-    var tried = false;
+/// Styles' own fonts, compiled in (src/fonts/, SIL Open Font License) and
+/// loaded the first time each is needed, so other styles pay nothing for them.
+const BundledFont = enum {
+    almendra,
+    russo_one,
+    metal_mania,
 
-    /// Null if FreeType can't load it; labels are then monospace.
-    fn get() ?Almendra {
-        if (tried) return loaded;
-        tried = true;
+    const Loaded = struct { face: *c.cairo_font_face_t, glyphs: c.FT_Face };
+    var loaded: std.EnumArray(BundledFont, ?Loaded) = .initFill(null);
+    var tried: std.EnumSet(BundledFont) = .empty;
+
+    fn data(font: BundledFont) []const u8 {
+        return switch (font) {
+            .almendra => @embedFile("fonts/Almendra-Bold.ttf"),
+            .russo_one => @embedFile("fonts/RussoOne-Regular.ttf"),
+            .metal_mania => @embedFile("fonts/MetalMania-Regular.ttf"),
+        };
+    }
+
+    /// Null if FreeType can't load it; labels are then in the family.
+    fn get(font: BundledFont) ?Loaded {
+        if (tried.contains(font)) return loaded.get(font);
+        tried.insert(font);
         var library: c.FT_Library = undefined;
         if (c.FT_Init_FreeType(&library) != 0) return null;
         var glyphs: c.FT_Face = undefined;
-        if (c.FT_New_Memory_Face(library, data.ptr, data.len, 0, &glyphs) != 0) return null;
+        const bytes = font.data();
+        if (c.FT_New_Memory_Face(library, bytes.ptr, @intCast(bytes.len), 0, &glyphs) != 0) return null;
         const face = c.cairo_ft_font_face_create_for_ft_face(glyphs, 0) orelse return null;
-        loaded = .{ .face = face, .glyphs = glyphs };
-        return loaded;
+        loaded.set(font, .{ .face = face, .glyphs = glyphs });
+        return loaded.get(font);
     }
 
-    /// Whether it has every letter of `text` (it is Latin only). Symbol
-    /// characters are drawn as icons, so they don't count.
-    fn covers(font: Almendra, text: []const u8) bool {
+    /// Makes it the current font if it can draw all of `text`.
+    fn select(font: BundledFont, cr: *c.cairo_t, text: []const u8) bool {
+        const ready = font.get() orelse return false;
+        if (!font.covers(text)) return false;
+        c.cairo_set_font_face(cr, ready.face);
+        return true;
+    }
+
+    /// Whether it has every letter of `text`. Symbol characters are drawn as
+    /// icons, so they don't count.
+    fn covers(font: BundledFont, text: []const u8) bool {
+        const ready = font.get() orelse return false;
         var index: usize = 0;
         while (index < text.len) {
             if (symbols.at(text[index..])) |symbol| {
@@ -317,7 +356,7 @@ const Almendra = struct {
             const len = std.unicode.utf8ByteSequenceLength(text[index]) catch return false;
             if (index + len > text.len) return false;
             const codepoint = std.unicode.utf8Decode(text[index..][0..len]) catch return false;
-            if (c.FT_Get_Char_Index(font.glyphs, codepoint) == 0) return false;
+            if (c.FT_Get_Char_Index(ready.glyphs, codepoint) == 0) return false;
             index += len;
         }
         return true;
@@ -572,6 +611,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             }
             c.cairo_stroke(cr);
         },
+        .overdrive => drawOverdrive(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .grimoire => drawGrimoire(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .soft => drawSoft(cr, shape, pressed, mapped, faded, theme),
         .glass => {
@@ -830,6 +870,125 @@ pub fn drawDyingEmber(cr: *c.cairo_t, shape: KeyShape, key: *const Key, heat: f6
     if (mapped) drawLabels(cr, shape, key, heat > 0.88, mapped, key.inherited and heat < 0.3, has_glow, accent, theme, .grimoire);
 }
 
+/// Overdrive: player one's side is the left half of the board.
+pub fn playerColor(x: f64, theme: *const Theme) Color {
+    return if (x < canvas_width / 2.0) theme.red else theme.blue;
+}
+
+/// A tile with two opposite corners cut off, `inset` inside a key's box: top
+/// inner and bottom outer, so the halves mirror each other.
+fn cutTile(cr: *c.cairo_t, shape: KeyShape, inset: f64, cut_in: f64) void {
+    const left = shape.x + shape.width / 2.0 < canvas_width / 2.0;
+    const cut = cut_in - inset * 0.6;
+    const x1 = shape.width - inset;
+    const y1 = shape.height - inset;
+    // As (x, y) for the left half; the right mirrors x.
+    const points = [_][2]f64{
+        .{ inset, inset }, .{ x1 - cut, inset }, .{ x1, inset + cut },
+        .{ x1, y1 },       .{ inset + cut, y1 }, .{ inset, y1 - cut },
+    };
+    c.cairo_new_sub_path(cr);
+    for (points) |point| c.cairo_line_to(cr, if (left) point[0] else shape.width - point[0], point[1]);
+    c.cairo_close_path(cr);
+}
+
+/// A gradient of brushed steel, lit from the top.
+pub fn steel(theme: *const Theme, y0: f64, y1: f64, alpha: f64) *c.cairo_pattern_t {
+    const pattern = c.cairo_pattern_create_linear(0.0, y0, 0.0, y1).?;
+    const dark = mix(theme.black, theme.dim, 0.7);
+    for ([_]struct { f64, Color }{
+        .{ 0.0, mix(theme.dim, theme.foreground, 0.85) }, .{ 0.35, mix(theme.dim, theme.foreground, 0.35) },
+        .{ 0.5, dark },                                   .{ 0.75, mix(theme.dim, theme.foreground, 0.2) },
+        .{ 1.0, dark },
+    }) |stop| c.cairo_pattern_add_color_stop_rgba(pattern, stop[0], stop[1].r, stop[1].g, stop[1].b, alpha);
+    return pattern;
+}
+
+/// A character-select tile. The key's Oryx colour is a slash along the cut
+/// corner; a press fills it with the player's colour, in a cursor's brackets.
+fn drawOverdrive(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme) void {
+    c.cairo_new_path(cr);
+    const width = shape.width;
+    const height = shape.height;
+    const left = shape.x + width / 2.0 < canvas_width / 2.0;
+    const cut = @min(width, height) * 0.3;
+    const strength = if (pressed) 1.0 else byState(mapped, faded, 0.3, 0.4, 1.0);
+    const player = playerColor(shape.x + width / 2.0, theme);
+
+    // The face: a dark picture, lighter towards the top, or the player's.
+    cutTile(cr, shape, 2.5, cut);
+    const face = c.cairo_pattern_create_linear(0.0, 0.0, 0.0, height);
+    defer c.cairo_pattern_destroy(face);
+    const top = if (pressed) mix(player, theme.foreground, 0.12) else mix(theme.black, theme.dim, 0.75);
+    const bottom = if (pressed) mix(player, theme.black, 0.45) else theme.black;
+    const alpha = if (pressed) 1.0 else 0.35 + 0.57 * strength;
+    c.cairo_pattern_add_color_stop_rgba(face, 0.0, top.r, top.g, top.b, alpha);
+    c.cairo_pattern_add_color_stop_rgba(face, 0.75, bottom.r, bottom.g, bottom.b, alpha);
+    c.cairo_set_source(cr, face);
+    c.cairo_fill_preserve(cr);
+    c.cairo_save(cr);
+    c.cairo_clip(cr);
+    if (mapped) {
+        // Scanlines, as over the game's portraits: one screen pixel in three.
+        const pixel = 1.0 / screenPixels(cr, 1.0);
+        setColor(cr, theme.black, 0.3 * strength);
+        var y: f64 = 0.0;
+        while (y < height) : (y += pixel * 3.0) c.cairo_rectangle(cr, 0.0, y, width, pixel);
+        c.cairo_fill(cr);
+    }
+    if (has_glow and !pressed) {
+        // The slash, parallel to the outer bottom cut.
+        const from = cut + 5.0;
+        c.cairo_move_to(cr, if (left) 0.0 else width, height - from);
+        c.cairo_line_to(cr, if (left) from else width - from, height);
+        c.cairo_set_line_width(cr, 2.6);
+        setColor(cr, accent, 0.95 * strength);
+        c.cairo_stroke(cr);
+    }
+    c.cairo_restore(cr);
+
+    // The steel rim, on a black edge.
+    c.cairo_set_line_join(cr, c.CAIRO_LINE_JOIN_MITER);
+    cutTile(cr, shape, 2.5, cut);
+    setColor(cr, theme.black, 0.9 * strength);
+    c.cairo_set_line_width(cr, 3.6);
+    c.cairo_stroke_preserve(cr);
+    const rim = steel(theme, 0.0, height, strength);
+    defer c.cairo_pattern_destroy(rim);
+    if (pressed) setColor(cr, mix(player, theme.foreground, 0.75), 1.0) else c.cairo_set_source(cr, rim);
+    thinLine(cr, 1.5);
+    c.cairo_stroke(cr);
+
+    if (pressed) {
+        // The cursor: brackets on the two square corners.
+        const arm = @min(width, height) * 0.36;
+        setColor(cr, mix(player, theme.foreground, 0.2), 1.0);
+        c.cairo_set_line_width(cr, 3.0);
+        for ([_][3]f64{ .{ 0.0, 0.0, 1.0 }, .{ width, height, -1.0 } }) |corner| {
+            const x = if (left) corner[0] else width - corner[0];
+            const direction = if (left) corner[2] else -corner[2];
+            c.cairo_move_to(cr, x + direction * arm, corner[1]);
+            c.cairo_line_to(cr, x, corner[1]);
+            c.cairo_line_to(cr, x, corner[1] + corner[2] * arm);
+        }
+        c.cairo_stroke(cr);
+    }
+}
+
+/// A gear: `teeth` around a circle of `radius`, each `depth` tall.
+pub fn gearPath(cr: *c.cairo_t, x: f64, y: f64, radius: f64, depth: f64, teeth: usize) void {
+    const step = 2.0 * pi / @as(f64, @floatFromInt(teeth));
+    c.cairo_new_sub_path(cr);
+    for (0..teeth) |tooth| {
+        const start = @as(f64, @floatFromInt(tooth)) * step - pi / 2.0 - step * 0.25;
+        for ([_][2]f64{ .{ 0.0, radius }, .{ 0.1, radius + depth }, .{ 0.4, radius + depth }, .{ 0.5, radius } }) |point| {
+            const angle = start + point[0] * step;
+            c.cairo_line_to(cr, x + point[1] * @cos(angle), y + point[1] * @sin(angle));
+        }
+    }
+    c.cairo_close_path(cr);
+}
+
 /// A box whose corners sit up to a unit off square, the same way every time
 /// for the same `seed`, as if ruled by hand.
 pub fn crookedBox(cr: *c.cairo_t, x: f64, y: f64, width: f64, height: f64, seed: usize) void {
@@ -1016,7 +1175,7 @@ fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bool, m
     // Pressed labels go dark on the filled key. A ghost key's glow is light,
     // so its label stays bright; a sunk soft key is dark, so its label lights.
     const pressed_text = switch (style) {
-        .ghost, .ghost2 => theme.foreground,
+        .ghost, .ghost2, .overdrive => theme.foreground,
         .soft => theme.cyan,
         else => theme.background,
     };
@@ -1061,8 +1220,12 @@ test "a layer icon alone is big with its number; beside text or small, before it
     try std.testing.expectEqual(null, beside.next());
 }
 
-test "grimoire's font loads, and says which text it can't draw" {
-    const font = Almendra.get().?;
+test "the bundled fonts load, and say which text they can't draw" {
+    for (std.enums.values(BundledFont)) |font| {
+        try std.testing.expect(font.get() != null);
+        try std.testing.expect(font.covers("LShift 1"));
+    }
+    const font: BundledFont = .almendra;
     try std.testing.expect(font.covers("Shift é ß 1"));
     try std.testing.expect(font.covers("TG ⧉12"));
     try std.testing.expect(!font.covers("Ж"));

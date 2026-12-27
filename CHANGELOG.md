@@ -18,6 +18,10 @@ All notable changes to Twikey. The format follows
   pressed keys that burn like embers; and a `grimoire` theme in its colours.
   Its font, Almendra (SIL Open Font License), is built in. Released keys die
   down like embers, and entering a layer shows its name.
+- `style = "overdrive"`: fighting-game steel. Presses are red on the left half
+  and blue on the right, the layer's number sits in a gear, and entering a
+  layer slams its name in. With an `overdrive` theme, and the fonts Russo One
+  and Metal Mania (SIL Open Font License) built in.
 - `ghost`: keys show only while pressed, in any style (`original`), with a ripple
   of light around each press if you like (`ripple`).
 

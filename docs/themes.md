@@ -9,6 +9,8 @@
   to the closest colour in the scheme.
 - `grimoire`: midnight blue, old gold and ember red, made for
   `style = "grimoire"`.
+- `overdrive`: black steel, blood red and arcade amber, made for
+  `style = "overdrive"`.
 - `ghostty`: whatever theme Ghostty is set to, following it when you change
   it.
 - Your own: a file in `~/.config/twikey/themes/`, named by its file name

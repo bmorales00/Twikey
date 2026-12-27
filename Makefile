@@ -56,7 +56,7 @@ dist:
 	strip zig-out/dist/$(DIST)/twikey
 	install -m644 twikey.svg twikey.desktop.in config.example.toml README.md CHANGELOG.md LICENSE zig-out/dist/$(DIST)/
 	install -m644 src/themes/NOTICE zig-out/dist/$(DIST)/NOTICE-themes
-	install -m644 src/fonts/OFL.txt zig-out/dist/$(DIST)/LICENSE-Almendra
+	install -m644 src/fonts/*-OFL.txt zig-out/dist/$(DIST)/
 	install -Dm644 -t zig-out/dist/$(DIST)/symbols $(SYMBOLS)
 	tar -C zig-out/dist -czf zig-out/dist/$(DIST).tar.gz $(DIST)
 	cd zig-out/dist && sha256sum $(DIST).tar.gz > $(DIST).tar.gz.sha256
