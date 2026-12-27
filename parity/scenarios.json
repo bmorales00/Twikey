@@ -1566,6 +1566,282 @@
   }
  },
  {
+  "name": "moonlander-grimoire",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-overdrive",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-crt",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
   "name": "voyager-classic",
   "layout": "voyager",
   "theme": "dark",
@@ -3092,6 +3368,282 @@
   "panel_opacity": "0.25",
   "oryx_colors": false,
   "style": "soft",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-grimoire",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-grimoire-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-overdrive",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-overdrive-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-liquid",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   8,
+   13,
+   25,
+   50
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "17": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "voyager-liquid-crt",
+  "layout": "voyager",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
   "filter": "crt",
   "view": "full",
   "size": [
@@ -4678,6 +5230,467 @@
   },
   "released_keys": {
    "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-grimoire",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-grimoire-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-overdrive",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-overdrive-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-liquid",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-liquid-crt",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "crt",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-crt-ingame",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "crt-ingame",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-ghost-crt-ingame",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "crt-ingame",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "ghost": "original",
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-neon-crt-ingame",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "neon",
+  "filter": "crt-ingame",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-crt-ingame-left",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "crt-ingame",
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
   },
   "released_codes": {},
   "linger_ms": 150,
@@ -10053,6 +11066,1686 @@
     "ago": 300
    }
   ],
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-panel",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "symbols": true,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-small-left",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-small-right",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "right",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-history",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-panel",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "symbols": true,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-small-left",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-small-right",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "right",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-history",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-liquid-panel",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "symbols": true,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-small-left",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-small-right",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "right",
+  "size": [
+   350,
+   350
+  ],
+  "layer": 0,
+  "show_header": false,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-history",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.9",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": {
+   "position": "top",
+   "linger_ms": 3000,
+   "typed": [
+    {
+     "label": "H",
+     "glow": null,
+     "at": -900
+    },
+    {
+     "label": "e",
+     "glow": null,
+     "at": -800
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -700
+    },
+    {
+     "label": "l",
+     "glow": null,
+     "at": -650
+    },
+    {
+     "label": "o",
+     "glow": "#ff3030",
+     "at": -500
+    },
+    {
+     "label": "Ctrl+B",
+     "glow": "#30ff30",
+     "at": -300
+    },
+    {
+     "label": "-",
+     "glow": null,
+     "at": -120
+    },
+    {
+     "label": "Space",
+     "glow": null,
+     "at": -40
+    }
+   ],
+   "draw_at": 0
+  },
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-embers",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "9": 15,
+   "15": 50,
+   "16": 90,
+   "20": 130
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-embers-ghost",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "9": 15,
+   "15": 50,
+   "16": 90,
+   "20": 130
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "ghost": "original",
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-liquid-melted",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   16,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-pressing",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   16,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "ripples": [
+   {
+    "key": 9,
+    "ago": 40
+   },
+   {
+    "key": 15,
+    "ago": 90
+   }
+  ],
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-releasing",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "15": 60,
+   "16": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-liquid-ghost",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "liquid",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 0,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   16,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "ghost": "original",
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-name-arriving",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 200,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-name-up",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-name-leaving",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 1750,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-classic-name-split",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-name-arriving",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 200,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-name-up",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-name-leaving",
+  "layout": "moonlander",
+  "theme": "grimoire",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 1750,
+  "theme_colors": {
+   "background": "#0a1424",
+   "foreground": "#ead9b5",
+   "black": "#060d1a",
+   "red": "#dc5560",
+   "green": "#6fae5c",
+   "yellow": "#c9973f",
+   "blue": "#6f93e8",
+   "magenta": "#b0527c",
+   "cyan": "#dc5560",
+   "dim": "#4a3b52"
+  }
+ },
+ {
+  "name": "moonlander-grimoire-name-split",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "grimoire",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-name-arriving",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 200,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-name-up",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-name-leaving",
+  "layout": "moonlander",
+  "theme": "overdrive",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 1750,
+  "theme_colors": {
+   "background": "#140b0b",
+   "foreground": "#ece6dc",
+   "black": "#050404",
+   "red": "#e3203c",
+   "green": "#5fbf4a",
+   "yellow": "#f0a02c",
+   "blue": "#2f86f0",
+   "magenta": "#d8237a",
+   "cyan": "#e3203c",
+   "dim": "#5b5250"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-name-split",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "none",
+  "view": "left",
+  "size": [
+   600,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "ergodox-ez-name",
+  "layout": "ergodox-ez",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "classic",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   35,
+   74
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "19": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-arcade-name",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "arcade",
+  "filter": "none",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
+  "theme_colors": {
+   "background": "#101315",
+   "foreground": "#cacccc",
+   "black": "#101315",
+   "red": "#565d60",
+   "green": "#9fa5a9",
+   "yellow": "#d9dbdc",
+   "blue": "#798186",
+   "magenta": "#aeaeae",
+   "cyan": "#707070",
+   "dim": "#4b4e55"
+  }
+ },
+ {
+  "name": "moonlander-overdrive-name-crt-ingame",
+  "layout": "moonlander",
+  "theme": "dark",
+  "panel_opacity": "0.25",
+  "oryx_colors": false,
+  "style": "overdrive",
+  "filter": "crt-ingame",
+  "view": "full",
+  "size": [
+   1200,
+   600
+  ],
+  "layer": 1,
+  "show_header": true,
+  "status": "PHYSICAL · Main 0",
+  "physical": [
+   9,
+   15,
+   33,
+   70
+  ],
+  "output_codes": {
+   "42": 1
+  },
+  "released_keys": {
+   "20": 60
+  },
+  "released_codes": {},
+  "linger_ms": 150,
+  "lever": "1.0",
+  "history": null,
+  "fighter": null,
+  "area": 900,
   "theme_colors": {
    "background": "#101315",
    "foreground": "#cacccc",

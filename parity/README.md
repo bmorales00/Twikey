@@ -1,9 +1,11 @@
 # Pixel-parity check
 
-`make parity` renders every scenario in `scenarios.json` (every board, all 18
-styles, the filters, split halves, layers, themes, key history, lever and
-fighter frames, symbols and ripples: 210 in all) into `output/`, and compares each pixel by pixel with
-`reference/<name>.png`, so unintended visual changes show up.
+`make parity` renders every scenario in `scenarios.json` (every board, style
+and filter, split halves, layers and their names, themes, key history, lever
+and fighter frames, symbols, ripples, embers and melting keys: 265 in all) into
+`output/`, and compares each pixel by pixel with `reference/<name>.png`, so
+unintended visual changes show up. A new style or effect needs scenarios of its
+own in `make_scenarios.py`, or nothing here checks it.
 
 The inputs aren't in git: `data/` holds the layouts (a personal one and ZSA's
 stock layouts), `reference/` the expected images, and the fighter scenarios

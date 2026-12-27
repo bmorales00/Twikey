@@ -29,7 +29,7 @@ At runtime it needs only the `wayland`, `cairo`, `freetype` and `sqlite` librari
 - `make check`: formatting (`zig fmt --check`) and the tests.
 - `make check-install`: installs into a scratch folder as a package would and
   checks every file lands, then uninstalls.
-- `make parity`: renders 210 scenarios (every board, style, theme, filter, split
+- `make parity`: renders 265 scenarios (every board, style, theme, filter, split
   halves, key history, lever and fighter frames) and compares them pixel by
   pixel with stored references; see [`../parity/README.md`](../parity/README.md).
   The references aren't in git (they include game sprites and a personal

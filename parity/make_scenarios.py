@@ -12,7 +12,7 @@ Run from this folder: python3 make_scenarios.py
 import json
 
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
-          "dots", "arcade", "retro", "ghost", "glass", "chiclet", "aurora", "soft"]
+          "dots", "arcade", "retro", "ghost", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid"]
 
 # Theme colours as Ghostty writes them; "builtin" is the overlay's own default.
 THEMES = {
@@ -25,6 +25,14 @@ THEMES = {
         "background": "#fdf6e3", "foreground": "#657b83", "black": "#073642",
         "red": "#dc322f", "green": "#859900", "yellow": "#b58900", "blue": "#268bd2",
         "magenta": "#d33682", "cyan": "#2aa198", "dim": "#002b36",
+    },
+    "grimoire": {  # src/themes/grimoire, when these were made
+        "background": "#0a1424", "foreground": "#ead9b5", "black": "#060d1a", "red": "#dc5560", "green": "#6fae5c",
+        "yellow": "#c9973f", "blue": "#6f93e8", "magenta": "#b0527c", "cyan": "#dc5560", "dim": "#4a3b52",
+    },
+    "overdrive": {  # src/themes/overdrive, when these were made
+        "background": "#140b0b", "foreground": "#ece6dc", "black": "#050404", "red": "#e3203c", "green": "#5fbf4a",
+        "yellow": "#f0a02c", "blue": "#2f86f0", "magenta": "#d8237a", "cyan": "#e3203c", "dim": "#5b5250",
     },
     "builtin": "builtin",
 }
@@ -85,7 +93,7 @@ for board in KEYS:
 
 # The other filters, over a filled style, ghost mode, and a
 # split half; glitch at its press and settling.
-for name in ("glow", "halftone", "manga", "foil"):
+for name in ("crt-ingame", "glow", "halftone", "manga", "foil"):
     for style in ("classic", "ghost", "neon"):
         add(scenario(f"moonlander-{style}-{name}", "moonlander", **look(style), filter=name))
     add(scenario(f"moonlander-classic-{name}-left", "moonlander", filter=name, view="left", size=[600, 600]))
@@ -203,6 +211,39 @@ for board in KEYS:
 add(scenario("moonlander-neon2-ripple", "moonlander", style="neon2", symbols=True,
              ripples=[{"key": KEYS["moonlander"]["held"][0], "ago": 120},
                       {"key": KEYS["moonlander"]["held"][1], "ago": 300}]))
+
+# grimoire, overdrive and liquid: in their own themes with a solid panel, and
+# in a small split half without one.
+for style in ("grimoire", "overdrive", "liquid"):
+    own = style if style in THEMES else "dark"
+    add(scenario(f"moonlander-{style}-panel", "moonlander", style=style, theme=own, panel_opacity="0.9", symbols=True))
+    for view in ("left", "right"):
+        add(scenario(f"moonlander-{style}-small-{view}", "moonlander", style=style, theme=own, panel_opacity="0",
+                     show_header=False, view=view, size=[350, 350]))
+    add(scenario(f"moonlander-{style}-history", "moonlander", style=style, theme=own, panel_opacity="0.9",
+                 history={"position": "top", "linger_ms": 3000, "typed": typed, "draw_at": 0}))
+# Released grimoire keys, dying down; in ghost mode their slots go with them.
+embers = {"9": 15, "15": 50, "16": 90, "20": 130}
+add(scenario("moonlander-grimoire-embers", "moonlander", style="grimoire", theme="grimoire", released_keys=embers, physical=[]))
+add(scenario("moonlander-grimoire-embers-ghost", "moonlander", style="grimoire", theme="grimoire", ghost="original",
+             released_keys=embers, physical=[]))
+# Neighbours pressed together in liquid: melted, just pressed, let go, and
+# with no idle glass under them.
+for name, extra in (("melted", {}), ("pressing", {"ripples": [{"key": 9, "ago": 40}, {"key": 15, "ago": 90}]}),
+                    ("releasing", {"physical": [9], "released_keys": {"15": 60, "16": 60}}), ("ghost", {"ghost": "original"})):
+    add(scenario(f"moonlander-liquid-{name}", "moonlander", style="liquid",
+                 **{"physical": [9, 15, 16, 70], **extra}))
+
+# show_layer_name: arriving, up and leaving, in each style with its own way
+# and one without; split; around the arcade's lever; and through a filter.
+for style in ("classic", "grimoire", "overdrive"):
+    for when, ms in (("arriving", 200), ("up", 900), ("leaving", 1750)):
+        add(scenario(f"moonlander-{style}-name-{when}", "moonlander", style=style, layer=1, area=ms,
+                     theme=style if style in THEMES else "dark"))
+    add(scenario(f"moonlander-{style}-name-split", "moonlander", style=style, layer=1, area=900, view="left", size=[600, 600]))
+add(scenario("ergodox-ez-name", "ergodox-ez", layer=1, area=900))
+add(scenario("moonlander-arcade-name", "moonlander", style="arcade", layer=1, area=900))
+add(scenario("moonlander-overdrive-name-crt-ingame", "moonlander", style="overdrive", layer=1, area=900, filter="crt-ingame"))
 
 names = [s["name"] for s in scenarios]
 assert len(names) == len(set(names)), "scenario names must be unique"
