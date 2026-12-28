@@ -12,7 +12,8 @@ Run from this folder: python3 make_scenarios.py
 import json
 
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
-          "dots", "arcade", "retro", "ghost", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid"]
+          "dots", "arcade", "retro", "ghost", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid",
+          "darknessflame"]
 
 # Theme colours as Ghostty writes them; "builtin" is the overlay's own default.
 THEMES = {
@@ -33,6 +34,10 @@ THEMES = {
     "overdrive": {  # src/themes/overdrive, when these were made
         "background": "#140b0b", "foreground": "#ece6dc", "black": "#050404", "red": "#e3203c", "green": "#5fbf4a",
         "yellow": "#f0a02c", "blue": "#2f86f0", "magenta": "#d8237a", "cyan": "#e3203c", "dim": "#5b5250",
+    },
+    "darknessflame": {  # src/themes/darknessflame, when these were made
+        "background": "#15131c", "foreground": "#e4e2dc", "black": "#0d0c11", "red": "#d2496b", "green": "#6fa58c",
+        "yellow": "#cdb27a", "blue": "#8c9ae8", "magenta": "#b678d8", "cyan": "#b046ff", "dim": "#75689a",
     },
     "builtin": "builtin",
 }
@@ -212,9 +217,9 @@ add(scenario("moonlander-neon2-ripple", "moonlander", style="neon2", symbols=Tru
              ripples=[{"key": KEYS["moonlander"]["held"][0], "ago": 120},
                       {"key": KEYS["moonlander"]["held"][1], "ago": 300}]))
 
-# grimoire, overdrive and liquid: in their own themes with a solid panel, and
+# grimoire, overdrive, liquid and darknessflame: in their own themes with a solid panel, and
 # in a small split half without one.
-for style in ("grimoire", "overdrive", "liquid"):
+for style in ("grimoire", "overdrive", "liquid", "darknessflame"):
     own = style if style in THEMES else "dark"
     add(scenario(f"moonlander-{style}-panel", "moonlander", style=style, theme=own, panel_opacity="0.9", symbols=True))
     for view in ("left", "right"):
@@ -234,9 +239,17 @@ for name, extra in (("melted", {}), ("pressing", {"ripples": [{"key": 9, "ago": 
     add(scenario(f"moonlander-liquid-{name}", "moonlander", style="liquid",
                  **{"physical": [9, 15, 16, 70], **extra}))
 
+# darknessflame's flames: another drawing, rising, dying down, with no idle
+# keys under them, and filtered in boxes that must hold them whole.
+for name, extra in (("later", {"flicker": "7.9"}), ("rising", {"flicker": "2.1", "ripples": [{"key": 9, "ago": 40}, {"key": 70, "ago": 110}]}),
+                    ("dying", {"physical": [], "linger_ms": 600, "released_keys": {"9": 60, "15": 250, "33": 400, "70": 540}}),
+                    ("ghost", {"ghost": "original"}), ("crt", {"filter": "crt"}), ("glow", {"filter": "glow"})):
+    add(scenario(f"moonlander-darknessflame-flames-{name}", "moonlander", style="darknessflame", theme="darknessflame",
+                 **{"flicker": "1.3", "symbols": True, **extra}))
+
 # show_layer_name: arriving, up and leaving, in each style with its own way
 # and one without; split; around the arcade's lever; and through a filter.
-for style in ("classic", "grimoire", "overdrive"):
+for style in ("classic", "grimoire", "overdrive", "darknessflame"):
     for when, ms in (("arriving", 200), ("up", 900), ("leaving", 1750)):
         add(scenario(f"moonlander-{style}-name-{when}", "moonlander", style=style, layer=1, area=ms,
                      theme=style if style in THEMES else "dark"))

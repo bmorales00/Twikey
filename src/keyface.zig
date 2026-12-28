@@ -962,6 +962,8 @@ pub fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: boo
     // Round buttons leave less room than the key's box.
     const room = switch (style) {
         .arcade, .dots => @min(shape.width, shape.height) * 0.72,
+        // Clear of the flames' roots.
+        .darknessflame => shape.width - 11.0,
         else => shape.width - 6.0,
     };
     // Pressed labels go dark on the filled key; a sunk soft key is dark, so

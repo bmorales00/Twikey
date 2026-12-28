@@ -23,8 +23,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STOCK = ROOT / "parity/data/moonlander-stock.json"
 OUT = ROOT / "docs/images"
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
-          "dots", "arcade", "retro", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid"]
-THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire", "overdrive"]
+          "dots", "arcade", "retro", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid",
+          "darknessflame"]
+THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire", "overdrive", "darknessflame"]
 FILTERS = ["crt", "crt-ingame", "glow", "halftone", "manga", "foil", "glitch"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).
 DEFAULTS = {"background": "#101010", "foreground": "#cccccc", "black": "#000000", "dim": "#444444",
@@ -73,12 +74,14 @@ def scenarios():
             # Caught mid-ripple: rings spreading from two of the held keys.
             held = scenario["physical"]
             scenario["ripples"] = [{"key": held[0], "ago": 160}, {"key": held[1], "ago": 330}]
+        if style == "darknessflame":
+            scenario["flicker"] = "1.3"  # one of the flames' drawings
         if filter == "glitch":
             scenario["burst"] = ["0.8", 5]  # caught just after a press
         frames.append(scenario)
 
     for style in STYLES:
-        frame(style, style, style if style in ("grimoire", "overdrive") else "keyboard")
+        frame(style, style, style if style in ("grimoire", "overdrive", "darknessflame") else "keyboard")
     for theme_name in THEMES:
         frame(f"theme-{theme_name}", "classic", theme_name)
     for name in FILTERS:

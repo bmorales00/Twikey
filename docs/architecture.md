@@ -57,9 +57,10 @@ Start with the small, self-contained ones.
 | `app.zig` | The running overlay: all its state and the event loop. The centre of the program. |
 | `render.zig` | One frame: the cached board, lit keys, header, history, lever, and the filter over it all (CRT drawn here). |
 | `filter.zig` | The filters that work on pixels: crt-ingame, glow, halftone, manga, foil, glitch. |
-| `keyface.zig` | One key drawn in each of the 19 styles. |
+| `keyface.zig` | One key drawn in each of the 20 styles. |
 | `grimoire.zig`, `overdrive.zig` | Those two styles whole: keys, panel, layer dot and layer names. |
 | `liquid.zig` | The liquid style's glass, worked out pixel by pixel; pressed neighbours are drawn as one drop. |
+| `darknessflame.zig` | The darknessflame style's inked keys, and the flames over held ones: 12 drawings a second, drawn over the cached board. |
 | `symbols.zig` | Symbols for keys like ⌫ and ⏎: vector icons, or pictures of your own turned into one-colour shapes. |
 | `fighter.zig` | The arcade fighter: loading a character, picking moves, drawing. |
 | `importer.zig` | `--import-character`: a folder of loose frames into a character's strips. |

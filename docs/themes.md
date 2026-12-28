@@ -11,6 +11,8 @@
   `style = "grimoire"`.
 - `overdrive`: black steel, blood red and arcade amber, made for
   `style = "overdrive"`.
+- `darknessflame`: black ink, paper white and violet fire, made for
+  `style = "darknessflame"`.
 - `ghostty`: whatever theme Ghostty is set to, following it when you change
   it.
 - Your own: a file in `~/.config/twikey/themes/`, named by its file name
@@ -66,6 +68,8 @@ key_colors = theme
 
 Some styles use the key colours for more: `grimoire`'s frames are `yellow`, and
 `overdrive`'s pressed keys are `red` on the left and `blue` on the right.
+`darknessflame`'s black flames are edged in `cyan`, with smoke between `dim`
+and `foreground`.
 
 For labels that read well, keep `foreground` far from `black`, and `cyan` far
 from `background`.

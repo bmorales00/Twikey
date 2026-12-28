@@ -78,7 +78,8 @@ const Hearth = struct {
     edges: [2]Edge,
     count: usize,
 
-    const Edge = struct { from: [2]f64, along: [2]f64, length: f64, up: f64 };
+    /// `depth`: how far roots may cover the face; labels run up to its sides.
+    const Edge = struct { from: [2]f64, along: [2]f64, length: f64, up: f64, depth: f64 };
 
     fn of(shape: KeyShape) Hearth {
         const sin = @sin(shape.angle);
@@ -98,7 +99,7 @@ const Hearth = struct {
             // Clockwise, an edge that faces up runs to the right.
             const up = (to[0] - from[0]) / length;
             if (up < 0.25 or hearth.count == 2) continue;
-            hearth.edges[hearth.count] = .{ .from = from, .along = .{ (to[0] - from[0]) / length, (to[1] - from[1]) / length }, .length = length, .up = up };
+            hearth.edges[hearth.count] = .{ .from = from, .along = .{ (to[0] - from[0]) / length, (to[1] - from[1]) / length }, .length = length, .up = up, .depth = if (side == 0) 1.0 else 0.35 };
             hearth.count += 1;
         }
         if (hearth.count == 2 and hearth.edges[1].from[0] < hearth.edges[0].from[0]) std.mem.swap(Edge, &hearth.edges[0], &hearth.edges[1]);
@@ -222,7 +223,7 @@ pub fn drawFlame(cr: *c.cairo_t, shape: KeyShape, heat: f64, rise: f64, time: f6
     for (hearth.edges[0..hearth.count]) |edge| {
         const down = [2]f64{ -edge.along[1], edge.along[0] };
         for ([_][2]f64{ .{ 2.0, 0.7 }, .{ edge.length - 2.0, 0.7 }, .{ edge.length - 2.0, 7.0 }, .{ edge.length * 0.7, 8.6 }, .{ edge.length * 0.35, 6.4 }, .{ 2.0, 7.8 } }) |point| {
-            c.cairo_line_to(cr, edge.from[0] + edge.along[0] * point[0] + down[0] * point[1], edge.from[1] + edge.along[1] * point[0] + down[1] * point[1]);
+            c.cairo_line_to(cr, edge.from[0] + edge.along[0] * point[0] + down[0] * point[1] * edge.depth, edge.from[1] + edge.along[1] * point[0] + down[1] * point[1] * edge.depth);
         }
         c.cairo_close_path(cr);
     }
@@ -344,7 +345,8 @@ fn addStroke(cr: *c.cairo_t, from: [2]f64, to: [2]f64, width: f64) void {
 pub fn drawKey(cr: *c.cairo_t, shape: KeyShape, pressed: bool, mapped: bool, faded: bool, has_glow: bool, accent: Color, theme: *const Theme) void {
     const w = shape.width;
     const h = shape.height;
-    const strength = keyface.byState(mapped, faded, 0.30, 0.5, 1.0);
+    // Solid when pressed, used or not: there is violet under the ink.
+    const strength = if (pressed) 1.0 else keyface.byState(mapped, faded, 0.30, 0.5, 1.0);
     const seed = shape.index + 9000;
     c.cairo_new_path(cr);
     if (pressed) {

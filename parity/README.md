@@ -2,7 +2,7 @@
 
 `make parity` renders every scenario in `scenarios.json` (every board, style
 and filter, split halves, layers and their names, themes, key history, lever
-and fighter frames, symbols, ripples, embers and melting keys: 265 in all) into
+and fighter frames, symbols, ripples, embers, flames and melting keys: 285 in all) into
 `output/`, and compares each pixel by pixel with `reference/<name>.png`, so
 unintended visual changes show up. A new style or effect needs scenarios of its
 own in `make_scenarios.py`, or nothing here checks it.
