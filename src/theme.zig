@@ -92,11 +92,12 @@ const builtins = [_]Builtin{
     .{ .name = "gruvbox", .contents = @embedFile("themes/gruvbox") },
     .{ .name = "grimoire", .contents = @embedFile("themes/grimoire") },
     .{ .name = "overdrive", .contents = @embedFile("themes/overdrive") },
+    .{ .name = "darknessflame", .contents = @embedFile("themes/darknessflame") },
 };
 
 pub const default_name = builtins[0].name;
 
-/// "keyboard, nord, dracula, gruvbox, grimoire, overdrive", for messages.
+/// "keyboard, nord, dracula, gruvbox, grimoire, overdrive, darknessflame", for messages.
 const builtin_names = blk: {
     var names: []const u8 = builtins[0].name;
     for (builtins[1..]) |builtin| names = names ++ ", " ++ builtin.name;

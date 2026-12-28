@@ -7,6 +7,7 @@ const Color = @import("theme.zig").Color;
 const Theme = @import("theme.zig").Theme;
 const parseColor = @import("theme.zig").parseColor;
 const symbols = @import("symbols.zig");
+const darknessflame = @import("darknessflame.zig");
 const grimoire = @import("grimoire.zig");
 const liquid = @import("liquid.zig");
 const overdrive = @import("overdrive.zig");
@@ -68,6 +69,9 @@ pub const Style = enum {
     /// Drops of clear glass under one light; pressed ones fill with colour and
     /// melt into their neighbours (liquid.zig).
     liquid,
+    /// Keys brushed in black ink; pressed ones burn with black flame, edged in
+    /// violet, while they are held (darknessflame.zig).
+    darknessflame,
 
     /// "classic, outline, …", for messages.
     pub const names = blk: {
@@ -82,15 +86,15 @@ pub const Style = enum {
         return style == .neon2;
     }
 
-    /// How many times `tap_linger` a released key glows: grimoire's embers
+    /// How many times `tap_linger` a released key glows: embers and flames
     /// take a while to die.
     pub fn afterglow(style: Style) f64 {
-        return if (style == .grimoire) 4.0 else 1.0;
+        return if (style == .grimoire or style == .darknessflame) 4.0 else 1.0;
     }
 
     /// Whether it has a font of its own for the header and layer names.
     pub fn hasTitleFont(style: Style) bool {
-        return style == .grimoire or style == .overdrive;
+        return style == .grimoire or style == .overdrive or style == .darknessflame;
     }
 
     pub fn parse(value: []const u8) ?Style {
@@ -292,6 +296,7 @@ pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, t
     const own: ?BundledFont = switch (style) {
         .grimoire => .almendra,
         .overdrive => .russo_one,
+        .darknessflame => .reggae_one,
         else => null,
     };
     if (own) |font| if (font.select(cr, text)) return;
@@ -322,6 +327,8 @@ const BundledFont = enum {
     almendra,
     russo_one,
     metal_mania,
+    /// Only its Latin letters, digits and signs: whole, it is 2 MB of Japanese.
+    reggae_one,
 
     const Loaded = struct { face: *c.cairo_font_face_t, glyphs: c.FT_Face };
     var loaded: std.EnumArray(BundledFont, ?Loaded) = .initFill(null);
@@ -332,6 +339,7 @@ const BundledFont = enum {
             .almendra => @embedFile("fonts/Almendra-Bold.ttf"),
             .russo_one => @embedFile("fonts/RussoOne-Regular.ttf"),
             .metal_mania => @embedFile("fonts/MetalMania-Regular.ttf"),
+            .reggae_one => @embedFile("fonts/ReggaeOne-Regular.ttf"),
         };
     }
 
@@ -377,9 +385,14 @@ const BundledFont = enum {
     }
 };
 
-/// `fontSize` for a style: Almendra runs small, its digits most of all.
+/// `fontSize` for a style: Almendra runs small, its digits most of all, and
+/// darknessflame's letters are painted large.
 pub fn labelSize(style: Style, text: []const u8, sizes: [3]f64) f64 {
     const size = fontSize(text, sizes);
+    if (style == .darknessflame) {
+        const larger: f64 = if (size < 10.0) 1.2 else if (text.len <= 3) 1.75 else 1.3;
+        return size * larger;
+    }
     if (style != .grimoire) return size;
     for (text) |character| {
         if (!std.ascii.isDigit(character)) return size * 1.15;
@@ -452,6 +465,8 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
         c.cairo_new_path(cr);
         liquid.draw(cr, &.{drop}, true, 1.0);
     }
+    // Flames rise on the board, whichever way the key is turned.
+    if (style == .darknessflame and mapped and !faded and !pressed) darknessflame.drawWisps(cr, shape, theme);
     c.cairo_save(cr);
     c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
     c.cairo_rotate(cr, shape.angle);
@@ -652,6 +667,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
         // Drawn above, before turning to the key: its light is the board's.
         .liquid => c.cairo_new_path(cr),
         .overdrive => overdrive.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
+        .darknessflame => darknessflame.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .grimoire => grimoire.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .soft => drawSoft(cr, shape, pressed, mapped, faded, theme),
         .glass => {
@@ -738,7 +754,13 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
             glowStrokes(cr, color, neon_strokes, if (pressed) 1.0 else byState(mapped, faded, 0.08, 0.15, 0.45));
         },
     }
+    if (style == .darknessflame) {
+        c.cairo_translate(cr, shape.width / 2.0, shape.height / 2.0);
+        c.cairo_rotate(cr, darknessflame.lean(shape));
+        c.cairo_translate(cr, -shape.width / 2.0, -shape.height / 2.0);
+    }
     drawLabels(cr, shape, key, pressed, mapped, faded, glow != null, accent, theme, style);
+    if (style == .darknessflame and mapped and !faded) darknessflame.drawWear(cr, shape, pressed, theme);
     c.cairo_restore(cr);
 }
 
@@ -946,6 +968,8 @@ pub fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: boo
     // its label lights.
     const pressed_text = switch (style) {
         .overdrive => theme.foreground,
+        // White-hot, a glow around it.
+        .darknessflame => mix(theme.foreground, .{ .r = 1.0, .g = 1.0, .b = 1.0 }, 0.7),
         .soft => theme.cyan,
         else => theme.background,
     };
@@ -957,6 +981,9 @@ pub fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: boo
     c.cairo_move_to(cr, (shape.width - extents.width) / 2.0 - extents.x_bearing, baseline);
     // Clear glass may have anything behind it.
     if (style == .liquid and !pressed) outlineText(cr, label, theme.black, 0.8, text_alpha * 0.13);
+    if (style == .darknessflame and pressed) {
+        for ([_][2]f64{ .{ 3.6, 0.045 }, .{ 2.2, 0.08 }, .{ 1.0, 0.16 } }) |glow| outlineText(cr, label, theme.cyan, glow[0], glow[1]);
+    }
     if (pressed) {
         setColor(cr, pressed_text, 1.0);
     } else {

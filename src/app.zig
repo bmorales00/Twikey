@@ -468,8 +468,8 @@ pub const App = struct {
         return fought or typed or (state_changed and (!app.physical_connected or render.isModifier(code) or lever));
     }
 
-    /// Notes a press of key `index`, for ripples and liquid's ink: in a
-    /// free slot, or over the oldest.
+    /// Notes a press of key `index`, for ripples, liquid's ink and
+    /// darknessflame's rising flames: in a free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
         if (!app.options.tracksPresses()) return;
         var slot: usize = 0;
@@ -571,11 +571,18 @@ pub const App = struct {
         return false;
     }
 
-    /// Whether anything needs frames at `now`: an afterglow, the lever, the
+    /// Whether darknessflame's flames are up: they move while a key is held.
+    fn burning(app: *const App) bool {
+        if (app.options.style != .darknessflame or !app.visible()) return false;
+        if (app.physical_connected) return app.physical_keys.count() > 0;
+        return !std.mem.allEqual(u16, &app.held.counts, 0);
+    }
+
+    /// Whether anything needs frames at `now`: held keys' flames, an afterglow, the lever, the
     /// key history, a ripple, a glitch burst, a layer's name.
     fn animating(app: *const App, now: Instant) bool {
         const history_animating = if (app.history) |*keys| keys.animating(now) else false;
-        return app.anyReleased() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now) or app.burst(now).amount > 0.0 or app.areaAge(now) != null;
+        return app.anyReleased() or app.burning() or app.leverAnimating(now) or history_animating or render.rippling(&app.ripples, now) or app.burst(now).amount > 0.0 or app.areaAge(now) != null;
     }
 
     /// How long released keys glow in the current style.
@@ -817,6 +824,8 @@ pub const App = struct {
             .show_header = app.options.show_header,
             .filter = app.options.filter,
             .ghost = app.options.ghost,
+            // Wrapped, to keep it precise.
+            .flicker = @as(f64, @floatFromInt(@mod(now.ns, 1000 * std.time.ns_per_s))) / std.time.ns_per_s,
             .burst = app.burst(now),
             .area = app.areaAge(now),
             .lever = app.leverAmount(now),

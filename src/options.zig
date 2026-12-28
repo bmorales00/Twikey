@@ -33,7 +33,7 @@ pub const help =
     \\                          position then sets only the height (top/center/bottom) (default false)
     \\  style STYLE             classic|outline|flat|labels|neon|neon2|terminal|blueprint|keycap|
     \\                          dots|arcade|retro|glass|chiclet|aurora|soft|
-    \\                          grimoire|overdrive|liquid (default classic)
+    \\                          grimoire|overdrive|liquid|darknessflame (default classic)
     \\  filter FILTER           none|crt|crt-ingame|glow|halftone|manga|foil|glitch
     \\                          (default none): an effect over the whole picture, with any
     \\                          style. crt: scanlines, bloom, colour fringing; crt-ingame: a modern game's
@@ -45,8 +45,8 @@ pub const help =
     \\                          style, and the panel is hidden; ripple also sends a ripple of light
     \\                          across the keys around each press
     \\  theme NAME              keyboard (your Oryx key colours on a neutral panel), nord, dracula,
-    \\                          gruvbox, grimoire, overdrive; ghostty to follow Ghostty's theme; or a
-    \\                          file of your own in ~/.config/twikey/themes/ (default keyboard)
+    \\                          gruvbox, grimoire, overdrive, darknessflame; ghostty to follow Ghostty's
+    \\                          theme; or a file of your own in ~/.config/twikey/themes/ (default keyboard)
     \\  key_colors COLORS       theme|oryx: Oryx key colours as the closest theme colour, or
     \\                          exactly as set in Oryx (default: as the theme says)
     \\  opacity 0-1             Whole overlay opacity (default 1.0)
@@ -57,7 +57,7 @@ pub const help =
     \\  auto_hide_delay SECONDS How long it stays after typing (default 1.5)
     \\  auto_hide_fade SECONDS  Its fade in and out; 0 = instant (default 0.12)
     \\  tap_linger SECONDS      How long a released key keeps glowing (default 0.15; grimoire's
-    \\                          embers take four times as long to die)
+    \\                          embers and darknessflame's flames take four times as long to die)
     \\  show_header BOOL        Show the title, status and modifier row (default true)
     \\  show_layer_name BOOL    Show a layer's name for a moment on switching to it; grimoire and
     \\                          overdrive have their own way (default false)
@@ -335,9 +335,10 @@ pub const Options = struct {
         return options;
     }
 
-    /// Whether presses are noted, for ripples and for liquid's spreading ink.
+    /// Whether presses are noted, for ripples, liquid's spreading ink and
+    /// darknessflame's rising flames.
     pub fn tracksPresses(options: *const Options) bool {
-        return options.style.ripples() or options.ghost == .ripple or options.style == .liquid;
+        return options.style.ripples() or options.ghost == .ripple or options.style == .liquid or options.style == .darknessflame;
     }
 
     fn validate(options: *const Options, problem: *Problem) !void {

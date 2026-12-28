@@ -24,6 +24,7 @@ const Fighter = @import("fighter.zig").Fighter;
 const filter_mod = @import("filter.zig");
 const Filter = filter_mod.Filter;
 const keyface = @import("keyface.zig");
+const darknessflame = @import("darknessflame.zig");
 const grimoire = @import("grimoire.zig");
 const liquid = @import("liquid.zig");
 const overdrive = @import("overdrive.zig");
@@ -234,6 +235,8 @@ pub const Frame = struct {
     filter: Filter,
     /// Whether keys show only while pressed.
     ghost: keyface.Ghost = .off,
+    /// Seconds on the clock that darknessflame's flames move by.
+    flicker: f64 = 0.0,
     /// The glitch filter's burst from the latest press.
     burst: filter_mod.Burst = .{},
     /// How long ago the layer was entered, while its name is shown
@@ -404,9 +407,12 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     // redrawn with a margin so the filter's reach at its edge matches the
     // cached board.
     paintCached(cr, filtered.?, place);
-    var changed_store: [160]Rect = undefined;
+    var changed_store: [240]Rect = undefined;
     var changed: std.ArrayList(Rect) = .initBuffer(&changed_store);
-    for (lit) |entry| changed.appendAssumeCapacity(shapeBounds(entry.shape));
+    for (lit) |entry| {
+        changed.appendAssumeCapacity(shapeBounds(entry.shape));
+        if (frame.style == .darknessflame) changed.appendAssumeCapacity(darknessflame.flameBounds(entry.shape));
+    }
     if (frame.show_header) changed.appendAssumeCapacity(.{ .x = left, .y = 0.0, .width = region_width, .height = header_height });
     if (frame.area != null) changed.appendAssumeCapacity(areaBox(frame.view, layout.board, frame.style));
     for (typed) |entry| {
@@ -432,7 +438,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     // Enough screen pixels to cover the filter's reach. Each area is drawn
     // with two margins and filtered within one, so its edge matches the cache.
     const margin = frame.filter.reach() / scale;
-    var merged_store: [160]Rect = undefined;
+    var merged_store: [240]Rect = undefined;
     for (mergeOverlapping(changed.items, margin * 2.0, &merged_store)) |area| {
         c.cairo_save(cr);
         addBoxes(cr, &.{area}, 0.0);
@@ -480,6 +486,7 @@ const Changing = struct {
                 }
             }
         }
+        if (frame.style == .darknessflame) drawFlames(cr, frame, changing.lit);
         if (frame.area) |age| {
             drawTitle(cr, frame, age);
         }
@@ -1421,6 +1428,21 @@ fn drawDrops(cr: *c.cairo_t, frame: *const Frame, lit: []const LitKey) void {
         c.cairo_pop_group_to_source(cr);
         c.cairo_paint_with_alpha(cr, entry.intensity);
         c.cairo_restore(cr);
+    }
+}
+
+/// Darknessflame's flames, over the faces of the keys they burn on. Ripples
+/// light keys without setting them on fire.
+fn drawFlames(cr: *c.cairo_t, frame: *const Frame, lit: []const LitKey) void {
+    const highlights = &frame.highlights;
+    for (lit) |entry| {
+        if (!entry.pressed) continue;
+        var rise: f64 = 1.0;
+        for (highlights.ripples) |slot| {
+            const press = slot orelse continue;
+            if (press.key == entry.shape.index) rise = @min(rise, darknessflame.riseAt(highlights.now.since(press.at).secs()));
+        }
+        darknessflame.drawFlame(cr, entry.shape, entry.intensity, rise, frame.flicker, frame.theme);
     }
 }
 

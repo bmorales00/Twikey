@@ -312,6 +312,7 @@ test {
     _ = @import("input.zig");
     _ = @import("instance.zig");
     _ = @import("keyface.zig");
+    _ = @import("darknessflame.zig");
     _ = @import("grimoire.zig");
     _ = @import("liquid.zig");
     _ = @import("overdrive.zig");

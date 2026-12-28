@@ -1,0 +1,22 @@
+# Darknessflame: black ink, paper and violet fire. Made for
+# style = "darknessflame".
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
+background = #15131c
+black = #0d0c11
+dim = #75689a
+
+# Labels.
+foreground = #e4e2dc
+
+# Pressed keys and the modifier chips.
+cyan = #b046ff
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
+red = #d2496b
+green = #6fa58c
+yellow = #cdb27a
+blue = #8c9ae8
+magenta = #b678d8
+key_colors = theme

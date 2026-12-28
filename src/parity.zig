@@ -250,6 +250,7 @@ fn renderScenario(io: Io, gpa: Allocator, arena: Allocator, root: []const u8, sc
             .amount = try std.fmt.parseFloat(f64, spec.array.items[0].string),
             .seed = @intCast(spec.array.items[1].integer),
         } else .{},
+        .flicker = if (scenario.object.get("flicker")) |seconds| try std.fmt.parseFloat(f64, seconds.string) else 0.0,
         .ghost = if (scenario.object.get("ghost")) |mode| std.meta.stringToEnum(@import("keyface.zig").Ghost, mode.string).? else .off,
         // The layer's name, some milliseconds after entering the layer.
         .area = if (scenario.object.get("area")) |age| .ms(@intCast(age.integer)) else null,
