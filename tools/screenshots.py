@@ -127,7 +127,8 @@ def main():
         strip = Image.new("RGB", (480 * len(THEMES), 240))
         for index, theme_name in enumerate(THEMES):
             strip.paste(shot(f"theme-{theme_name}", (480, 240)), (480 * index, 0))
-        save(strip, OUT / "themes.png")
+        # In full colour: 256 are too few for every theme's own.
+        strip.save(OUT / "themes.png", optimize=True)
         for name in FILTERS:
             save(shot(f"filter-{name}", (720, 360)), OUT / f"filter-{name}.png")
     print(f"wrote {OUT.relative_to(ROOT)}/")
