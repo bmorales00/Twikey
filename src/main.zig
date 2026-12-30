@@ -313,6 +313,7 @@ test {
     _ = @import("instance.zig");
     _ = @import("keyface.zig");
     _ = @import("darknessflame.zig");
+    _ = @import("eclipse.zig");
     _ = @import("grimoire.zig");
     _ = @import("liquid.zig");
     _ = @import("overdrive.zig");

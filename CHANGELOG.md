@@ -11,6 +11,9 @@ All notable changes to Twikey. The format follows
 - `style = "darknessflame"`, with a theme of the same name: keys brushed in
   rough black ink, drawn like an old anime cel. A held key burns with black
   flame, which dies down when you let go.
+- `style = "eclipse"`, with a theme of the same name: black iron keys cut in
+  pen strokes, like an old ink drawing. A pressed key turns red and throws a
+  burst of it, and a black sun hangs between the halves over the layer's name.
 - The built-in themes are installed as files, in `~/.local/share/twikey/themes/`,
   to copy and change. They all list the same colours in the same order, with
   notes on what each one colours.

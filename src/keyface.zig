@@ -1,4 +1,4 @@
-//! One key drawn in one of the 19 styles: its face, then its labels.
+//! One key drawn in one of its styles: its face, then its labels.
 //! `make parity` checks every style pixel by pixel against reference renders.
 
 const std = @import("std");
@@ -8,6 +8,7 @@ const Theme = @import("theme.zig").Theme;
 const parseColor = @import("theme.zig").parseColor;
 const symbols = @import("symbols.zig");
 const darknessflame = @import("darknessflame.zig");
+const eclipse = @import("eclipse.zig");
 const grimoire = @import("grimoire.zig");
 const liquid = @import("liquid.zig");
 const overdrive = @import("overdrive.zig");
@@ -72,6 +73,9 @@ pub const Style = enum {
     /// Keys brushed in black ink; pressed ones burn with black flame, edged in
     /// violet, while they are held (darknessflame.zig).
     darknessflame,
+    /// Black iron plates lit in pen strokes; pressed ones turn red and throw a
+    /// burst of it, and a black sun hangs between the halves (eclipse.zig).
+    eclipse,
 
     /// "classic, outline, …", for messages.
     pub const names = blk: {
@@ -87,14 +91,18 @@ pub const Style = enum {
     }
 
     /// How many times `tap_linger` a released key glows: embers and flames
-    /// take a while to die.
+    /// take a while to die, spilt red a little.
     pub fn afterglow(style: Style) f64 {
-        return if (style == .grimoire or style == .darknessflame) 4.0 else 1.0;
+        return switch (style) {
+            .grimoire, .darknessflame => 4.0,
+            .eclipse => 2.0,
+            else => 1.0,
+        };
     }
 
     /// Whether it has a font of its own for the header and layer names.
     pub fn hasTitleFont(style: Style) bool {
-        return style == .grimoire or style == .overdrive or style == .darknessflame;
+        return style == .grimoire or style == .overdrive or style == .darknessflame or style == .eclipse;
     }
 
     pub fn parse(value: []const u8) ?Style {
@@ -297,6 +305,7 @@ pub fn selectFont(cr: *c.cairo_t, style: Style, weight: c.cairo_font_weight_t, t
         .grimoire => .almendra,
         .overdrive => .russo_one,
         .darknessflame => .reggae_one,
+        .eclipse => .noto_serif,
         else => null,
     };
     if (own) |font| if (font.select(cr, text)) return;
@@ -329,6 +338,8 @@ const BundledFont = enum {
     metal_mania,
     /// Only its Latin letters, digits and signs: whole, it is 2 MB of Japanese.
     reggae_one,
+    /// Its black weight, only its Latin.
+    noto_serif,
 
     const Loaded = struct { face: *c.cairo_font_face_t, glyphs: c.FT_Face };
     var loaded: std.EnumArray(BundledFont, ?Loaded) = .initFill(null);
@@ -340,6 +351,7 @@ const BundledFont = enum {
             .russo_one => @embedFile("fonts/RussoOne-Regular.ttf"),
             .metal_mania => @embedFile("fonts/MetalMania-Regular.ttf"),
             .reggae_one => @embedFile("fonts/ReggaeOne-Regular.ttf"),
+            .noto_serif => @embedFile("fonts/NotoSerif-Black.ttf"),
         };
     }
 
@@ -386,13 +398,14 @@ const BundledFont = enum {
 };
 
 /// `fontSize` for a style: Almendra runs small, its digits most of all, and
-/// darknessflame's letters are painted large.
+/// darknessflame's and eclipse's letters are drawn large.
 pub fn labelSize(style: Style, text: []const u8, sizes: [3]f64) f64 {
     const size = fontSize(text, sizes);
     if (style == .darknessflame) {
         const larger: f64 = if (size < 10.0) 1.2 else if (text.len <= 3) 1.75 else 1.3;
         return size * larger;
     }
+    if (style == .eclipse) return size * @as(f64, if (size < 10.0) 1.15 else if ((std.unicode.utf8CountCodepoints(text) catch 0) < 2) 1.75 else 1.25);
     if (style != .grimoire) return size;
     for (text) |character| {
         if (!std.ascii.isDigit(character)) return size * 1.15;
@@ -668,6 +681,13 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
         .liquid => c.cairo_new_path(cr),
         .overdrive => overdrive.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .darknessflame => darknessflame.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
+        .eclipse => eclipse.drawKey(cr, shape, .{
+            .pressed = pressed,
+            .mapped = mapped,
+            .faded = faded,
+            .accent = if (glow != null) accent else null,
+            .rivets = if ((std.unicode.utf8CountCodepoints(key.label) catch 0) < 2) .none else if (key.sub_label.len > 0) .top else .all,
+        }, theme),
         .grimoire => grimoire.drawKey(cr, shape, pressed, mapped, faded, glow != null, accent, theme),
         .soft => drawSoft(cr, shape, pressed, mapped, faded, theme),
         .glass => {
@@ -759,6 +779,7 @@ pub fn drawKeyFace(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: bo
         c.cairo_rotate(cr, darknessflame.lean(shape));
         c.cairo_translate(cr, -shape.width / 2.0, -shape.height / 2.0);
     }
+    if (style == .eclipse) eclipse.leanLabel(cr, shape);
     drawLabels(cr, shape, key, pressed, mapped, faded, glow != null, accent, theme, style);
     if (style == .darknessflame and mapped and !faded) darknessflame.drawWear(cr, shape, pressed, theme);
     c.cairo_restore(cr);
@@ -964,6 +985,7 @@ pub fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: boo
         .arcade, .dots => @min(shape.width, shape.height) * 0.72,
         // Clear of the flames' roots.
         .darknessflame => shape.width - 11.0,
+        .eclipse => shape.width - 11.0,
         else => shape.width - 6.0,
     };
     // Pressed labels go dark on the filled key; a sunk soft key is dark, so
@@ -983,6 +1005,8 @@ pub fn drawLabels(cr: *c.cairo_t, shape: KeyShape, key: *const Key, pressed: boo
     c.cairo_move_to(cr, (shape.width - extents.width) / 2.0 - extents.x_bearing, baseline);
     // Clear glass may have anything behind it.
     if (style == .liquid and !pressed) outlineText(cr, label, theme.black, 0.8, text_alpha * 0.13);
+    // Cut out of the strokes behind it.
+    if (style == .eclipse) outlineText(cr, label, if (pressed) theme.cyan else theme.black, 1.7, if (pressed) 1.0 else text_alpha);
     if (style == .darknessflame and pressed) {
         for ([_][2]f64{ .{ 3.6, 0.045 }, .{ 2.2, 0.08 }, .{ 1.0, 0.16 } }) |glow| outlineText(cr, label, theme.cyan, glow[0], glow[1]);
     }

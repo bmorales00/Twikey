@@ -22,7 +22,7 @@ nothing moves.
   cache: exactly the revision your keyboard runs.
 - **Physical keys:** the switch you pressed, not just the character it sent,
   and the active layer, straight from the keyboard's firmware.
-- **20 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
+- **21 styles**, 7 filters (CRT, in-game CRT, glow, halftone, manga, foil and glitch),
   themes, symbols for keys like ⌫ and ⏎, split mode, auto-hide and a key
   history row.
 - **Fast:** on screen about 30 ms after you toggle it, gone in about 5 ms.
@@ -124,6 +124,7 @@ Shown with ZSA's stock layout in the default theme, W, A, Space and Tab held.
 | ![aurora](docs/images/style-aurora.png)<br>**`aurora`**: one aurora across the board | ![soft](docs/images/style-soft.png)<br>**`soft`**: keys softly raised from the surface |
 | ![grimoire](docs/images/style-grimoire.png)<br>**`grimoire`**: a dark-fantasy spellbook, pressed keys burning like embers (shown in its own `grimoire` theme) | ![overdrive](docs/images/style-overdrive.png)<br>**`overdrive`**: fighting-game steel; your left hand is player one, your right player two (shown in its own `overdrive` theme) |
 | ![liquid](docs/images/style-liquid.png)<br>**`liquid`**: drops of clear glass that melt together when pressed side by side ([real refraction](docs/themes.md#liquid-glass-in-hyprland) with a Hyprland plugin) | ![darknessflame](docs/images/style-darknessflame.png)<br>**`darknessflame`**: rough black ink, drawn like an old anime cel; held keys burn with black flame (shown in its own `darknessflame` theme) |
+| ![eclipse](docs/images/style-eclipse.png)<br>**`eclipse`**: black iron cut in pen strokes, under a black sun; pressed keys turn red and throw a burst of it (shown in its own `eclipse` theme) |  |
 
 ## Filters
 
@@ -139,12 +140,12 @@ over `classic`):
 
 ## Themes
 
-![the keyboard, nord, dracula, gruvbox, grimoire, overdrive and darknessflame themes](docs/images/themes.png)
+![the keyboard, nord, dracula, gruvbox, grimoire, overdrive, darknessflame and eclipse themes](docs/images/themes.png)
 
 `theme` picks the colours: `keyboard` (the default: each key in the colour
 you gave it in Oryx, on a neutral panel), `nord`, `dracula`, `gruvbox`,
-`grimoire`, `overdrive`, `darknessflame`, `ghostty` (whatever Ghostty uses), or
-your own file in `~/.config/twikey/themes/`; terminal themes work as they are.
+`grimoire`, `overdrive`, `darknessflame`, `eclipse`, `ghostty` (whatever Ghostty
+uses), or your own file in `~/.config/twikey/themes/`; terminal themes work as they are.
 To add one, copy a built-in theme and use it by its name:
 [`docs/themes.md`](docs/themes.md) shows how.
 

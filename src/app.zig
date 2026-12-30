@@ -469,7 +469,7 @@ pub const App = struct {
     }
 
     /// Notes a press of key `index`, for ripples, liquid's ink and
-    /// darknessflame's rising flames: in a free slot, or over the oldest.
+    /// darknessflame's rising flames and eclipse's bursts: in a free slot, or over the oldest.
     fn startRipple(app: *App, index: usize) void {
         if (!app.options.tracksPresses()) return;
         var slot: usize = 0;

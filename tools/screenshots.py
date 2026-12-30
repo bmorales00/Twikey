@@ -24,8 +24,8 @@ STOCK = ROOT / "parity/data/moonlander-stock.json"
 OUT = ROOT / "docs/images"
 STYLES = ["classic", "outline", "flat", "labels", "neon", "neon2", "terminal", "blueprint", "keycap",
           "dots", "arcade", "retro", "glass", "chiclet", "aurora", "soft", "grimoire", "overdrive", "liquid",
-          "darknessflame"]
-THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire", "overdrive", "darknessflame"]
+          "darknessflame", "eclipse"]
+THEMES = ["keyboard", "nord", "dracula", "gruvbox", "grimoire", "overdrive", "darknessflame", "eclipse"]
 FILTERS = ["crt", "crt-ingame", "glow", "halftone", "manga", "foil", "glitch"]
 # Twikey's own colours, for those a theme leaves out (src/theme.zig).
 DEFAULTS = {"background": "#101010", "foreground": "#cccccc", "black": "#000000", "dim": "#444444",
@@ -81,7 +81,7 @@ def scenarios():
         frames.append(scenario)
 
     for style in STYLES:
-        frame(style, style, style if style in ("grimoire", "overdrive", "darknessflame") else "keyboard")
+        frame(style, style, style if style in ("grimoire", "overdrive", "darknessflame", "eclipse") else "keyboard")
     for theme_name in THEMES:
         frame(f"theme-{theme_name}", "classic", theme_name)
     for name in FILTERS:

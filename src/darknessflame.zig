@@ -16,14 +16,14 @@ const Theme = theme_mod.Theme;
 
 /// A fixed number from 0 to 1 for each `seed` and `at`: every key is brushed
 /// its own way, and the same way each time.
-fn chance(seed: usize, at: usize) f64 {
+pub fn chance(seed: usize, at: usize) f64 {
     var bits: u64 = @as(u64, seed) *% 0x9e3779b97f4a7c15 +% @as(u64, at) *% 0xc2b2ae3d27d4eb4f +% 0x165667b19e3779f9;
     bits = (bits ^ (bits >> 30)) *% 0xbf58476d1ce4e5b9;
     bits = (bits ^ (bits >> 27)) *% 0x94d049bb133111eb;
     return @as(f64, @floatFromInt((bits ^ (bits >> 31)) >> 11)) / (1 << 53);
 }
 
-fn between(from: f64, to: f64, amount: f64) f64 {
+pub fn between(from: f64, to: f64, amount: f64) f64 {
     return from + (to - from) * amount;
 }
 

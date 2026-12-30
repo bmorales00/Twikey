@@ -25,6 +25,7 @@ const filter_mod = @import("filter.zig");
 const Filter = filter_mod.Filter;
 const keyface = @import("keyface.zig");
 const darknessflame = @import("darknessflame.zig");
+const eclipse = @import("eclipse.zig");
 const grimoire = @import("grimoire.zig");
 const liquid = @import("liquid.zig");
 const overdrive = @import("overdrive.zig");
@@ -411,6 +412,7 @@ pub fn render(cr: *c.cairo_t, size: [2]i32, frame: *const Frame) void {
     var changed: std.ArrayList(Rect) = .initBuffer(&changed_store);
     for (lit) |entry| {
         changed.appendAssumeCapacity(shapeBounds(entry.shape));
+        if (frame.style == .eclipse) changed.appendAssumeCapacity(eclipse.burstBounds(entry.shape));
         if (frame.style == .darknessflame) changed.appendAssumeCapacity(darknessflame.flameBounds(entry.shape));
     }
     if (frame.show_header) changed.appendAssumeCapacity(.{ .x = left, .y = 0.0, .width = region_width, .height = header_height });
@@ -475,6 +477,7 @@ const Changing = struct {
         if (frame.show_header) {
             drawHeader(cr, frame.layout.board, frame.view, frame.status, frame.highlights.output_codes, frame.theme, frame.style);
         }
+        if (frame.style == .eclipse) drawBursts(cr, frame, changing.lit);
         if (frame.style == .liquid) {
             drawDrops(cr, frame, changing.lit);
         } else if (lit_board) |board| {
@@ -482,14 +485,17 @@ const Changing = struct {
                 if (frame.style == .grimoire and entry.intensity < 1.0) {
                     drawEmber(cr, entry.shape, frame.layout.key(frame.layer, entry.shape.index), entry.intensity, frame.theme, frame.ghost);
                 } else {
-                    paintLitKey(cr, board, changing.place, entry.shape, entry.intensity);
+                    // Eclipse's bursts come from under the key: copy no edge.
+                    const edge: f64 = if (frame.style == .eclipse) 0.0 else 2.0;
+                    paintLitKey(cr, board, changing.place, entry.shape, edge, entry.intensity);
                 }
             }
         }
         if (frame.style == .darknessflame) drawFlames(cr, frame, changing.lit);
-        if (frame.area) |age| {
+        // Under eclipse's sun the name is always up.
+        if (frame.area) |age| if (!hasSun(frame)) {
             drawTitle(cr, frame, age);
-        }
+        };
         for (changing.typed) |*entry| drawHistoryKey(cr, entry.shape, &entry.key, entry.alpha, frame.theme, frame.style);
         if (changing.arcade) {
             if (frame.fighter) |fighter| if (changing.fighter_at) |at| {
@@ -813,7 +819,9 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
     for (shapes(frame.layout.board)) |shape| {
         drawKey(cr, shape, frame.layout.key(frame.layer, shape.index), lighting.of(shape.index), theme, frame.style, frame.ghost);
     }
-    if (layerColor(frame.layout, frame.layer, theme)) |color| {
+    if (hasSun(frame)) {
+        drawSun(cr, frame);
+    } else if (layerColor(frame.layout, frame.layer, theme)) |color| {
         // In split mode each half shows the dot near its inner edge.
         const x: f64 = switch (frame.view) {
             .full => canvas_width / 2.0,
@@ -829,6 +837,34 @@ fn drawBoard(cr: *c.cairo_t, frame: *const Frame, region: Rect, lighting: Lighti
     }
 }
 
+/// Whether eclipse's black sun is up: it needs the gap between the halves.
+fn hasSun(frame: *const Frame) bool {
+    return frame.style == .eclipse and frame.view == .full and frame.ghost == .off;
+}
+
+/// Eclipse's sun in place of the layer dot, as big as the gap allows, with the
+/// layer's name under it.
+fn drawSun(cr: *c.cairo_t, frame: *const Frame) void {
+    const board = frame.layout.board;
+    const middle = canvas_width / 2.0;
+    const y = layerDotY(board);
+    var reach = eclipse.sun_reach;
+    for (shapes(board)) |key| {
+        if (key.angle != 0.0 or key.y > y + reach or key.y + key.height < y - reach) continue;
+        reach = @min(reach, @max(middle - key.x - key.width, key.x - middle) - 4.0);
+    }
+    eclipse.drawSun(cr, middle, y, reach, frame.theme);
+    var buffer: [32]u8 = undefined;
+    var upper_buffer: [64]u8 = undefined;
+    const name = keyface.upper(&upper_buffer, layerName(frame, &buffer));
+    const box = areaBox(frame.view, board, frame.style);
+    keyface.selectFont(cr, frame.style, c.CAIRO_FONT_WEIGHT_BOLD, name);
+    const extents = keyface.fitText(cr, name, 13.0, box.width - 40.0);
+    c.cairo_move_to(cr, middle - extents.width / 2.0 - extents.x_bearing, box.y + (box.height - extents.height) / 2.0 - extents.y_bearing);
+    setColor(cr, frame.theme.foreground, 0.95);
+    keyface.showText(cr, name);
+}
+
 /// The part of the region behind the keyboard, without the key history's band.
 fn boardArea(frame: *const Frame, region: Rect) Rect {
     var area = region;
@@ -840,10 +876,10 @@ fn boardArea(frame: *const Frame, region: Rect) Rect {
 }
 
 /// Copies a key's spot from the all-lit board over its unlit face; a key
-/// fading after release blends it in instead.
-fn paintLitKey(cr: *c.cairo_t, lit_board: *c.cairo_surface_t, place: Place, shape: KeyShape, intensity: f64) void {
+/// fading after release blends it in instead. `edge`: how far past the key.
+fn paintLitKey(cr: *c.cairo_t, lit_board: *c.cairo_surface_t, place: Place, shape: KeyShape, edge: f64, intensity: f64) void {
     c.cairo_save(cr);
-    keyBox(cr, shape);
+    keyBox(cr, shape, edge);
     // The path is set; now step out to window pixels to line the image up.
     toWindowPixels(cr, place);
     c.cairo_set_source_surface(cr, lit_board, 0.0, 0.0);
@@ -865,12 +901,12 @@ fn shapeBounds(shape: KeyShape) Rect {
     return .{ .x = cx - reach, .y = cy - reach, .width = reach * 2.0, .height = reach * 2.0 };
 }
 
-/// Adds a key's box (its outline plus a little room) to the current path.
-fn keyBox(cr: *c.cairo_t, shape: KeyShape) void {
+/// Adds a key's box (its outline, and `edge` past it) to the current path.
+fn keyBox(cr: *c.cairo_t, shape: KeyShape, edge: f64) void {
     c.cairo_save(cr);
     c.cairo_translate(cr, shape.x + shape.width / 2.0, shape.y + shape.height / 2.0);
     c.cairo_rotate(cr, shape.angle);
-    c.cairo_rectangle(cr, -shape.width / 2.0 - 2.0, -shape.height / 2.0 - 2.0, shape.width + 4.0, shape.height + 4.0);
+    c.cairo_rectangle(cr, -shape.width / 2.0 - edge, -shape.height / 2.0 - edge, shape.width + edge * 2.0, shape.height + edge * 2.0);
     c.cairo_restore(cr);
 }
 
@@ -1443,6 +1479,23 @@ fn drawFlames(cr: *c.cairo_t, frame: *const Frame, lit: []const LitKey) void {
             if (press.key == entry.shape.index) rise = @min(rise, darknessflame.riseAt(highlights.now.since(press.at).secs()));
         }
         darknessflame.drawFlame(cr, entry.shape, entry.intensity, rise, frame.flicker, frame.theme);
+    }
+}
+
+/// Eclipse's bursts, before the faces of the keys they come from. Ripples
+/// light keys without one.
+fn drawBursts(cr: *c.cairo_t, frame: *const Frame, lit: []const LitKey) void {
+    const highlights = &frame.highlights;
+    for (lit) |entry| {
+        if (!entry.pressed) continue;
+        var flown: f64 = 1.0;
+        for (highlights.ripples) |slot| {
+            const press = slot orelse continue;
+            if (press.key != entry.shape.index) continue;
+            const age = highlights.now.since(press.at).secs();
+            if (age < eclipse.burst_time) flown = eclipse.burstAt(age);
+        }
+        eclipse.drawBurst(cr, entry.shape, flown, entry.intensity, frame.theme);
     }
 }
 

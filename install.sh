@@ -30,7 +30,7 @@ fail() { say "twikey install: $*" >&2; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
     rm -f "$binary" "$entry" "$icon" "$pictures"/*.png "$pictures/README.md" "$example"
-    for theme in keyboard nord dracula gruvbox grimoire overdrive darknessflame NOTICE; do rm -f "$themes/$theme"; done
+    for theme in keyboard nord dracula gruvbox grimoire overdrive darknessflame eclipse NOTICE; do rm -f "$themes/$theme"; done
     command -v update-desktop-database >/dev/null && update-desktop-database "$data/applications" 2>/dev/null || true
     say "Twikey removed. Your settings in ~/.config/twikey are left as they are."
     exit 0

@@ -1,0 +1,22 @@
+# Eclipse: bone ink on black iron, and one hot red. Made for
+# style = "eclipse".
+
+# The board: the panel, then shadows and key faces, then unlit and unused keys.
+background = #171315
+black = #0b090a
+dim = #6d655f
+
+# Labels.
+foreground = #ebe4d4
+
+# Pressed keys and the modifier chips.
+cyan = #f64134
+
+# The keys' own colours: each Oryx colour becomes the closest of these (or of
+# cyan), unless key_colors is oryx, which shows it exactly as set in Oryx.
+red = #a5705c
+green = #83937a
+yellow = #bfa36f
+blue = #8193a8
+magenta = #98809a
+key_colors = theme
